@@ -242,8 +242,17 @@ public class CjDocument2Dot {
                     // This keeps the DOT '->' direction faithful to the CJ edge.
                     eps.sort(Comparator.comparingInt(CjDocument2Dot::directedRank));
                 } else {
-                    // sort endpoints to get stable order by node id
-                    eps.sort(Comparator.comparing(ICjEndpoint::node, Comparator.nullsLast(String::compareTo)));
+                    // An undirected edge has no direction, so the endpoints carry no
+                    // order of their own and the model hands them back sorted. Where
+                    // the reader recorded which end was written first, honour it:
+                    // Graphviz prints `graph{b--a}` as `edge b a`, tail as written.
+                    String tail = dataString(e, DotPorts.DATA_TAIL);
+                    if (tail != null) {
+                        eps.sort(Comparator.comparingInt(ep -> tail.equals(ep.node()) ? 0 : 1));
+                    } else {
+                        // nothing recorded: a stable order by node id
+                        eps.sort(Comparator.comparing(ICjEndpoint::node, Comparator.nullsLast(String::compareTo)));
+                    }
                 }
                 String chain = eps.stream()
                         .map(this::endpointRef)
@@ -310,7 +319,10 @@ public class CjDocument2Dot {
                 if (obj != null) {
                     Set<String> keys = obj.keys();
                     for (String k : keys) {
-                        if (DOT_RAW_KEY.equals(k) || DOT_TYPE_KEY.equals(k)) continue; // internal keys
+                        // The reader's own keys. They are notes to a later reader of
+                        // the CJ, not attributes Graphviz ever wrote, so writing them
+                        // back out would invent syntax the source never had.
+                        if (k.startsWith("dot.")) continue;
                         IJsonValue v = obj.get(k);
                         if (v == null) continue;
                         if (v.isPrimitive()) {

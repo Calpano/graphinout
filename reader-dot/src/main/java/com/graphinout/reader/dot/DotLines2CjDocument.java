@@ -725,6 +725,9 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                     ep.direction(directed ? CjDirection.OUT : CjDirection.UNDIR);
                 });
                 applyAttrsToHasDataAndLabel(attrsForEdge, e);
+                if (!directed) {
+                    e.dataMutable(d -> d.add(DotPorts.DATA_TAIL, a.nodeId));
+                }
             }));
             return;
         }
@@ -740,6 +743,10 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 ep.direction(directed ? CjDirection.OUT : CjDirection.UNDIR);
             });
             applyAttrsToHasDataAndLabel(dataAttrs, e);
+            if (!directed) {
+                // Which end was written first; see DotPorts.DATA_TAIL.
+                e.dataMutable(d -> d.add(DotPorts.DATA_TAIL, a.nodeId));
+            }
         });
     }
 
