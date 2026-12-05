@@ -50,6 +50,24 @@ public interface ICjEdgeChunk extends ICjHasId, ICjHasData, ICjHasLabel {
 
     Stream<ICjEndpoint> endpoints();
 
+    /**
+     * The endpoints in the order they were added, which {@link #endpoints()} does
+     * not promise -- it sorts by node id, so that a document reads the same way
+     * however it was built.
+     *
+     * <p>That order is information for the formats that have it. An undirected edge
+     * carries no direction, so CJ marks both ends {@code undir}; but DOT writes one
+     * of them first and Graphviz prints it first -- {@code graph{b--a}} comes out as
+     * {@code edge b a}. A reader that knows which end was written cannot say so
+     * through {@code endpoints()}.
+     *
+     * <p>The default is {@link #endpoints()}, so an implementation that keeps no
+     * order of its own loses nothing.
+     */
+    default Stream<ICjEndpoint> endpointsOrdered() {
+        return endpoints();
+    }
+
     default void fireStartChunk(ICjWriter cjWriter, boolean sort) {
         cjWriter.edgeStart();
         // streaming order: id, label, type, endpoints, data, graphs

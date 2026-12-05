@@ -242,17 +242,11 @@ public class CjDocument2Dot {
                     // This keeps the DOT '->' direction faithful to the CJ edge.
                     eps.sort(Comparator.comparingInt(CjDocument2Dot::directedRank));
                 } else {
-                    // An undirected edge has no direction, so the endpoints carry no
-                    // order of their own and the model hands them back sorted. Where
-                    // the reader recorded which end was written first, honour it:
-                    // Graphviz prints `graph{b--a}` as `edge b a`, tail as written.
-                    String tail = dataString(e, DotPorts.DATA_TAIL);
-                    if (tail != null) {
-                        eps.sort(Comparator.comparingInt(ep -> tail.equals(ep.node()) ? 0 : 1));
-                    } else {
-                        // nothing recorded: a stable order by node id
-                        eps.sort(Comparator.comparing(ICjEndpoint::node, Comparator.nullsLast(String::compareTo)));
-                    }
+                    // An undirected edge carries no direction, so endpoints() is free
+                    // to sort it and does. The order the ends were written in is the
+                    // one Graphviz prints -- `graph{b--a}` comes out as `edge b a` --
+                    // so take them as they were added.
+                    eps = new ArrayList<>(e.endpointsOrdered().toList());
                 }
                 String chain = eps.stream()
                         .map(this::endpointRef)

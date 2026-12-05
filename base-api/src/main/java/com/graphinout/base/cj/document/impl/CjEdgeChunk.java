@@ -56,6 +56,11 @@ public class CjEdgeChunk extends CjHasDataAndLabelElement implements ICjEdgeChun
         return endpoints.stream().sorted(Comparator.comparing(ICjEndpoint::node));
     }
 
+    @Override
+    public Stream<ICjEndpoint> endpointsOrdered() {
+        return endpoints.stream();
+    }
+
     @Nullable
     @Override
     public String id() {

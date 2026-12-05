@@ -32,17 +32,6 @@ final class DotPorts {
     /** Label entry data key marking an HTML-like label {@code <...>}; the value keeps its outer angle brackets. */
     static final String DATA_HTML = "dot.html";
 
-    /**
-     * The endpoint Graphviz calls the tail of an UNDIRECTED edge, which is simply
-     * the one written first.
-     *
-     * <p>An undirected edge has no direction, so CJ gives both endpoints
-     * {@code undir} and the model is free to hand them back in any order -- and
-     * does, sorted by node id. Graphviz is not free: `graph{b--a}` prints
-     * `edge b a`, the tail as written, so a drawing built from the CJ needs the
-     * written order back. Directed edges need nothing here: in and out say it.
-     */
-    static final String DATA_TAIL = "dot.tail";
 
     /** Separator between a port and its compass point, both in DOT syntax and in the CJ port id. */
     static final String COMPASS_SEP = ":";

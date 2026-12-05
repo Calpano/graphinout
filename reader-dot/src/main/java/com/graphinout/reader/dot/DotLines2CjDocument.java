@@ -1,5 +1,6 @@
 package com.graphinout.reader.dot;
 
+import com.graphinout.base.cj.document.ICjLabelEntry;
 import com.graphinout.base.cj.document.ICjEdgeMutable;
 import com.graphinout.base.cj.document.CjDirection;
 import com.graphinout.base.cj.document.ICjEndpointMutable;
@@ -599,6 +600,19 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
     private final int syntheticIdCounter = 1;
 
     private final Map<String, NodeInfo> nodeInfos = new LinkedHashMap<>();
+    /**
+     * The one CJ node per DOT node, in the order Graphviz created them.
+     *
+     * <p>A DOT node is one object however many scopes name it, and the order the
+     * objects were made in decides the drawing: Graphviz settles ties by it. A CJ
+     * document keeps nodes, edges and graphs in three arrays, so a node made inside
+     * a subgraph and one made after it at the top level land in different arrays and
+     * which came first stops being visible. Keeping every node in the ROOT graph's
+     * array, in creation order, says it -- and a subgraph says who belongs to it by
+     * naming them again, which is how DOT says it too.
+     */
+    private final Map<String, ICjNodeMutable> realNodes = new LinkedHashMap<>();
+    private ICjGraphMutable rootGraph;
     /** {@code strict}: at most one edge between any two nodes. */
     private boolean strict;
     /** The edges already drawn, by endpoint key, while {@link #strict} is on. */
@@ -645,11 +659,20 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                     putAttr(hasData, a);
                 } else if (labelTarget != null) {
                     String val = a.value;
-                    labelTarget.setLabel(l -> l.addEntry(le -> {
-                        le.value(val);
-                        // so the writer can write it back as <...>, not as a quoted string
-                        if (a.html) le.dataMutable(d -> d.add(DotPorts.DATA_HTML, true));
-                    }));
+                    labelTarget.setLabel(l -> {
+                        // An attribute assignment overrides: `A [label="x"]` written
+                        // twice leaves one label, not two. A DOT node is one object
+                        // however many scopes name it, so without this a node named
+                        // in three subgraphs collects three labels.
+                        for (ICjLabelEntry old : l.entries().toList()) {
+                            l.removeEntry(old);
+                        }
+                        l.addEntry(le -> {
+                            le.value(val);
+                            // so the writer can write it back as <...>, not as a quoted string
+                            if (a.html) le.dataMutable(d -> d.add(DotPorts.DATA_HTML, true));
+                        });
+                    });
                 } else {
                     putAttr(hasData, a);
                 }
@@ -725,9 +748,6 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                     ep.direction(directed ? CjDirection.OUT : CjDirection.UNDIR);
                 });
                 applyAttrsToHasDataAndLabel(attrsForEdge, e);
-                if (!directed) {
-                    e.dataMutable(d -> d.add(DotPorts.DATA_TAIL, a.nodeId));
-                }
             }));
             return;
         }
@@ -743,10 +763,6 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 ep.direction(directed ? CjDirection.OUT : CjDirection.UNDIR);
             });
             applyAttrsToHasDataAndLabel(dataAttrs, e);
-            if (!directed) {
-                // Which end was written first; see DotPorts.DATA_TAIL.
-                e.dataMutable(d -> d.add(DotPorts.DATA_TAIL, a.nodeId));
-            }
         });
     }
 
@@ -772,25 +788,31 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
      */
     private ICjNodeMutable ensureNode(ICjGraphMutable g, Map<String, ICjNodeMutable> nodesById, String id,
             Defaults defaults, boolean skipDefaults) {
-        return nodesById.computeIfAbsent(id, k -> {
-            ICjNodeMutable n = createNode(g, k);
-            NodeInfo info = nodeInfos.get(k);
-            if (info == null) {
-                info = new NodeInfo();
-                info.applyDefaults(defaults.node.values());
-                nodeInfos.put(k, info);
-                // A DOT node takes the node defaults in force where it is FIRST
-                // created, and keeps them: naming it again in a scope with other
-                // defaults does not change the object. So this runs once per DOT
-                // node, not once per CJ element -- a node that appears in several
-                // subgraphs is still one node.
-                if (!skipDefaults) {
-                    applyAttrsToHasDataAndLabel(new ArrayList<>(defaults.node.values()), n);
-                }
+        ICjNodeMutable real = realNodes.get(id);
+        if (real == null) {
+            // The object itself goes in the root graph, where the array keeps the
+            // creation order of every node in the document.
+            real = createNode(rootGraph == null ? g : rootGraph, id);
+            realNodes.put(id, real);
+            NodeInfo info = new NodeInfo();
+            info.applyDefaults(defaults.node.values());
+            nodeInfos.put(id, info);
+            info.cjNodes.add(real);
+            // A DOT node takes the node defaults in force where it is FIRST created,
+            // and keeps them: naming it again in a scope with other defaults does not
+            // change the object.
+            if (!skipDefaults) {
+                applyAttrsToHasDataAndLabel(new ArrayList<>(defaults.node.values()), real);
             }
-            info.cjNodes.add(n);
-            return n;
-        });
+        }
+        if (g != rootGraph && !nodesById.containsKey(id)) {
+            // The subgraph names it, which is how DOT says it belongs there. The
+            // entry carries nothing but the id: there is only one node object.
+            nodesById.put(id, createNode(g, id));
+        } else {
+            nodesById.putIfAbsent(id, real);
+        }
+        return real;
     }
 
     /**
@@ -1001,6 +1023,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             this.strict = tl.strict;
             // Build document with a single top-level graph
             cjDocument.addGraph((ICjGraphMutable g) -> {
+                rootGraph = g;
                 if (tl.id != null) g.id(tl.id);
                 g.dataMutable(d -> d.add(DOT_TYPE_KEY, tl.directed ? "digraph" : "graph"));
                 // parse graph body
