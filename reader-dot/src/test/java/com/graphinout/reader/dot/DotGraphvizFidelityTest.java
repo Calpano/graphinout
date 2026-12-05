@@ -1,5 +1,6 @@
 package com.graphinout.reader.dot;
 
+import org.jspecify.annotations.Nullable;
 import com.graphinout.base.cj.document.ICjDocument;
 import com.graphinout.base.cj.document.ICjEdge;
 import com.graphinout.base.cj.document.ICjGraph;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static com.google.common.truth.Truth.assertThat;
 
 /**
@@ -51,6 +53,18 @@ class DotGraphvizFidelityTest {
             out.add(String.join("->", ends));
         });
         g.graphs().forEach(sub -> collect(sub, out));
+    }
+
+    private static void assertEdges(String dot, String... expected) {
+        assertThat(edges(read(dot))).containsExactlyElementsIn(expected).inOrder();
+    }
+
+    /** One data value of an object, or null if it has none. */
+    private static @Nullable String dataString(ICjHasData holder, String key) {
+        IJsonValue v = holder.jsonValue();
+        IJsonObject o = v == null ? null : v.asObjectOrNull();
+        IJsonValue got = o == null ? null : o.get(key);
+        return got == null ? null : got.asString();
     }
 
     private static List<String> nodeIds(ICjDocument doc) {
@@ -274,6 +288,119 @@ class DotGraphvizFidelityTest {
         void doNotShareNodes() {
             ICjDocument doc = read("digraph A{x} digraph B{x}");
             assertThat(doc.graphs().mapToLong(g -> g.nodes().count()).sum()).isEqualTo(2);
+        }
+    }
+
+    // ---- the comma endpoint list, and what it is not ----
+
+    /**
+     * A comma at statement level builds an endpoint LIST, where a semicolon
+     * separates statements. {@code dot -Tcanon} on {@code digraph{A, B -> C}}:
+     * <pre>
+     * digraph { node [label="\\N"]; A -> C; B -> C; }
+     * </pre>
+     * and on {@code digraph{A; B -> C}} only {@code A; B -> C;}.
+     */
+    @Test
+    void aCommaListMakesOneEdgePerTail() {
+        assertEdges("digraph{A, B -> C}", "A->C", "B->C");
+        assertEdges("digraph{A, B, C -> D}", "A->D", "B->D", "C->D");
+        assertEdges("digraph{A; B -> C}", "B->C");
+    }
+
+    /**
+     * The list is read before the attr_list, which then applies to every member.
+     * {@code dot -Tcanon} on {@code digraph{A, B [color=red]}} gives
+     * {@code A[color=red]; B[color=red];}.
+     */
+    @Test
+    void aCommaListSharesItsAttributes() {
+        ICjDocument doc = read("digraph{A, B [color=red]}");
+        ICjGraph g = doc.graphs().findFirst().orElseThrow();
+        g.nodes().forEach(n -> assertThat(dataString(n, "color")).isEqualTo("red"));
+    }
+
+    /**
+     * A keyword cannot stand in for a node name, so a comma before one is not a
+     * list. {@code dot} on {@code digraph G { A -> { B, subgraph { C; D } }; }}:
+     * <pre>
+     * Error: syntax error in line 2 near 'subgraph'
+     * </pre>
+     */
+    @Test
+    void aKeywordAfterACommaIsNotANodeName() {
+        assertThrows(Exception.class,
+                () -> read("digraph G { A -> { B, subgraph { C; D } }; }"));
+    }
+
+    /**
+     * Node defaults apply where a node is CREATED and nowhere else. Naming it
+     * again cannot put a default back over a value it already has. From
+     * {@code dot -Tplain} on
+     * {@code digraph{node [shape=box]; a [shape=plaintext]; {rank=same; a;}}}
+     * the node is drawn {@code plaintext}, not {@code box}.
+     */
+    @Test
+    void namingANodeAgainTakesNoDefaults() {
+        ICjDocument doc = read(
+                "digraph{node [shape=box]; a [shape=plaintext]; {rank=same; a;}}");
+        ICjGraph g = doc.graphs().findFirst().orElseThrow();
+        assertThat(dataString(g.nodes().findFirst().orElseThrow(), "shape"))
+                .isEqualTo("plaintext");
+    }
+
+    // ---- a subgraph as an edge endpoint ----
+
+    /**
+     * A subgraph endpoint stands for every node UNDER it, nested subgraphs
+     * included. {@code dot -Tplain} edge lines:
+     * <pre>
+     * digraph{ { { a b } } -> z }                      a->z b->z
+     * digraph{ subgraph s { a; subgraph t { b }; c } -> z }   a->z b->z c->z
+     * </pre>
+     * Taking only the subgraph's own nodes made the first one no edge at all.
+     */
+    @Test
+    void aSubgraphEndpointReachesIntoNestedSubgraphs() {
+        assertEdges("digraph{ { { a b } } -> z }", "a->z", "b->z");
+        assertEdges("digraph{ subgraph s { a; subgraph t { b }; c } -> z }",
+                "a->z", "b->z", "c->z");
+    }
+
+    /**
+     * The expansion follows each node's CREATION order, not the order it is
+     * named inside the subgraph -- cgraph holds a graph's nodes in a set ordered
+     * by creation sequence. For {@code digraph{ b; subgraph s { a; b } -> z }}
+     * {@code dot -Tplain} prints
+     * <pre>
+     * edge b z ...
+     * edge a z ...
+     * </pre>
+     * though {@code a} is named first in the subgraph: {@code b} was made
+     * earlier. Edge creation order decides tie-breaks, so this is not cosmetic.
+     */
+    @Test
+    void aSubgraphEndpointExpandsInCreationOrder() {
+        assertEdges("digraph{ b; subgraph s { a; b } -> z }", "b->z", "a->z");
+    }
+
+    /**
+     * DOT keywords are case-independent, so {@code NODE [...]} is the node
+     * default statement. {@code dot -Tcanon} on
+     * {@code digraph{ NODE [color=red]; a -> b }}:
+     * <pre>
+     * digraph { node [color=red,label="\\N"]; a -> b; }
+     * </pre>
+     * The lookahead matched the keyword either way, but the comparison that
+     * chose WHICH defaults to fill was case-sensitive, so an uppercase node
+     * default went to the edges instead and left the nodes uncoloured.
+     */
+    @Test
+    void anUppercaseKeywordIsStillTheNodeDefault() {
+        for (String kw : List.of("node", "NODE", "Node")) {
+            ICjDocument doc = read("digraph{ " + kw + " [color=red]; a -> b }");
+            ICjGraph g = doc.graphs().findFirst().orElseThrow();
+            g.nodes().forEach(n -> assertThat(dataString(n, "color")).isEqualTo("red"));
         }
     }
 }

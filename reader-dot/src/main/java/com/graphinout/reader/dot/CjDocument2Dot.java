@@ -73,6 +73,10 @@ public class CjDocument2Dot {
         return v != null && v.isPrimitive() ? v.asString() : null;
     }
 
+    private static @Nullable String stringOf(@Nullable IJsonValue v) {
+        return v == null || !v.isPrimitive() ? null : v.asString();
+    }
+
     private static boolean dataBoolean(ICjHasData hasData, String key) {
         IJsonValue data = hasData.jsonValue();
         IJsonObject obj = data == null ? null : data.asObjectOrNull();
@@ -319,7 +323,17 @@ public class CjDocument2Dot {
                         if (k.startsWith("dot.")) continue;
                         IJsonValue v = obj.get(k);
                         if (v == null) continue;
-                        if (v.isPrimitive()) {
+                        IJsonObject typed = v.asObjectOrNull();
+                        if (typed != null && "html".equals(stringOf(typed.get("type")))) {
+                            // The stored value is the markup; the delimiters that
+                            // say it IS markup go back on. Without this the whole
+                            // attribute was dropped, because a typed value is not
+                            // primitive.
+                            String content = stringOf(typed.get("value"));
+                            if (content != null) {
+                                attrs.add(idOrString(k) + "=<" + content + ">");
+                            }
+                        } else if (v.isPrimitive()) {
                             attrs.add(idOrString(k) + "=" + valueToDot(v.asPrimitive()));
                         }
                     }

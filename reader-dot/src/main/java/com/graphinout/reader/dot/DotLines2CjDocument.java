@@ -1,5 +1,7 @@
 package com.graphinout.reader.dot;
 
+import com.graphinout.base.cj.document.ICjGraph;
+import java.util.HashSet;
 import com.graphinout.base.cj.document.ICjLabelEntry;
 import com.graphinout.base.cj.document.ICjEdgeMutable;
 import com.graphinout.base.cj.document.CjDirection;
@@ -181,7 +183,11 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
 
         void consumeKeyword(String kw) {
             String got = readKeyword();
-            if (!kw.equals(got)) throw new IllegalStateException("Expected keyword '" + kw + "' but got '" + got + "'");
+            // case-independent, like every DOT keyword
+            if (!kw.equalsIgnoreCase(got)) {
+                throw new IllegalStateException(
+                        "Expected keyword '" + kw + "' but got '" + got + "'");
+            }
         }
 
         /**
@@ -294,7 +300,12 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
          * {@code S\u2081\u2082} or {@code q\u25b7}, and those code points are not letters
          * in Unicode's sense but are made of bytes Graphviz accepts.
          */
-        private static boolean isIdStart(char c) {
+        /** Whether a node id can begin here; see the comma endpoint list in the statement loop. */
+    private static boolean isNodeRefStart(char c) {
+        return isIdStart(c) || c == '"' || c == '<';
+    }
+
+    private static boolean isIdStart(char c) {
             return Character.isLetter(c) || c == '_' || c >= 0x80;
         }
 
@@ -302,8 +313,27 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             return Character.isLetterOrDigit(c) || c == '_' || c >= 0x80;
         }
 
+        /** The character at {@code at}, for deciding what a token was written as. */
+        char textAt(int at) {
+            return at < s.length() ? s.charAt(at) : '\0';
+        }
+
         boolean match(String t) {
             return s.startsWith(t, pos);
+        }
+
+        /**
+         * Whether a DOT keyword begins here. Keywords are case-independent and
+         * reserved, so one cannot stand in for a node name.
+         */
+        boolean atKeyword() {
+            int end = pos;
+            while (end < s.length() && isIdPart(s.charAt(end))) {
+                end++;
+            }
+            final String word = s.substring(pos, end).toLowerCase(java.util.Locale.ROOT);
+            return word.equals("subgraph") || word.equals("node") || word.equals("edge")
+                    || word.equals("graph") || word.equals("digraph") || word.equals("strict");
         }
 
         TopLevel parseTopLevelHeader() {
@@ -655,7 +685,10 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         for (Attr a : uniqueAttrs.values()) {
             if ("label".equalsIgnoreCase(a.key)) {
                 if (isGraph) {
-                    // For graphs, keep label as data attribute so emitter prints graph [label=...]
+                    // For graphs, keep label as data attribute so emitter prints
+                    // graph [label=...]. putAttr stores an HTML one as a typed
+                    // value, which is how the shape itself says it was markup --
+                    // a graph has no label entry to carry a flag on.
                     putAttr(hasData, a);
                 } else if (labelTarget != null) {
                     String val = a.value;
@@ -693,9 +726,15 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 if (m.jsonValue() != null) m.remove(a.key);
                 IJsonObjectMutable o = m.factory().createObjectMutable();
                 o.addProperty("type", m.factory().createString("html"));
-                // strip outer << >> if present
+                // The stored value is the HTML CONTENT: exactly one outer <...>
+                // comes off, because that pair is the DOT delimiter and whatever
+                // is inside is the markup. Taking off `<<` and `>>` together
+                // instead broke every label that both starts and ends with a tag:
+                // `label=<<U>Gpt Discover</U>>` became `U>Gpt Discover</U`.
                 String v = a.value;
-                if (v.startsWith("<<") && v.endsWith(">>")) v = v.substring(2, v.length() - 2);
+                if (v.length() >= 2 && v.startsWith("<") && v.endsWith(">")) {
+                    v = v.substring(1, v.length() - 1);
+                }
                 o.addProperty("value", m.factory().createString(v));
                 m.add(a.key, o);
             });
@@ -1183,7 +1222,12 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 p.consumeOptionalSemicolon();
                 continue;
             } else if (p.lookaheadKeyword(NODE) || p.lookaheadKeyword(EDGE)) {
-                Map<String, Attr> target = NODE.equals(p.readKeyword()) ? defaults.node : defaults.edge;
+                // equalsIgnoreCase, because DOT keywords are case-independent and
+                // the lookahead above already matched one that way: `NODE [...]`
+                // compared with equals() picked the EDGE defaults, so an uppercase
+                // node default silently coloured the edges instead.
+                Map<String, Attr> target = NODE.equalsIgnoreCase(p.readKeyword())
+                        ? defaults.node : defaults.edge;
                 // These are the defaults in scope. Every object created from here on in
                 // this subgraph takes them, which is what ensureNode and addEdge do with
                 // them; a later statement for the same key replaces it, as in DOT.
@@ -1197,7 +1241,12 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             if (maybeKey != null) {
                 p.skipWs();
                 if (p.consumeIf('=')) {
+                    p.skipWs();
+                    final int valueStart = p.position();
                     String value = p.readIdOrString();
+                    // An unquoted <...> is an HTML string; a quoted one that happens
+                    // to start with '<' is not; putAttr stores it as a typed value.
+                    final boolean htmlValue = p.textAt(valueStart) == '<';
                     // store as graph-level data (remove first to overwrite if key already exists)
                     g.dataMutable(d -> {
                         if (d.jsonValue() != null) {
@@ -1205,6 +1254,12 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                         }
                         d.add(maybeKey, value);
                     });
+                    if (htmlValue) {
+                        // `label = <...>` is the same thing as `[label=<...>]`, so
+                        // it is stored the same way: a typed html value, whose
+                        // shape carries what it was written as.
+                        putAttr(g, new Attr(maybeKey, value, true, value));
+                    }
                     p.consumeOptionalSemicolon();
                     continue;
                 } else {
@@ -1214,6 +1269,34 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             }
             // Node or Edge statement
             NodeRef first = readNodeRef(p);
+            // A comma makes an endpoint LIST, not a statement separator, and it is
+            // read before the attr_list. Checked against dot:
+            //   `A, B`                 two node statements
+            //   `A, B [color=red]`     the list shares the attributes
+            //   `A, B -> C`            A -> C and B -> C
+            // Only a comma that a node id follows is part of the list; one before
+            // `}` or a keyword still just separates.
+            List<NodeRef> firstGroup = new ArrayList<>();
+            firstGroup.add(first);
+            while (true) {
+                int mark = p.pos;
+                p.skipWs();
+                if (p.eof() || p.peek() != ',') {
+                    p.pos = mark;
+                    break;
+                }
+                p.pos++;
+                p.skipWs();
+                if (p.eof() || !Parser.isNodeRefStart(p.peek()) || p.atKeyword()) {
+                    // A keyword is reserved here, so this comma was not an endpoint
+                    // list after all: dot rejects `A -> { B, subgraph { C; D } }`
+                    // outright, and reading `subgraph` as a node name would accept
+                    // input it refuses.
+                    p.pos = mark;
+                    break;
+                }
+                firstGroup.add(readNodeRef(p));
+            }
             // Collect the attr_list(s) that may directly follow the first node id. `a [x=1][y=2]` is one
             // node_stmt; an attr_list here CLOSES the statement, so `A [label="x"] -> B` is malformed.
             List<Attr> attrs = new ArrayList<>();
@@ -1232,18 +1315,27 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             if (p.lookaheadEdgeOp()) {
                 // Edge statement: a sequence of segments, each a single nodeRef or a {group}.
                 // `attrs` is provably empty here — an attr_list before the edgeop was rejected above.
-                parseEdgeChainTail(p, g, directed, nodesById, List.of(first), attrs, defaults);
+                parseEdgeChainTail(p, g, directed, nodesById, List.copyOf(firstGroup), attrs, defaults);
             } else {
                 // Node statement. Its attr_list was consumed above, so apply it here (issue #133).
-                boolean fresh = !nodesById.containsKey(first.nodeId);
-                ICjNodeMutable node = ensureNode(g, nodesById, first.nodeId, defaults, fresh);
-                List<Attr> withDefaults = new ArrayList<>();
-                if (fresh) {
-                    withDefaults.addAll(defaults.node.values());
+                // The defaults go on only when this statement is what CREATES the
+                // node, not merely when this scope has not named it yet. A node
+                // named a second time takes no defaults: in
+                //   node [shape=box]; a [shape=plaintext]; { rank=same; a; }
+                // the bare `a` in the subgraph is in force of the same default, and
+                // treating it as new put shape=box back over the plaintext the node
+                // statement had set.
+                for (NodeRef ref : firstGroup) {
+                    boolean created = !realNodes.containsKey(ref.nodeId);
+                    ICjNodeMutable node = ensureNode(g, nodesById, ref.nodeId, defaults, created);
+                    List<Attr> withDefaults = new ArrayList<>();
+                    if (created) {
+                        withDefaults.addAll(defaults.node.values());
+                    }
+                    withDefaults.addAll(attrs);
+                    applyAttrsToHasDataAndLabel(withDefaults, node);
+                    nodeInfos.get(ref.nodeId).applyNodeStatement(attrs, node);
                 }
-                withDefaults.addAll(attrs);
-                applyAttrsToHasDataAndLabel(withDefaults, node);
-                nodeInfos.get(first.nodeId).applyNodeStatement(attrs, node);
                 p.consumeOptionalSemicolon();
             }
         }
@@ -1323,6 +1415,39 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
      * keyword is used as an endpoint followed by an optional id and/or body, we create that subgraph on the current
      * graph and return a single NodeRef to a node literally named 'subgraph' to preserve DOT round-trip.
      */
+    /**
+     * Every node a subgraph endpoint stands for, in the order the edges are made.
+     *
+     * <p>A subgraph as an edge endpoint means every node UNDER it, nested ones
+     * included: {@code dot} on {@code digraph{ { { a b } } -> z }} makes
+     * {@code a -> z} and {@code b -> z}, and taking only the subgraph's own
+     * nodes made no edge at all.
+     *
+     * <p>The order is each node's CREATION order, not the order it is named
+     * inside the subgraph, because cgraph holds a graph's nodes in a set ordered
+     * by creation sequence. For {@code digraph{ b; subgraph s { a; b } -> z }}
+     * {@code dot -Tplain} prints {@code b -> z} before {@code a -> z}, though
+     * {@code a} is named first in the subgraph: {@code b} was made earlier. The
+     * expansion order decides edge creation order, which decides tie-breaks, so
+     * it has to be this and not the other.
+     */
+    private List<NodeRef> endpointNodes(ICjGraph sub) {
+        final Set<String> inside = new HashSet<>();
+        collectNodeIds(sub, inside);
+        final List<NodeRef> out = new ArrayList<>();
+        for (String id : realNodes.keySet()) { // a LinkedHashMap in creation order
+            if (inside.contains(id)) {
+                out.add(NodeRef.of(id));
+            }
+        }
+        return out;
+    }
+
+    private static void collectNodeIds(ICjGraph g, Set<String> into) {
+        g.nodes().forEach(n -> into.add(n.id()));
+        g.graphs().forEach(sub -> collectNodeIds(sub, into));
+    }
+
     private List<NodeRef> readNodeRefOrGroup(Parser p, ICjGraphMutable g, boolean directed, Map<String, ICjNodeMutable> nodesById,
             Defaults defaults) {
         p.skipWs();
@@ -1344,10 +1469,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 p.skipWs();
                 p.expect(CURLY_BRACE_CLOSE);
             }
-            // Collect node ids inside the subgraph to expand the edge
-            List<NodeRef> result = new ArrayList<>();
-            nestedRef[0].nodes().forEach(n -> result.add(NodeRef.of(n.id())));
-            return result;
+            return endpointNodes(nestedRef[0]);
         }
         if (!p.eof() && p.peek() == CURLY_BRACE_OPEN) {
             // An anonymous group as an endpoint: `a -> { b; c }`.
@@ -1362,9 +1484,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             parseStatements(p, nested[0], directed, defaults.child());
             p.skipWs();
             p.expect(CURLY_BRACE_CLOSE);
-            List<NodeRef> group = new ArrayList<>();
-            nested[0].nodes().forEach(n -> group.add(NodeRef.of(n.id())));
-            return group;
+            return endpointNodes(nested[0]);
         }
         // `a -> b,c,d`: a comma-separated endpoint list, which Graphviz accepts and
         // expands to one edge per name. A segment is a list of refs already -- that
