@@ -1019,20 +1019,32 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         // install dynamic locator tied to current parser position
         super.setLocator(() -> mapPosToLocation(currentParser != null ? currentParser.position() : dot.length()));
         try {
-            TopLevel tl = p.parseTopLevelHeader();
-            this.strict = tl.strict;
-            // Build document with a single top-level graph
-            cjDocument.addGraph((ICjGraphMutable g) -> {
-                rootGraph = g;
-                if (tl.id != null) g.id(tl.id);
-                g.dataMutable(d -> d.add(DOT_TYPE_KEY, tl.directed ? "digraph" : "graph"));
-                // parse graph body
-                p.expect(CURLY_BRACE_OPEN);
-                parseStatements(p, g, tl.directed, new Defaults());
+            // A file may hold several graphs, and Graphviz draws every one of them.
+            // CJ holds several too: `graphs` is a list. Each is its own world --
+            // its own nodes, its own node names, its own strictness.
+            while (true) {
+                TopLevel tl = p.parseTopLevelHeader();
+                this.strict = tl.strict;
+                realNodes.clear();
+                nodeInfos.clear();
+                strictEdges.clear();
+                cjDocument.addGraph((ICjGraphMutable g) -> {
+                    rootGraph = g;
+                    if (tl.id != null) g.id(tl.id);
+                    g.dataMutable(d -> d.add(DOT_TYPE_KEY, tl.directed ? "digraph" : "graph"));
+                    // parse graph body
+                    p.expect(CURLY_BRACE_OPEN);
+                    parseStatements(p, g, tl.directed, new Defaults());
+                    p.skipWs();
+                    p.expect(CURLY_BRACE_CLOSE);
+                });
+                resolvePorts();
+                pendingPorts.clear();
                 p.skipWs();
-                p.expect(CURLY_BRACE_CLOSE);
-            });
-            resolvePorts();
+                if (p.eof()) {
+                    break;
+                }
+            }
             return cjDocument;
         } catch (RuntimeException ex) {
             // Emit a content error with precise location
@@ -1252,6 +1264,11 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             Map<String, ICjNodeMutable> nodesById, List<NodeRef> firstSeg, List<Attr> attrs, Defaults defaults) {
         List<List<NodeRef>> segments = new ArrayList<>();
         segments.add(firstSeg);
+        // The left end was read before the statement was known to be an edge, so it
+        // has not been created yet; it was named first and must be made first.
+        for (NodeRef r : firstSeg) {
+            ensureNode(g, nodesById, r.nodeId, defaults);
+        }
         while (true) {
             p.skipWs();
             if (!p.lookaheadEdgeOp()) break;
@@ -1354,6 +1371,11 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         // is how a group works -- so this simply extends it.
         List<NodeRef> refs = new ArrayList<>();
         refs.add(readNodeRef(p));
+        // Graphviz creates a node the moment it is named, and the order it creates
+        // them in decides the drawing. A group endpoint creates its nodes while it
+        // is parsed, so a plain one has to as well, or `a -> {b c}` makes b and c
+        // before a.
+        ensureNode(g, nodesById, refs.get(refs.size() - 1).nodeId, defaults);
         while (true) {
             int save = p.pos;
             p.skipWs();
@@ -1362,6 +1384,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 p.skipWs();
                 if (!p.eof() && (isRefStart(p.peek()))) {
                     refs.add(readNodeRef(p));
+                    ensureNode(g, nodesById, refs.get(refs.size() - 1).nodeId, defaults);
                     continue;
                 }
             }

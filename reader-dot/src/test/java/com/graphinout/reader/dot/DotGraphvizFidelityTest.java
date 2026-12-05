@@ -224,4 +224,56 @@ class DotGraphvizFidelityTest {
             assertThat(nodeIds(read("﻿digraph{ a }"))).containsExactly("a");
         }
     }
+
+    @Nested
+    @DisplayName("creation order")
+    class Order {
+
+        /** Graphviz makes a, b, c: the group is read before c. */
+        @Test
+        void followsTheOrderNamesAreRead() {
+            assertThat(nodeIds(read("digraph{{a;b}->c;}"))).containsExactly("a", "b", "c").inOrder();
+        }
+
+        /** A node in a subgraph is made before one written after the subgraph. */
+        @Test
+        void spansSubgraphBoundaries() {
+            assertThat(nodeIds(read("digraph{ a; subgraph{b}; c }")))
+                    .containsExactly("a", "b", "c").inOrder();
+        }
+
+        /** The left end of an edge is named first, so it is made first. */
+        @Test
+        void makesTheLeftEndOfAnEdgeFirst() {
+            assertThat(nodeIds(read("digraph{ a -> {b c} }")))
+                    .containsExactly("a", "b", "c").inOrder();
+        }
+
+        /** One object per node, however many scopes name it. */
+        @Test
+        void givesANodeNamedTwiceOneLabel() {
+            ICjDocument doc = read("digraph{ A [label=\"x\"]; subgraph s { A [label=\"y\"] } }");
+            assertThat(doc.graphs().findFirst().orElseThrow().nodes()
+                    .findFirst().orElseThrow().label().entries().count()).isEqualTo(1);
+        }
+    }
+
+    @Nested
+    @DisplayName("a file of several graphs")
+    class ManyGraphs {
+
+        /** Graphviz draws every graph in the file; CJ holds every one. */
+        @Test
+        void areAllRead() {
+            ICjDocument doc = read("digraph A{a} digraph B{b}");
+            assertThat(doc.graphs().count()).isEqualTo(2);
+        }
+
+        /** Each is its own world: the same name in two graphs is two nodes. */
+        @Test
+        void doNotShareNodes() {
+            ICjDocument doc = read("digraph A{x} digraph B{x}");
+            assertThat(doc.graphs().mapToLong(g -> g.nodes().count()).sum()).isEqualTo(2);
+        }
+    }
 }
