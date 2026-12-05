@@ -273,13 +273,31 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             return match("->") || match("--");
         }
 
+        /** DOT: "node, edge, graph, digraph, subgraph and strict are case-independent". */
         boolean lookaheadKeyword(String kw) {
             skipWs();
             int save = pos;
             String id = tryReadId();
-            boolean ok = kw.equals(id);
+            boolean ok = id != null && kw.equalsIgnoreCase(id);
             pos = save;
             return ok;
+        }
+
+        /**
+         * DOT: an ID is "any string of alphabetic ([a-zA-Z\\200-\\377]) characters,
+         * underscores or digits, not beginning with a digit".
+         *
+         * <p>{@code \\200-\\377} is every byte from 128 up, which is why this asks for
+         * {@code >= 0x80} rather than {@link Character#isLetter}: a node may be called
+         * {@code S\u2081\u2082} or {@code q\u25b7}, and those code points are not letters
+         * in Unicode's sense but are made of bytes Graphviz accepts.
+         */
+        private static boolean isIdStart(char c) {
+            return Character.isLetter(c) || c == '_' || c >= 0x80;
+        }
+
+        private static boolean isIdPart(char c) {
+            return Character.isLetterOrDigit(c) || c == '_' || c >= 0x80;
         }
 
         boolean match(String t) {
@@ -287,12 +305,16 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         }
 
         TopLevel parseTopLevelHeader() {
+            if (!eof() && s.charAt(pos) == '\uFEFF') {
+                pos++; // a byte-order mark, which Graphviz's scanner also skips
+            }
             skipWs();
             // optional 'strict' ignored
             if (lookaheadKeyword("strict")) readKeyword();
             skipWs();
             String kind = readKeyword();
-            boolean directed = switch (kind) {
+            String lower = kind == null ? "" : kind.toLowerCase(java.util.Locale.ROOT);
+            boolean directed = switch (lower) {
                 case DIGRAPH -> true;
                 case GRAPH -> false;
                 default -> throw new IllegalStateException("Expected " + GRAPH + " or " + DIGRAPH + ", got " + kind);
@@ -402,11 +424,11 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             int start = pos;
             char c = s.charAt(pos);
             // alphanumeric id starting with letter or underscore
-            if (Character.isLetter(c) || c == '_') {
+            if (isIdStart(c)) {
                 pos++;
                 while (!eof()) {
                     char d = s.charAt(pos);
-                    if (Character.isLetterOrDigit(d) || d == '_') pos++;
+                    if (isIdPart(d)) pos++;
                     else break;
                 }
                 return s.substring(start, pos);
@@ -565,6 +587,25 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         this.cjDocument = new CjDocumentElement();
     }
 
+    /**
+     * Read however many attribute lists follow, as one list.
+     *
+     * <p>DOT's grammar is {@code attr_list : '[' [a_list] ']' [attr_list]}: the lists
+     * repeat, so {@code edge [color=red][style=dashed]} is a single statement with two
+     * of them. Reading only the first leaves the second to be parsed as a statement of
+     * its own, which fails at the bracket.
+     */
+    private static List<Attr> readAttrLists(Parser p) {
+        List<Attr> attrs = new ArrayList<>();
+        while (true) {
+            p.skipWs();
+            if (p.eof() || p.peek() != '[') {
+                return attrs;
+            }
+            attrs.addAll(p.readAttrList(null));
+        }
+    }
+
     private static void applyAttrsToHasDataAndLabel(List<Attr> attrs, ICjHasDataMutable hasData) {
         // if element supports label, set from 'label' attribute
         ICjHasLabelMutable labelTarget = (hasData instanceof ICjHasLabelMutable) ? (ICjHasLabelMutable) hasData : null;
@@ -629,7 +670,12 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         // The tail is the left node, the head the right one. tailport/headport override a port on the node id.
         PortRef tail = portOf(a, TAILPORT, attrsAccum, defaults);
         PortRef head = portOf(b, HEADPORT, attrsAccum, defaults);
-        List<Attr> dataAttrs = attrsAccum.stream().filter(x -> !TAILPORT.equals(x.key) && !HEADPORT.equals(x.key)).toList();
+        // The edge defaults in force, then the statement's own attributes, which win:
+        // applyAttrsToHasDataAndLabel keeps the last value for a repeated key.
+        List<Attr> withDefaults = new ArrayList<>(defaults.edge.values());
+        withDefaults.addAll(attrsAccum);
+        List<Attr> dataAttrs = withDefaults.stream()
+                .filter(x -> !TAILPORT.equals(x.key) && !HEADPORT.equals(x.key)).toList();
         g.addEdge(e -> {
             e.addEndpoint(ep -> {
                 ep.node(a.nodeId);
@@ -656,6 +702,17 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
 
     /** Get or create the CJ node {@code id} in graph {@code g}; a new DOT node takes the node defaults in scope. */
     private ICjNodeMutable ensureNode(ICjGraphMutable g, Map<String, ICjNodeMutable> nodesById, String id, Defaults defaults) {
+        return ensureNode(g, nodesById, id, defaults, false);
+    }
+
+    /**
+     * @param skipDefaults true when the caller applies the defaults itself, together
+     *     with the statement's own attributes. They have to go on in one application:
+     *     a label is appended as an entry, so applying a default label and then an
+     *     explicit one leaves two entries rather than the explicit one winning.
+     */
+    private ICjNodeMutable ensureNode(ICjGraphMutable g, Map<String, ICjNodeMutable> nodesById, String id,
+            Defaults defaults, boolean skipDefaults) {
         return nodesById.computeIfAbsent(id, k -> {
             ICjNodeMutable n = createNode(g, k);
             NodeInfo info = nodeInfos.get(k);
@@ -663,6 +720,14 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 info = new NodeInfo();
                 info.applyDefaults(defaults.node.values());
                 nodeInfos.put(k, info);
+                // A DOT node takes the node defaults in force where it is FIRST
+                // created, and keeps them: naming it again in a scope with other
+                // defaults does not change the object. So this runs once per DOT
+                // node, not once per CJ element -- a node that appears in several
+                // subgraphs is still one node.
+                if (!skipDefaults) {
+                    applyAttrsToHasDataAndLabel(new ArrayList<>(defaults.node.values()), n);
+                }
             }
             info.cjNodes.add(n);
             return n;
@@ -989,20 +1054,17 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             // Defaults like node [...] / edge [...] / graph [...] -> for graph, apply to current graph; others ignored
             if (p.lookaheadKeyword(Parser.GRAPH)) {
                 p.readKeyword();
-                p.skipWs();
-                if (p.peek() == '[') {
-                    List<Attr> attrs = p.readAttrList(null);
-                    applyAttrsToHasDataAndLabel(attrs, g);
-                }
+                // DOT: attr_list : '[' [a_list] ']' [attr_list] -- a statement may carry
+                // several lists in a row, so `graph [a=1][b=2]` is one statement.
+                applyAttrsToHasDataAndLabel(readAttrLists(p), g);
                 p.consumeOptionalSemicolon();
                 continue;
             } else if (p.lookaheadKeyword(NODE) || p.lookaheadKeyword(EDGE)) {
                 Map<String, Attr> target = NODE.equals(p.readKeyword()) ? defaults.node : defaults.edge;
-                p.skipWs();
-                if (p.peek() == '[') {
-                    // not copied into data yet; kept in scope to resolve ports (shape, label, headport, tailport)
-                    for (Attr a : p.readAttrList(null)) target.put(a.key, a);
-                }
+                // These are the defaults in scope. Every object created from here on in
+                // this subgraph takes them, which is what ensureNode and addEdge do with
+                // them; a later statement for the same key replaces it, as in DOT.
+                for (Attr a : readAttrLists(p)) target.put(a.key, a);
                 p.consumeOptionalSemicolon();
                 continue;
             }
@@ -1050,8 +1112,14 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 parseEdgeChainTail(p, g, directed, nodesById, List.of(first), attrs, defaults);
             } else {
                 // Node statement. Its attr_list was consumed above, so apply it here (issue #133).
-                ICjNodeMutable node = ensureNode(g, nodesById, first.nodeId, defaults);
-                applyAttrsToHasDataAndLabel(attrs, node);
+                boolean fresh = !nodesById.containsKey(first.nodeId);
+                ICjNodeMutable node = ensureNode(g, nodesById, first.nodeId, defaults, fresh);
+                List<Attr> withDefaults = new ArrayList<>();
+                if (fresh) {
+                    withDefaults.addAll(defaults.node.values());
+                }
+                withDefaults.addAll(attrs);
+                applyAttrsToHasDataAndLabel(withDefaults, node);
                 nodeInfos.get(first.nodeId).applyNodeStatement(attrs, node);
                 p.consumeOptionalSemicolon();
             }
@@ -1154,58 +1222,21 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             return result;
         }
         if (!p.eof() && p.peek() == CURLY_BRACE_OPEN) {
-            // group
+            // An anonymous group as an endpoint: `a -> { b; c }`.
+            //
+            // DOT makes no distinction between this and `subgraph { b; c }` -- the
+            // keyword is optional -- so this takes the same path, which is what lets
+            // the group hold statements of its own rather than only node names.
+            // `a -> { b -> c }` is legal and means three edges: a->b, a->c and b->c.
+            final ICjGraphMutable[] nested = new ICjGraphMutable[1];
+            g.addGraph(gg -> nested[0] = gg);
             p.expect(CURLY_BRACE_OPEN);
-            List<NodeRef> list = new ArrayList<>();
-            while (true) {
-                p.skipWs();
-                if (!p.eof() && p.peek() == CURLY_BRACE_CLOSE) {
-                    p.expect(CURLY_BRACE_CLOSE);
-                    break;
-                }
-                // Allow and ignore simple assignments like rank=same inside a group
-                int savePos = p.position();
-                // Allow nested subgraph inside an endpoint group: expand to the subgraph's nodes per DOT spec
-                if (p.lookaheadKeyword(SUBGRAPH)) {
-                    p.consumeKeyword(SUBGRAPH);
-                    String subId = p.tryReadIdOrString();
-                    final ICjGraphMutable[] nestedRef = new ICjGraphMutable[1];
-                    g.addGraph(gg -> {
-                        if (subId != null) gg.id(subId);
-                        nestedRef[0] = gg;
-                    });
-                    p.skipWs();
-                    if (!p.eof() && p.peek() == CURLY_BRACE_OPEN) {
-                        p.expect(CURLY_BRACE_OPEN);
-                        parseStatements(p, nestedRef[0], directed, defaults.child());
-                        p.skipWs();
-                        p.expect(CURLY_BRACE_CLOSE);
-                    }
-                    // add all nodes from subgraph to the group list
-                    nestedRef[0].nodes().forEach(n -> list.add(NodeRef.of(n.id())));
-                    // optional separators after subgraph block
-                    p.consumeGroupSeparators();
-                    continue;
-                }
-                String maybeKey = p.tryReadIdOrString();
-                if (maybeKey != null) {
-                    p.skipWs();
-                    if (p.consumeIf('=')) {
-                        p.readIdOrString();
-                        // consume separators after assignment
-                        p.consumeGroupSeparators();
-                        continue; // do not add a node for assignments
-                    } else {
-                        // not an assignment; rewind and read a node ref
-                        p.pos = savePos;
-                    }
-                }
-                NodeRef nr = readNodeRef(p);
-                list.add(nr);
-                // optional separators: comma or semicolon; also allow plain whitespace between ids
-                p.consumeGroupSeparators();
-            }
-            return list;
+            parseStatements(p, nested[0], directed, defaults.child());
+            p.skipWs();
+            p.expect(CURLY_BRACE_CLOSE);
+            List<NodeRef> group = new ArrayList<>();
+            nested[0].nodes().forEach(n -> group.add(NodeRef.of(n.id())));
+            return group;
         }
         return List.of(readNodeRef(p));
     }

@@ -362,8 +362,11 @@ class DotPortsTest {
                     digraph { node [shape=Mrecord]; M [label="<p> a"]; M:p -> X; }
                     """);
             assertThat(data(node(doc, "M"), "shape")).isEqualTo("Mrecord");
-            // X has no ports, so the default shape is not copied to it
-            assertThat(data(node(doc, "X"), "shape")).isNull();
+            // X takes the default too, ports or not: `node [...]` applies to every
+            // node created after it, and X is created by the edge statement. Graphviz
+            // agrees -- `dot -Tplain` on this graph prints
+            //   node X 0.375 0.25694 0.75 0.51389 "\N" solid Mrecord black lightgrey
+            assertThat(data(node(doc, "X"), "shape")).isEqualTo("Mrecord");
             assertThat(toDot(doc)).contains("M [shape=\"Mrecord\", label=\"<p> a\"];");
         }
 
