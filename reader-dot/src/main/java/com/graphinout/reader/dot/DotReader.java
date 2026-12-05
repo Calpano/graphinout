@@ -55,7 +55,9 @@ public class DotReader implements GioReader {
         SingleInputSource singleInputSource = inputSource.asSingle();
         String content = singleInputSource.getContentAsUtf8String();
         DotLines2CjDocument dotLines2CjDocument = new DotLines2CjDocument(errorHandler);
-        TextReader.read(content, dotLines2CjDocument);
+        // The source verbatim: see DotLines2CjDocument.content on why DOT must not
+        // have its line breaks normalised.
+        dotLines2CjDocument.content(content);
         CjDocumentElement cjDoc = dotLines2CjDocument.resultDocument();
         CjWriter2CjStream cjWriter2CjStream = new CjWriter2CjStream(cjStream);
         cjDoc.fire(cjWriter2CjStream, false);

@@ -1,5 +1,6 @@
 package com.graphinout.reader.dot;
 
+import com.graphinout.base.cj.document.ICjEdgeMutable;
 import com.graphinout.base.cj.document.CjDirection;
 import com.graphinout.base.cj.document.ICjEndpointMutable;
 import com.graphinout.base.cj.document.ICjGraphMutable;
@@ -61,7 +62,7 @@ import java.util.function.Consumer;
  */
 public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
 
-    private record TopLevel(boolean directed, @Nullable String id) {}
+    private record TopLevel(boolean directed, boolean strict, @Nullable String id) {}
 
     /**
      * @param port    the port name after the first ':', or null
@@ -310,7 +311,8 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             }
             skipWs();
             // optional 'strict' ignored
-            if (lookaheadKeyword("strict")) readKeyword();
+            boolean strict = lookaheadKeyword("strict");
+            if (strict) readKeyword();
             skipWs();
             String kind = readKeyword();
             String lower = kind == null ? "" : kind.toLowerCase(java.util.Locale.ROOT);
@@ -320,7 +322,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 default -> throw new IllegalStateException("Expected " + GRAPH + " or " + DIGRAPH + ", got " + kind);
             };
             String id = tryReadIdOrString();
-            return new TopLevel(directed, id);
+            return new TopLevel(directed, strict, id);
         }
 
         char peek() {return s.charAt(pos);}
@@ -498,8 +500,25 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 char c = s.charAt(pos++);
                 if (c == '"') break;
                 if (c == '\\' && !eof()) {
-                    char n = s.charAt(pos++);
-                    out.append(n);
+                    // Inside a quoted string Graphviz gives a backslash meaning in
+                    // three cases only. Everything else keeps it, because escapes
+                    // like \\N, \\l and \\r are LABEL escapes that the renderer reads
+                    // much later: dropping the backslash here turns the label "\\N"
+                    // -- the node's own name -- into the letter N.
+                    char n = s.charAt(pos);
+                    if (n == '"') {
+                        out.append('"');
+                        pos++;
+                    } else if (n == '\\') {
+                        // kept as two characters, as cgraph's addstr("\\\\") does
+                        out.append('\\').append('\\');
+                        pos++;
+                    } else if (n == '\n') {
+                        // a line continuation: the pair disappears
+                        pos++;
+                    } else {
+                        out.append('\\');
+                    }
                 } else {
                     out.append(c);
                 }
@@ -580,6 +599,10 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
     private final int syntheticIdCounter = 1;
 
     private final Map<String, NodeInfo> nodeInfos = new LinkedHashMap<>();
+    /** {@code strict}: at most one edge between any two nodes. */
+    private boolean strict;
+    /** The edges already drawn, by endpoint key, while {@link #strict} is on. */
+    private final Map<String, ICjEdgeMutable> strictEdges = new LinkedHashMap<>();
     private final List<PendingPort> pendingPorts = new ArrayList<>();
 
     public DotLines2CjDocument(@Nullable Consumer<ContentError> contentErrorHandler) {
@@ -676,6 +699,35 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         withDefaults.addAll(attrsAccum);
         List<Attr> dataAttrs = withDefaults.stream()
                 .filter(x -> !TAILPORT.equals(x.key) && !HEADPORT.equals(x.key)).toList();
+        if (strict) {
+            // Graphviz keeps one edge per pair: a second `a -> b` returns the first
+            // and applies its attributes to it. Undirected, the pair is unordered,
+            // so `a -- b` and `b -- a` are the same edge; directed they are two.
+            // A self loop is an ordinary pair and is kept.
+            String key = directed ? a.nodeId + '\u0000' + b.nodeId
+                    : (a.nodeId.compareTo(b.nodeId) <= 0 ? a.nodeId + '\u0000' + b.nodeId
+                            : b.nodeId + '\u0000' + a.nodeId);
+            ICjEdgeMutable already = strictEdges.get(key);
+            if (already != null) {
+                applyAttrsToHasDataAndLabel(dataAttrs, already);
+                return;
+            }
+            final List<Attr> attrsForEdge = dataAttrs;
+            strictEdges.put(key, g.addEdge(e -> {
+                e.addEndpoint(ep -> {
+                    ep.node(a.nodeId);
+                    if (tail != null) pendingPorts.add(new PendingPort(ep, a.nodeId, tail, a.pos));
+                    ep.direction(directed ? CjDirection.IN : CjDirection.UNDIR);
+                });
+                e.addEndpoint(ep -> {
+                    ep.node(b.nodeId);
+                    if (head != null) pendingPorts.add(new PendingPort(ep, b.nodeId, head, b.pos));
+                    ep.direction(directed ? CjDirection.OUT : CjDirection.UNDIR);
+                });
+                applyAttrsToHasDataAndLabel(attrsForEdge, e);
+            }));
+            return;
+        }
         g.addEdge(e -> {
             e.addEndpoint(ep -> {
                 ep.node(a.nodeId);
@@ -824,6 +876,11 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         return ref[0];
     }
 
+    /** Could a node reference start here? Used to stop at a trailing comma. */
+    private static boolean isRefStart(char c) {
+        return c != ';' && c != ']' && c != '}' && c != '[' && c != ',';
+    }
+
     private record NodeCluster(String nodeId, String innerId) {}
 
     /**
@@ -887,6 +944,29 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         return out.toString();
     }
 
+    /**
+     * Take the whole source, line endings and all.
+     *
+     * <p>DOT is not a line-based format, and its text is not free to be tidied: a
+     * quoted string may hold a CR LF, and Graphviz keeps both bytes. It measures a
+     * label per byte, so turning CR LF into LF inside a name shortens the label and
+     * moves every node around it. {@link com.graphinout.base.text.TextReader} exists
+     * to normalise line breaks, which is right for the formats that want it and wrong
+     * for this one, so the DOT reader feeds the source here instead.
+     */
+    public void content(String dot) {
+        buf.setLength(0);
+        lineStarts.clear();
+        buf.append(dot);
+        firstLine = false;
+        lineStarts.add(0);
+        for (int i = 0; i < dot.length(); i++) {
+            if (dot.charAt(i) == '\n') {
+                lineStarts.add(i + 1);
+            }
+        }
+    }
+
     @Override
     public void line(String line) {
         if (!firstLine) {
@@ -911,6 +991,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         super.setLocator(() -> mapPosToLocation(currentParser != null ? currentParser.position() : dot.length()));
         try {
             TopLevel tl = p.parseTopLevelHeader();
+            this.strict = tl.strict;
             // Build document with a single top-level graph
             cjDocument.addGraph((ICjGraphMutable g) -> {
                 if (tl.id != null) g.id(tl.id);
@@ -1238,7 +1319,26 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             nested[0].nodes().forEach(n -> group.add(NodeRef.of(n.id())));
             return group;
         }
-        return List.of(readNodeRef(p));
+        // `a -> b,c,d`: a comma-separated endpoint list, which Graphviz accepts and
+        // expands to one edge per name. A segment is a list of refs already -- that
+        // is how a group works -- so this simply extends it.
+        List<NodeRef> refs = new ArrayList<>();
+        refs.add(readNodeRef(p));
+        while (true) {
+            int save = p.pos;
+            p.skipWs();
+            if (!p.eof() && p.peek() == ',') {
+                p.pos++;
+                p.skipWs();
+                if (!p.eof() && (isRefStart(p.peek()))) {
+                    refs.add(readNodeRef(p));
+                    continue;
+                }
+            }
+            p.pos = save;
+            break;
+        }
+        return refs;
     }
 
 }

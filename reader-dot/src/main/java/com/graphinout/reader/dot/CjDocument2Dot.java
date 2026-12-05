@@ -349,8 +349,11 @@ public class CjDocument2Dot {
         }
 
         private String quote(String s) {
-            String esc = s.replace("\\", "\\\\").replace("\"", "\\\"");
-            return '"' + esc + '"';
+            // Only the quote is escaped. A backslash is left alone, because in DOT it
+            // is not a string escape but the start of a LABEL escape -- \\l, \\N, \\G --
+            // that the renderer reads. Graphviz's own canonical writer agrees:
+            // `label="x\\ly\\\\z"` comes back out of `dot -Tcanon` unchanged.
+            return '"' + s.replace("\"", "\\\"") + '"';
         }
 
         private boolean isHtmlLabel(ICjLabelEntry entry) {
