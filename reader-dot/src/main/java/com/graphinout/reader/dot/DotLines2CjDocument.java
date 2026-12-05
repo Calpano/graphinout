@@ -668,6 +668,15 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
     /** The edges already drawn, by endpoint key, while {@link #strict} is on. */
     private final Map<String, ICjEdgeMutable> strictEdges = new LinkedHashMap<>();
     private final List<PendingPort> pendingPorts = new ArrayList<>();
+    /**
+     * Edges made so far in this top-level graph, to number the next one. The DOT
+     * statement order of an edge is information CJ has nowhere else to keep: a
+     * graph's edges and its subgraphs live in two separate arrays, so how they
+     * interleaved is lost. The id carries it, because a reader that draws the
+     * document must create the edges in the order the source made them --
+     * Graphviz numbers an edge by its creation sequence and settles ties by it.
+     */
+    private int edgeSeq;
 
     public DotLines2CjDocument(@Nullable Consumer<ContentError> contentErrorHandler) {
         super.setContentErrorHandler(contentErrorHandler);
@@ -796,6 +805,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             }
             final List<Attr> attrsForEdge = dataAttrs;
             strictEdges.put(key, g.addEdge(e -> {
+                e.id(nextEdgeId());
                 e.addEndpoint(ep -> {
                     ep.node(a.nodeId);
                     if (tail != null) pendingPorts.add(new PendingPort(ep, a.nodeId, tail, a.pos));
@@ -811,6 +821,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             return;
         }
         g.addEdge(e -> {
+            e.id(nextEdgeId());
             e.addEndpoint(ep -> {
                 ep.node(a.nodeId);
                 if (tail != null) pendingPorts.add(new PendingPort(ep, a.nodeId, tail, a.pos));
@@ -823,6 +834,11 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             });
             applyAttrsToHasDataAndLabel(dataAttrs, e);
         });
+    }
+
+    /** The id of the next edge: {@code e} and its DOT statement order, counting from 1. */
+    private String nextEdgeId() {
+        return "e" + (++edgeSeq);
     }
 
     /** The edge's {@code tailport}/{@code headport} (statement, then defaults), else the port on the node id. */
@@ -1157,6 +1173,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 realNodes.clear();
                 nodeInfos.clear();
                 strictEdges.clear();
+                edgeSeq = 0;
                 graphsInOrder.clear();
                 graphParent.clear();
                 cjDocument.addGraph((ICjGraphMutable g) -> {

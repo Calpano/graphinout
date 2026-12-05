@@ -135,14 +135,9 @@ public class CjDocument2Dot {
             indent(() -> {
                 writeGraphAttrs(g);
                 writeNodes(g);
-                writeEdges(g, directed);
-                writeSubgraphs(g);
+                writeEdgesAndSubgraphs(g, directed);
             });
             line("}");
-        }
-
-        private void writeSubgraphs(ICjGraph g) {
-            g.graphs().forEach(this::writeSubgraph);
         }
 
         private void writeSubgraph(ICjGraph g) {
@@ -152,8 +147,7 @@ public class CjDocument2Dot {
             indent(() -> {
                 writeGraphAttrs(g);
                 writeNodes(g);
-                writeEdges(g, isDirectedGraph(g));
-                writeSubgraphs(g);
+                writeEdgesAndSubgraphs(g, isDirectedGraph(g));
             });
             line("}");
         }
@@ -229,15 +223,71 @@ public class CjDocument2Dot {
             indent(() -> {
                 writeGraphAttrs(inner);
                 writeNodes(inner);
-                writeEdges(inner, isDirectedGraph(inner));
-                writeSubgraphs(inner);
+                writeEdgesAndSubgraphs(inner, isDirectedGraph(inner));
             });
             line("}");
         }
 
-        private void writeEdges(ICjGraph g, boolean directed) {
+        /**
+         * A graph's own edges and its subgraphs, in the order the DOT source wrote
+         * them. The order is the edge id the DOT reader assigns ({@code e}N, N the
+         * statement order), which is the only record CJ keeps of it: a graph's
+         * edges and its subgraphs are two separate arrays, so the interleaving is
+         * otherwise lost -- and writing it back in the wrong order changes what
+         * {@code dot} draws, because an attribute reaches only the objects that
+         * already exist. A subgraph is placed at the first order its own subtree
+         * holds; a DOT block is a contiguous span of the source, so a subtree's
+         * orders are contiguous and no two siblings interleave. A subtree with no
+         * edge carries no order and is written last, where it was written before.
+         */
+        private void writeEdgesAndSubgraphs(ICjGraph g, boolean directed) {
+            List<long[]> order = new ArrayList<>(); // {order, kind 0=edge 1=subgraph, index}
+            List<ICjEdge> edges = g.edges().toList();
+            for (int i = 0; i < edges.size(); i++) {
+                order.add(new long[] {edgeOrder(edges.get(i)), 0, i});
+            }
+            List<ICjGraph> subs = g.graphs().toList();
+            for (int i = 0; i < subs.size(); i++) {
+                order.add(new long[] {firstEdgeOrder(subs.get(i)), 1, i});
+            }
+            order.sort((a, b) -> a[0] != b[0] ? Long.compare(a[0], b[0])
+                    : a[1] != b[1] ? Long.compare(a[1], b[1]) : Long.compare(a[2], b[2]));
+            for (long[] item : order) {
+                if (item[1] == 0) {
+                    writeEdge(edges.get((int) item[2]), directed);
+                } else {
+                    writeSubgraph(subs.get((int) item[2]));
+                }
+            }
+        }
+
+        /** The statement order an edge id carries: {@code e}N gives N, anything else nothing. */
+        private static long edgeOrder(ICjEdge e) {
+            String id = e.id();
+            if (id == null || id.length() < 2 || id.charAt(0) != 'e') return Long.MAX_VALUE;
+            for (int i = 1; i < id.length(); i++) {
+                char c = id.charAt(i);
+                if (c < '0' || c > '9') return Long.MAX_VALUE;
+            }
+            try {
+                return Long.parseLong(id.substring(1));
+            } catch (NumberFormatException ignored) {
+                return Long.MAX_VALUE;
+            }
+        }
+
+        /** The first statement order in this graph's subtree, or none if it holds no edge. */
+        private static long firstEdgeOrder(ICjGraph g) {
+            long min = g.edges().mapToLong(DotEmitter::edgeOrder).min().orElse(Long.MAX_VALUE);
+            for (ICjGraph sub : g.graphs().toList()) {
+                min = Math.min(min, firstEdgeOrder(sub));
+            }
+            return min;
+        }
+
+        private void writeEdge(ICjEdge e, boolean directed) {
             String op = directed ? "->" : "--";
-            g.edges().forEach(e -> {
+            {
                 List<ICjEndpoint> eps = e.endpoints().toList();
                 if (eps.size() < 2) return; // need at least 2 endpoints
                 eps = new ArrayList<>(eps);
@@ -260,7 +310,7 @@ public class CjDocument2Dot {
                 if (lbl != null) attrs.add("label=" + quote(lbl));
                 String stmt = chain + (attrs.isEmpty() ? "" : " [" + String.join(", ", attrs) + "]") + ";";
                 line(stmt);
-            });
+            }
         }
 
         private String endpointRef(ICjEndpoint ep) {
