@@ -2,6 +2,7 @@ package com.graphinout.reader.dot;
 
 import com.graphinout.base.cj.document.ICjGraph;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import com.graphinout.base.cj.document.ICjLabelEntry;
 import com.graphinout.base.cj.document.ICjEdgeMutable;
 import com.graphinout.base.cj.document.CjDirection;
@@ -144,18 +145,28 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
 
         final Map<String, Attr> node;
         final Map<String, Attr> edge;
+        /**
+         * Graph attributes in force in this scope. Not applied to anything --
+         * inheritance does that -- but a name's PRESENCE here says it has
+         * already been declared, which is what decides whether a statement is
+         * a first declaration. See {@link #declareGraphAttr}.
+         */
+        final Map<String, Attr> graph;
 
         Defaults() {
-            this(new LinkedHashMap<>(), new LinkedHashMap<>());
+            this(new LinkedHashMap<>(), new LinkedHashMap<>(), new LinkedHashMap<>());
         }
 
-        private Defaults(Map<String, Attr> node, Map<String, Attr> edge) {
+        private Defaults(Map<String, Attr> node, Map<String, Attr> edge,
+                Map<String, Attr> graph) {
             this.node = node;
             this.edge = edge;
+            this.graph = graph;
         }
 
         Defaults child() {
-            return new Defaults(new LinkedHashMap<>(node), new LinkedHashMap<>(edge));
+            return new Defaults(new LinkedHashMap<>(node), new LinkedHashMap<>(edge),
+                    new LinkedHashMap<>(graph));
         }
     }
 
@@ -642,6 +653,15 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
      * naming them again, which is how DOT says it too.
      */
     private final Map<String, ICjNodeMutable> realNodes = new LinkedHashMap<>();
+
+    /**
+     * Every graph object, in creation order, with its parent. Needed because a
+     * graph attribute's first declaration reaches back onto the graphs already
+     * created under the declaring scope; see {@link #declareGraphAttr}.
+     */
+    private final List<ICjGraphMutable> graphsInOrder = new ArrayList<>();
+
+    private final Map<ICjGraphMutable, ICjGraphMutable> graphParent = new IdentityHashMap<>();
     private ICjGraphMutable rootGraph;
     /** {@code strict}: at most one edge between any two nodes. */
     private boolean strict;
@@ -825,6 +845,68 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
      *     a label is appended as an entry, so applying a default label and then an
      *     explicit one leaves two entries rather than the explicit one winning.
      */
+    /**
+     * Record a graph attribute statement, writing down the one thing inheritance
+     * cannot recover.
+     *
+     * <p>In cgraph a graph attribute is scoped: it is the default for graphs
+     * created LATER in the declaring scope's subtree, and the position of the
+     * statement decides who sees it. Checked against {@code dot -Tcanon}:
+     *
+     * <pre>
+     * graph [label=T]; subgraph cluster_a { p }     cluster_a inherits T
+     * subgraph cluster_a { p } graph [label=T]      cluster_a {graph [label=""]}
+     * subgraph cluster_a { p } subgraph cluster_b { graph [label=T]; q }
+     *                                               cluster_a untouched
+     * subgraph cluster_a { subgraph cluster_x { p } graph [label=T] }
+     *                                               cluster_x {graph [label=""]}
+     * </pre>
+     *
+     * <p>So a first declaration installs an explicit empty string on every graph
+     * already created UNDER the declaring scope -- cgraph's {@code bindattrs}
+     * declares with {@code ""} before the value is set, and existing objects are
+     * never revisited. A sibling is not under that scope and keeps nothing.
+     *
+     * <p>Only that empty string is recorded. The inherited positive values are
+     * left out, because a reader of the document can derive them by the same
+     * inheritance cgraph uses, and because materialising them onto every
+     * subgraph would change what the DOT writer emits for every file. This is
+     * exactly the choice {@code dot -Tcanon} makes, which prints
+     * {@code graph [label=""]} and omits values a graph merely inherits.
+     *
+     * <p>The empty string has to be EXPLICIT rather than an absent key: a graph
+     * with {@code label=""} draws no label, while one with no label at all
+     * inherits its parent's, and for a numeric attribute Graphviz's
+     * {@code sscanf} misreads {@code ""} instead of falling back to the
+     * built-in default.
+     */
+    private void declareGraphAttr(ICjGraphMutable g, Defaults defaults, Attr a) {
+        if (!defaults.graph.containsKey(a.key)) {
+            for (ICjGraphMutable made : graphsInOrder) {
+                if (made != g && isUnder(made, g)) {
+                    final ICjGraphMutable target = made;
+                    target.dataMutable(d -> {
+                        if (d.jsonValue() == null || d.jsonValue().asObjectOrNull() == null
+                                || d.jsonValue().asObjectOrNull().get(a.key) == null) {
+                            d.add(a.key, "");
+                        }
+                    });
+                }
+            }
+        }
+        defaults.graph.put(a.key, a);
+    }
+
+    /** Whether {@code x} is {@code scope} or lies under it. */
+    private boolean isUnder(ICjGraphMutable x, ICjGraphMutable scope) {
+        for (ICjGraphMutable c = x; c != null; c = graphParent.get(c)) {
+            if (c == scope) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private ICjNodeMutable ensureNode(ICjGraphMutable g, Map<String, ICjNodeMutable> nodesById, String id,
             Defaults defaults, boolean skipDefaults) {
         ICjNodeMutable real = realNodes.get(id);
@@ -977,13 +1059,21 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         return ref[0];
     }
 
-    private static ICjGraphMutable createSubgraph(ICjGraphMutable parent, @Nullable String id) {
+    private ICjGraphMutable createSubgraph(ICjGraphMutable parent, @Nullable String id) {
         final ICjGraphMutable[] ref = new ICjGraphMutable[1];
         parent.addGraph(gg -> {
             if (id != null) gg.id(id);
             ref[0] = gg;
         });
+        registerGraph(ref[0], parent);
         return ref[0];
+    }
+
+    private void registerGraph(ICjGraphMutable g, @Nullable ICjGraphMutable parent) {
+        graphsInOrder.add(g);
+        if (parent != null) {
+            graphParent.put(g, parent);
+        }
     }
 
     private static String stripComments(String s) {
@@ -1067,8 +1157,11 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 realNodes.clear();
                 nodeInfos.clear();
                 strictEdges.clear();
+                graphsInOrder.clear();
+                graphParent.clear();
                 cjDocument.addGraph((ICjGraphMutable g) -> {
                     rootGraph = g;
+                    registerGraph(g, null);
                     if (tl.id != null) g.id(tl.id);
                     g.dataMutable(d -> d.add(DOT_TYPE_KEY, tl.directed ? "digraph" : "graph"));
                     // parse graph body
@@ -1218,7 +1311,11 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 p.readKeyword();
                 // DOT: attr_list : '[' [a_list] ']' [attr_list] -- a statement may carry
                 // several lists in a row, so `graph [a=1][b=2]` is one statement.
-                applyAttrsToHasDataAndLabel(readAttrLists(p), g);
+                List<Attr> graphAttrs = readAttrLists(p);
+                for (Attr a : graphAttrs) {
+                    declareGraphAttr(g, defaults, a);
+                }
+                applyAttrsToHasDataAndLabel(graphAttrs, g);
                 p.consumeOptionalSemicolon();
                 continue;
             } else if (p.lookaheadKeyword(NODE) || p.lookaheadKeyword(EDGE)) {
@@ -1254,6 +1351,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                         }
                         d.add(maybeKey, value);
                     });
+                    declareGraphAttr(g, defaults, new Attr(maybeKey, value, htmlValue, value));
                     if (htmlValue) {
                         // `label = <...>` is the same thing as `[label=<...>]`, so
                         // it is stored the same way: a typed html value, whose
@@ -1462,6 +1560,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                 if (subId != null) gg.id(subId);
                 nestedRef[0] = gg;
             });
+            registerGraph(nestedRef[0], g);
             p.skipWs();
             if (!p.eof() && p.peek() == CURLY_BRACE_OPEN) {
                 p.expect(CURLY_BRACE_OPEN);
@@ -1480,6 +1579,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             // `a -> { b -> c }` is legal and means three edges: a->b, a->c and b->c.
             final ICjGraphMutable[] nested = new ICjGraphMutable[1];
             g.addGraph(gg -> nested[0] = gg);
+            registerGraph(nested[0], g);
             p.expect(CURLY_BRACE_OPEN);
             parseStatements(p, nested[0], directed, defaults.child());
             p.skipWs();
