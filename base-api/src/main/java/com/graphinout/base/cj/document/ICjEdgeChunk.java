@@ -63,6 +63,10 @@ public interface ICjEdgeChunk extends ICjHasId, ICjHasData, ICjHasLabel {
      *
      * <p>The default is {@link #endpoints()}, so an implementation that keeps no
      * order of its own loses nothing.
+     *
+     * <p>{@link #fireStartChunk} writes this order: with {@code sort} the writer
+     * sorts anyway, and without it the order written is the order declared, so a
+     * document fired unsorted is a faithful save point for the reader's input.
      */
     default Stream<ICjEndpoint> endpointsOrdered() {
         return endpoints();
@@ -74,7 +78,7 @@ public interface ICjEdgeChunk extends ICjHasId, ICjHasData, ICjHasLabel {
         cjWriter.maybe(id(), cjWriter::id);
         fireLabelMaybe(cjWriter, sort);
         ofNullable(edgeType()).ifPresent(cjWriter::edgeType);
-        cjWriter.list(endpoints().toList(), CjType.ArrayOfEndpoints, sort, (iCjEndpoint, cjWriter1) -> iCjEndpoint.fire(cjWriter1, sort));
+        cjWriter.list(endpointsOrdered().toList(), CjType.ArrayOfEndpoints, sort, (iCjEndpoint, cjWriter1) -> iCjEndpoint.fire(cjWriter1, sort));
         fireDataMaybe(cjWriter);
     }
 

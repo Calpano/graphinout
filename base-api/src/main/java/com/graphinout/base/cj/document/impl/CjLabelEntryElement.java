@@ -1,6 +1,5 @@
 package com.graphinout.base.cj.document.impl;
 
-import tools.jackson.databind.JsonNode;
 import com.graphinout.base.cj.document.CjType;
 import com.graphinout.base.cj.document.ICjLabelEntryMutable;
 import com.graphinout.base.cj.writer.ICjWriter;
@@ -12,7 +11,6 @@ public class CjLabelEntryElement extends CjHasDataElement implements ICjLabelEnt
 
     private @Nullable String language;
     private String value;
-    private @Nullable JsonNode data;
 
     @Override
     public CjType cjType() {
@@ -22,15 +20,11 @@ public class CjLabelEntryElement extends CjHasDataElement implements ICjLabelEnt
     @Override
     public void fire(ICjWriter cjWriter, boolean sort) {
         cjWriter.labelEntryStart();
-        // alphabetic order
+        // streaming order: language, value, data
         cjWriter.maybe(language, cjWriter::language);
         cjWriter.value(value);
+        fireDataMaybe(cjWriter);
         cjWriter.labelEntryEnd();
-    }
-
-    @Nullable
-    public JsonNode getData() {
-        return data;
     }
 
     public void language(@Nullable String language) {
@@ -41,10 +35,6 @@ public class CjLabelEntryElement extends CjHasDataElement implements ICjLabelEnt
     @Override
     public String language() {
         return language;
-    }
-
-    public void setData(@Nullable JsonNode data) {
-        this.data = data;
     }
 
     public void setLanguage(@Nullable String language) {

@@ -18,6 +18,12 @@ Changed::
   unchanged as raw XML. Callers must not pass already encoded text.
 
 Fixed::
+* CJ writer: a label entry's data is written. It was dropped, so a DOT HTML-like label -- marked
+  `"dot.html": true` on the entry -- came back as plain text and was written out as `label="<b>x</b>"`
+  instead of `label=<<b>x</b>>`.
+* CJ writer: an edge fired unsorted writes its endpoints in the order they were added
+  (`endpointsOrdered()`), not sorted by node id. `graph { b -- a }` round-tripped as `edge a b`, which
+  Graphviz lays out and prints the other way round.
 * GraphML writer: labels, descriptions, string data and JSON data with `&` or `<` are encoded. The output was not
   well-formed XML.
 * GraphML reader: CJ labels, types and JSON data, and node `<default>` values, are decoded. A label `A &amp; B` was
