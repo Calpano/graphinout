@@ -44,8 +44,10 @@ public interface ICjHasGraphs {
      * nodes or edges.
      */
     default Stream<ICjGraph> graphsAll() {
-        Stream<ICjGraph> self = (this instanceof ICjGraph g) ? Stream.of(g) : Stream.empty();
-        return Stream.concat(self, graphs().flatMap(g -> Stream.concat(Stream.of(g), g.graphsNestedNonRecursive())));
+        if (this instanceof ICjGraph g) {
+            return Stream.concat(Stream.of(g), g.graphsNestedNonRecursive().flatMap(ICjHasGraphs::graphsAll));
+        }
+        return graphs().flatMap(ICjHasGraphs::graphsAll);
     }
 
     /** Index of the given graph in this element. -1 if not found */
