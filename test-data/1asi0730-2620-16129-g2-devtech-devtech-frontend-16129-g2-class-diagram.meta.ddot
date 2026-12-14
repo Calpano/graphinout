@@ -1,0 +1,44 @@
+# 1asi0730-2620-16129-g2-devtech-devtech-frontend-16129-g2-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. 1asi0730-2620-16129-g2-devtech-devtech-frontend-16129-g2-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/1ASI0730-2620-16129-G2-DevTech/DevTech-Frontend-16129-G2/blob/85e460d9d9cc0e594e50a5523efd1d190af1c5f0/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/1ASI0730-2620-16129-G2-DevTech/DevTech-Frontend-16129-G2/85e460d9d9cc0e594e50a5523efd1d190af1c5f0/docs/class-diagram.puml
+..local path.. test-data/1asi0730-2620-16129-g2-devtech-devtech-frontend-16129-g2-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. 1ASI0730-2620-16129-G2-DevTech/DevTech-Frontend-16129-G2
+..path in repository.. docs/class-diagram.puml
+..commit.. 85e460d9d9cc0e594e50a5523efd1d190af1c5f0
+..license.. MIT
+..copyright holder.. Web Applications Development Team
+..repository owner.. 1ASI0730-2620-16129-G2-DevTech
+..retrieved.. 2026-12-14
+..sha256.. 6e1523f902c043a62fcc3d1b9775c923dc6690569a4839e5a00e9764c29e70f9
+..size bytes.. 26134
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. multiple-diagrams
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+1ASI0730-2620-16129-G2-DevTech/DevTech-Frontend-16129-G2 ..has type.. Source Repository
+..uri.. https://github.com/1ASI0730-2620-16129-G2-DevTech/DevTech-Frontend-16129-G2
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

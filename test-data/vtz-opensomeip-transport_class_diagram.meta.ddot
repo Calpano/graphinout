@@ -1,0 +1,40 @@
+# vtz-opensomeip-transport_class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. vtz-opensomeip-transport_class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/vtz/opensomeip/blob/08981b6c4bfb2d5be1a482ce388ad02091151d86/docs/diagrams/transport_class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/vtz/opensomeip/08981b6c4bfb2d5be1a482ce388ad02091151d86/docs/diagrams/transport_class_diagram.puml
+..local path.. test-data/vtz-opensomeip-transport_class_diagram.puml
+..diagram type.. uml:class
+..from repository.. vtz/opensomeip
+..path in repository.. docs/diagrams/transport_class_diagram.puml
+..commit.. 08981b6c4bfb2d5be1a482ce388ad02091151d86
+..license.. Apache-2.0
+..repository owner.. vtz
+..retrieved.. 2026-12-14
+..sha256.. 4f6dbbef2ce35e03a73978824ca9dfe717c908bbdec6bcea65b7ca656d3b9dc9
+..size bytes.. 9139
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. structs
+..uses feature.. title
+
+vtz/opensomeip ..has type.. Source Repository
+..uri.. https://github.com/vtz/opensomeip
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

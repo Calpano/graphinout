@@ -1,0 +1,34 @@
+# axel8555-plantuml-devcontainer-04-properties_methods.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. axel8555-plantuml-devcontainer-04-properties_methods
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Axel8555/PlantUML-Devcontainer/blob/fe302315f15448b40f382d8390238847a23a9384/Examples/UML/Class/04-Properties_Methods.puml
+..raw uri.. https://raw.githubusercontent.com/Axel8555/PlantUML-Devcontainer/fe302315f15448b40f382d8390238847a23a9384/Examples/UML/Class/04-Properties_Methods.puml
+..local path.. test-data/axel8555-plantuml-devcontainer-04-properties_methods.puml
+..diagram type.. uml:class
+..from repository.. Axel8555/PlantUML-Devcontainer
+..path in repository.. Examples/UML/Class/04-Properties_Methods.puml
+..commit.. fe302315f15448b40f382d8390238847a23a9384
+..license.. MIT
+..copyright holder.. Axel8555
+..repository owner.. Axel8555
+..retrieved.. 2026-12-14
+..sha256.. fe416be05c4411f10f3852ceee5213a93b763b116aee269706c1c1678c2ece97
+..size bytes.. 668
+..uses feature.. lollipops
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. skinparam
+..uses feature.. title
+
+Axel8555/PlantUML-Devcontainer ..has type.. Source Repository
+..uri.. https://github.com/Axel8555/PlantUML-Devcontainer
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

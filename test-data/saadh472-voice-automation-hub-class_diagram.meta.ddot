@@ -1,0 +1,47 @@
+# saadh472-voice-automation-hub-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. saadh472-voice-automation-hub-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/saadh472/voice-automation-hub/blob/ce4c9a8ac0ba17009f970df602d936abe9b98b60/diagrams/Class_Diagram.puml
+..raw uri.. https://raw.githubusercontent.com/saadh472/voice-automation-hub/ce4c9a8ac0ba17009f970df602d936abe9b98b60/diagrams/Class_Diagram.puml
+..local path.. test-data/saadh472-voice-automation-hub-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. saadh472/voice-automation-hub
+..path in repository.. diagrams/Class_Diagram.puml
+..commit.. ce4c9a8ac0ba17009f970df602d936abe9b98b60
+..license.. MIT
+..copyright holder.. Syed Muhammad Saad Hussain
+..repository owner.. saadh472
+..retrieved.. 2026-12-14
+..sha256.. e2943493ad58747945c99b08c7f85e0c6d3382a5998b2d27b0d7932ccff76ab0
+..size bytes.. 6208
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+saadh472/voice-automation-hub ..has type.. Source Repository
+..uri.. https://github.com/saadh472/voice-automation-hub
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

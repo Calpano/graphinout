@@ -1,0 +1,35 @@
+# contextmapper-context-mapper-language-server-class_generators.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. contextmapper-context-mapper-language-server-class_generators
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/ContextMapper/context-mapper-language-server/blob/cc9f720dd5f9290a8f8699d785dc49956b2fc77f/docs/class_generators.puml
+..raw uri.. https://raw.githubusercontent.com/ContextMapper/context-mapper-language-server/cc9f720dd5f9290a8f8699d785dc49956b2fc77f/docs/class_generators.puml
+..local path.. test-data/contextmapper-context-mapper-language-server-class_generators.puml
+..diagram type.. uml:class
+..from repository.. ContextMapper/context-mapper-language-server
+..path in repository.. docs/class_generators.puml
+..commit.. cc9f720dd5f9290a8f8699d785dc49956b2fc77f
+..license.. Apache-2.0
+..copyright holder.. Lukas Streckeisen
+..repository owner.. ContextMapper
+..retrieved.. 2026-12-14
+..sha256.. 40bb7b9a79a1136a5ce2a561a67277896a288042b10859d4cc21374ae72e627b
+..size bytes.. 788
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. style
+
+ContextMapper/context-mapper-language-server ..has type.. Source Repository
+..uri.. https://github.com/ContextMapper/context-mapper-language-server
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

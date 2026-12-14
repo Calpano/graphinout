@@ -1,0 +1,41 @@
+# godiecl-pictwin-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. godiecl-pictwin-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/godiecl/pictwin/blob/a510dd649e8568499bdc32f72782d440351ae627/docs/class.puml
+..raw uri.. https://raw.githubusercontent.com/godiecl/pictwin/a510dd649e8568499bdc32f72782d440351ae627/docs/class.puml
+..local path.. test-data/godiecl-pictwin-class.puml
+..diagram type.. uml:class
+..from repository.. godiecl/pictwin
+..path in repository.. docs/class.puml
+..commit.. a510dd649e8568499bdc32f72782d440351ae627
+..license.. MIT
+..copyright holder.. Departamento de Ingenieria de Sistemas y Computacion
+..repository owner.. godiecl
+..retrieved.. 2026-12-14
+..sha256.. 52d04ab647961b59fcdf4adfe0ecb884b2ec030c6250ef2f570fd60b7e951d15
+..size bytes.. 2811
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. stereotypes
+
+godiecl/pictwin ..has type.. Source Repository
+..uri.. https://github.com/godiecl/pictwin
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

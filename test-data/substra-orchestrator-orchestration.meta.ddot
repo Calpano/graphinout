@@ -1,0 +1,35 @@
+# substra-orchestrator-orchestration.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. substra-orchestrator-orchestration
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Substra/orchestrator/blob/45d322320e6745e68399b44212bc9cf8b00565b4/docs/schemas/orchestration.plantuml
+..raw uri.. https://raw.githubusercontent.com/Substra/orchestrator/45d322320e6745e68399b44212bc9cf8b00565b4/docs/schemas/orchestration.plantuml
+..local path.. test-data/substra-orchestrator-orchestration.puml
+..diagram type.. uml:class
+..from repository.. Substra/orchestrator
+..path in repository.. docs/schemas/orchestration.plantuml
+..commit.. 45d322320e6745e68399b44212bc9cf8b00565b4
+..license.. Apache-2.0
+..copyright holder.. Owkin, Inc
+..repository owner.. Substra
+..retrieved.. 2026-12-14
+..sha256.. aef75b46d0dfb929f57ce0a7b5aabc17506cb5754483672abd533533a07bc513
+..size bytes.. 674
+..uses feature.. dotted-names
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+
+Substra/orchestrator ..has type.. Source Repository
+..uri.. https://github.com/Substra/orchestrator
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

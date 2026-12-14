@@ -1,0 +1,40 @@
+# olivia76-cpp-sas7bdat-summary.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. olivia76-cpp-sas7bdat-summary
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/olivia76/cpp-sas7bdat/blob/82eb430d44d723db03dbc3faa3f6f5faf857f55d/puml/summary.puml
+..raw uri.. https://raw.githubusercontent.com/olivia76/cpp-sas7bdat/82eb430d44d723db03dbc3faa3f6f5faf857f55d/puml/summary.puml
+..local path.. test-data/olivia76-cpp-sas7bdat-summary.puml
+..diagram type.. uml:class
+..from repository.. olivia76/cpp-sas7bdat
+..path in repository.. puml/summary.puml
+..commit.. 82eb430d44d723db03dbc3faa3f6f5faf857f55d
+..license.. Apache-2.0
+..copyright holder.. Olivia Quinet
+..repository owner.. olivia76
+..retrieved.. 2026-12-14
+..sha256.. 6ce232a64f0f80d0c90f87e5e71046d6ef6100b8c42b9d9d2745e9462268f470
+..size bytes.. 551
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. objects
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. stereotypes
+..uses feature.. theme
+
+olivia76/cpp-sas7bdat ..has type.. Source Repository
+..uri.. https://github.com/olivia76/cpp-sas7bdat
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

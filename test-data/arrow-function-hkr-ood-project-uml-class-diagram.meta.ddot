@@ -1,0 +1,38 @@
+# arrow-function-hkr-ood-project-uml-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. arrow-function-hkr-ood-project-uml-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/arrow-function-hkr/ood-project/blob/7487e730375f9ed9d76c34ec3d757856d497bb27/docs/UML-class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/arrow-function-hkr/ood-project/7487e730375f9ed9d76c34ec3d757856d497bb27/docs/UML-class-diagram.puml
+..local path.. test-data/arrow-function-hkr-ood-project-uml-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. arrow-function-hkr/ood-project
+..path in repository.. docs/UML-class-diagram.puml
+..commit.. 7487e730375f9ed9d76c34ec3d757856d497bb27
+..license.. 0BSD
+..repository owner.. arrow-function-hkr
+..retrieved.. 2026-12-14
+..sha256.. 15c5aeb4a856a9f0d7eabfe318e3057cb0785b12f92a9a50ba1b23e01d36c8d1
+..size bytes.. 8992
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. packages
+
+arrow-function-hkr/ood-project ..has type.. Source Repository
+..uri.. https://github.com/arrow-function-hkr/ood-project
+..license.. 0BSD
+
+0BSD ..has type.. Licence
+..label.. BSD Zero Clause License
+..uri.. https://spdx.org/licenses/0BSD.html

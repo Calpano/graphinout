@@ -1,0 +1,171 @@
+@startuml legend
+
+title Legend
+
+hide stereotype
+
+skinparam class {
+  BackgroundColor<<Process>> lightblue
+  BackgroundColor<<Output>> pink
+}
+
+class Input {
+}
+note bottom of Input
+  Source information
+  that makes it into
+  the final font files
+end note
+
+class ProcessData <<Process>> {
+}
+note bottom of ProcessData
+  Process information that doesn't
+  impact the final font files, but is
+  important to have at hand while working.
+end note
+
+
+class Output <<Output>> {
+}
+note bottom of Output
+  Definitions of the possible
+  outputs (= font files) to
+  build from the sources.
+end note
+
+@enduml
+
+@startuml class_diagram
+
+title Class diagram for an ideal font file format
+
+hide stereotype
+
+skinparam class {
+  BackgroundColor<<Process>> lightblue
+  BackgroundColor<<Output>> pink
+}
+
+class Guideline <<Process>> {
+
+}
+
+class Note <<Process>> {
+
+}
+
+class BackgroundLayer <<Process>> {
+
+}
+
+class Project {
+
+}
+
+class FontInfo {
+
+}
+
+class FontMaster {
+
+}
+Project o-- "*" FontMaster
+
+
+class Group {
+
+}
+Project "1" o-- "*" Group
+Group "*" -- "*" Glyph
+
+class Component {
+
+}
+
+class Kerning {
+
+}
+FontMaster -- Kerning
+FontMaster -- FontInfo
+
+class Glyph {
+  + unicodes: Array<Integer>
+  + name: String
+
+}
+Project o-- "*" Glyph
+
+class GlyphMaster {
+
+}
+
+Glyph o-- "1..*" GlyphMaster
+FontMaster "0..1" -- "*" GlyphMaster
+
+class Component {
+
+}
+
+class Anchor {
+
+}
+
+class Outline {
+
+}
+
+
+GlyphMaster "1" -- "*" Component
+GlyphMaster "1" -- "*" Anchor
+GlyphMaster "1" -- "*" Outline
+
+
+together {
+  class InterpolationSpace {
+  }
+  SubsetFontMaster "*" -- "1" InterpolationSpace
+
+  class Location {
+
+  }
+
+  GlyphMaster o-- "*" BackgroundLayer
+  GlyphMaster -- "*" Guideline
+
+  Location .. (SubsetFontMaster, InterpolationSpace)
+
+
+  class SubsetFontMaster {
+
+  }
+  FontMaster o- "*" SubsetFontMaster
+
+  class StaticFont <<Output>> {
+
+  }
+  SubsetFontMaster "1" -- "0..1" StaticFont
+
+  class Subspace {
+
+  }
+
+  class VariableFont <<Output>> {
+
+  }
+  InterpolationSpace "1" -- "*" VariableFont
+
+  Subspace .. (InterpolationSpace, VariableFont)
+
+  class NamedInstance <<Output>> {
+
+  }
+  VariableFont "1" -- "*" NamedInstance
+
+  class StaticInstance <<Output>> {
+  }
+  InterpolationSpace "1" -- "*" StaticInstance
+}
+
+
+@enduml

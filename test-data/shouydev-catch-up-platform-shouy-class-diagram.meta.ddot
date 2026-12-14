@@ -1,0 +1,40 @@
+# shouydev-catch-up-platform-shouy-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. shouydev-catch-up-platform-shouy-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/shouydev/catch-up-platform-shouy/blob/87c8081ad8cfc70b351d57df5304fa08f342a4d9/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/shouydev/catch-up-platform-shouy/87c8081ad8cfc70b351d57df5304fa08f342a4d9/docs/class-diagram.puml
+..local path.. test-data/shouydev-catch-up-platform-shouy-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. shouydev/catch-up-platform-shouy
+..path in repository.. docs/class-diagram.puml
+..commit.. 87c8081ad8cfc70b351d57df5304fa08f342a4d9
+..license.. MIT
+..copyright holder.. Open-Source Applications Development Team
+..repository owner.. shouydev
+..retrieved.. 2026-12-14
+..sha256.. 7f437fb363572472cb9d966130d82daccb853a51699195fa074d29c235967b23
+..size bytes.. 9029
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+shouydev/catch-up-platform-shouy ..has type.. Source Repository
+..uri.. https://github.com/shouydev/catch-up-platform-shouy
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

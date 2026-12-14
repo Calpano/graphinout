@@ -1,0 +1,35 @@
+# klovercloud-ci-cd-event-bank-classdiagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. klovercloud-ci-cd-event-bank-classdiagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/klovercloud-ci-cd/event-bank/blob/29e7ab67b0595a23522698cf69a7e52099ed3f61/ClassDiagram.puml
+..raw uri.. https://raw.githubusercontent.com/klovercloud-ci-cd/event-bank/29e7ab67b0595a23522698cf69a7e52099ed3f61/ClassDiagram.puml
+..local path.. test-data/klovercloud-ci-cd-event-bank-classdiagram.puml
+..diagram type.. uml:class
+..from repository.. klovercloud-ci-cd/event-bank
+..path in repository.. ClassDiagram.puml
+..commit.. 29e7ab67b0595a23522698cf69a7e52099ed3f61
+..license.. Apache-2.0
+..copyright holder.. Docker, Inc
+..repository owner.. klovercloud-ci-cd
+..retrieved.. 2026-12-14
+..sha256.. 989e52bdfc071c25cbec4a9937d067f1a2082d0955a1ddd811fd059af1a8fa99
+..size bytes.. 14185
+..uses feature.. dotted-names
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. packages
+..uses feature.. stereotypes
+
+klovercloud-ci-cd/event-bank ..has type.. Source Repository
+..uri.. https://github.com/klovercloud-ci-cd/event-bank
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

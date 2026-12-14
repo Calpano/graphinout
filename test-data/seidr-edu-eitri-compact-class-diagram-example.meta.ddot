@@ -1,0 +1,47 @@
+# seidr-edu-eitri-compact-class-diagram-example.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. seidr-edu-eitri-compact-class-diagram-example
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Seidr-Edu/Eitri/blob/4755723cb9e4ecb2ff0d7c4feeb6541053c3542e/docs/compact-class-diagram-example.puml
+..raw uri.. https://raw.githubusercontent.com/Seidr-Edu/Eitri/4755723cb9e4ecb2ff0d7c4feeb6541053c3542e/docs/compact-class-diagram-example.puml
+..local path.. test-data/seidr-edu-eitri-compact-class-diagram-example.puml
+..diagram type.. uml:class
+..from repository.. Seidr-Edu/Eitri
+..path in repository.. docs/compact-class-diagram-example.puml
+..commit.. 4755723cb9e4ecb2ff0d7c4feeb6541053c3542e
+..license.. MIT
+..copyright holder.. Seidr Edu
+..repository owner.. Seidr-Edu
+..retrieved.. 2026-12-14
+..sha256.. 65a6b051defca842a3ca3dd57018ed783416f8d0b233c7cc8510b85b1b4c9d23
+..size bytes.. 1433
+..uses feature.. abstract-classes
+..uses feature.. association-class
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. lollipops
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+Seidr-Edu/Eitri ..has type.. Source Repository
+..uri.. https://github.com/Seidr-Edu/Eitri
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

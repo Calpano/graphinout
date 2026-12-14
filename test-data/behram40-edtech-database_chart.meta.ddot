@@ -1,0 +1,38 @@
+# behram40-edtech-database_chart.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. behram40-edtech-database_chart
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/behram40/EdTech/blob/7c99d9ade20ad7f271c6cfa5f0fc3a700cedf61d/database_chart.puml
+..raw uri.. https://raw.githubusercontent.com/behram40/EdTech/7c99d9ade20ad7f271c6cfa5f0fc3a700cedf61d/database_chart.puml
+..local path.. test-data/behram40-edtech-database_chart.puml
+..diagram type.. uml:class
+..from repository.. behram40/EdTech
+..path in repository.. database_chart.puml
+..commit.. 7c99d9ade20ad7f271c6cfa5f0fc3a700cedf61d
+..license.. MIT
+..copyright holder.. EdTech Platform Contributors
+..repository owner.. behram40
+..retrieved.. 2026-12-14
+..sha256.. 18b59527929db6b01845c9c340fa3de9a45795ca53bb354013db7498102cf011
+..size bytes.. 1999
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. preprocessor
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+..uses feature.. together
+
+behram40/EdTech ..has type.. Source Repository
+..uri.. https://github.com/behram40/EdTech
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

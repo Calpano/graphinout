@@ -1,0 +1,33 @@
+# taller-de-programacion-1-1c2024-grupo1-tp-jazz-jackrabbit-2-protocol.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. taller-de-programacion-1-1c2024-grupo1-tp-jazz-jackrabbit-2-protocol
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Taller-de-Programacion-1-1C2024-GRUPO1/TP-Jazz-Jackrabbit-2/blob/40a12b561e10b40519c436984e6603591d184065/documentation/UMLS/protocol.puml
+..raw uri.. https://raw.githubusercontent.com/Taller-de-Programacion-1-1C2024-GRUPO1/TP-Jazz-Jackrabbit-2/40a12b561e10b40519c436984e6603591d184065/documentation/UMLS/protocol.puml
+..local path.. test-data/taller-de-programacion-1-1c2024-grupo1-tp-jazz-jackrabbit-2-protocol.puml
+..diagram type.. uml:class
+..from repository.. Taller-de-Programacion-1-1C2024-GRUPO1/TP-Jazz-Jackrabbit-2
+..path in repository.. documentation/UMLS/protocol.puml
+..commit.. 40a12b561e10b40519c436984e6603591d184065
+..license.. MIT
+..copyright holder.. Taller-de-Programacion-1C2024-GRUPO1
+..repository owner.. Taller-de-Programacion-1-1C2024-GRUPO1
+..retrieved.. 2026-12-14
+..sha256.. bd4b543f91c253d5a5046784e7307768088ae80cb69d179ff53997caa9a8c32f
+..size bytes.. 2570
+..uses feature.. abstract-classes
+..uses feature.. members
+..uses feature.. protocols
+..uses feature.. structs
+
+Taller-de-Programacion-1-1C2024-GRUPO1/TP-Jazz-Jackrabbit-2 ..has type.. Source Repository
+..uri.. https://github.com/Taller-de-Programacion-1-1C2024-GRUPO1/TP-Jazz-Jackrabbit-2
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

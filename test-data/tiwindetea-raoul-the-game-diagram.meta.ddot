@@ -1,0 +1,37 @@
+# tiwindetea-raoul-the-game-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. tiwindetea-raoul-the-game-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/TiWinDeTea/Raoul-the-Game/blob/e30af295a78645d91eb9879ec0b2651c6285022a/diagram.puml
+..raw uri.. https://raw.githubusercontent.com/TiWinDeTea/Raoul-the-Game/e30af295a78645d91eb9879ec0b2651c6285022a/diagram.puml
+..local path.. test-data/tiwindetea-raoul-the-game-diagram.puml
+..diagram type.. uml:class
+..from repository.. TiWinDeTea/Raoul-the-Game
+..path in repository.. diagram.puml
+..commit.. e30af295a78645d91eb9879ec0b2651c6285022a
+..license.. MPL-2.0
+..repository owner.. TiWinDeTea
+..retrieved.. 2026-12-14
+..sha256.. f21b316d2fdd869f66e7b47710bf6a304fe6c66b5f76141d80bb0fc9bc15bbbc
+..size bytes.. 6148
+..uses feature.. abstract-classes
+..uses feature.. association-class
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. skinparam
+..uses feature.. title
+
+TiWinDeTea/Raoul-the-Game ..has type.. Source Repository
+..uri.. https://github.com/TiWinDeTea/Raoul-the-Game
+..license.. MPL-2.0
+
+MPL-2.0 ..has type.. Licence
+..label.. Mozilla Public License 2.0
+..uri.. https://spdx.org/licenses/MPL-2.0.html

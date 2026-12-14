@@ -1,0 +1,41 @@
+# vincentcadicamo-colors_web_app-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. vincentcadicamo-colors_web_app-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/VincentCadicamo/COLORS_web_app/blob/69f609940b3be7f97e9337bcb755e8ee4cacab00/docs/uml/class.puml
+..raw uri.. https://raw.githubusercontent.com/VincentCadicamo/COLORS_web_app/69f609940b3be7f97e9337bcb755e8ee4cacab00/docs/uml/class.puml
+..local path.. test-data/vincentcadicamo-colors_web_app-class.puml
+..diagram type.. uml:class
+..from repository.. VincentCadicamo/COLORS_web_app
+..path in repository.. docs/uml/class.puml
+..commit.. 69f609940b3be7f97e9337bcb755e8ee4cacab00
+..license.. MIT
+..copyright holder.. Vincent Cadicamo
+..repository owner.. VincentCadicamo
+..retrieved.. 2026-12-14
+..sha256.. f40cfcaf071d6afaa1a49045b1a3e94254cb3766c138905dfcd8500522cd6671
+..size bytes.. 3653
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. hide-show
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+VincentCadicamo/COLORS_web_app ..has type.. Source Repository
+..uri.. https://github.com/VincentCadicamo/COLORS_web_app
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

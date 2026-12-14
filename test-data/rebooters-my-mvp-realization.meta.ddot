@@ -1,0 +1,32 @@
+# rebooters-my-mvp-realization.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. rebooters-my-mvp-realization
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/REBOOTERS/My-MVP/blob/78e06a1eb94d681750d82fffe576b45f0990d5a9/uml/Realization.puml
+..raw uri.. https://raw.githubusercontent.com/REBOOTERS/My-MVP/78e06a1eb94d681750d82fffe576b45f0990d5a9/uml/Realization.puml
+..local path.. test-data/rebooters-my-mvp-realization.puml
+..diagram type.. uml:class
+..from repository.. REBOOTERS/My-MVP
+..path in repository.. uml/Realization.puml
+..commit.. 78e06a1eb94d681750d82fffe576b45f0990d5a9
+..license.. Apache-2.0
+..repository owner.. REBOOTERS
+..retrieved.. 2026-12-14
+..sha256.. b73b034b0cd42c4aa31948f249987dde95263c4aa751ae81cc6c4b597d2d8bda
+..size bytes.. 391
+..uses feature.. dotted-names
+..uses feature.. interfaces
+..uses feature.. packages
+..uses feature.. together
+
+REBOOTERS/My-MVP ..has type.. Source Repository
+..uri.. https://github.com/REBOOTERS/My-MVP
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

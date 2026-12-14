@@ -1,0 +1,34 @@
+# old6ix-hit-database-system-labs-classdiagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. old6ix-hit-database-system-labs-classdiagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/old6ix/HIT-Database-System-Labs/blob/890cca62c2e9861e46e911883c9bac8637291765/docs/ClassDiagram.puml
+..raw uri.. https://raw.githubusercontent.com/old6ix/HIT-Database-System-Labs/890cca62c2e9861e46e911883c9bac8637291765/docs/ClassDiagram.puml
+..local path.. test-data/old6ix-hit-database-system-labs-classdiagram.puml
+..diagram type.. uml:class
+..from repository.. old6ix/HIT-Database-System-Labs
+..path in repository.. docs/ClassDiagram.puml
+..commit.. 890cca62c2e9861e46e911883c9bac8637291765
+..license.. MPL-2.0
+..repository owner.. old6ix
+..retrieved.. 2026-12-14
+..sha256.. fdca9a7eac82a5cfbd848ab2a095bfabeffcac39376025f6463a009549014995
+..size bytes.. 789
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. title
+
+old6ix/HIT-Database-System-Labs ..has type.. Source Repository
+..uri.. https://github.com/old6ix/HIT-Database-System-Labs
+..license.. MPL-2.0
+
+MPL-2.0 ..has type.. Licence
+..label.. Mozilla Public License 2.0
+..uri.. https://spdx.org/licenses/MPL-2.0.html

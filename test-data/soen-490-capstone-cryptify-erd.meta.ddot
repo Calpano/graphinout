@@ -1,0 +1,37 @@
+# soen-490-capstone-cryptify-erd.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. soen-490-capstone-cryptify-erd
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/SOEN-490-Capstone/Cryptify/blob/7bcafaee6e2ca310141bc53146d9c19f24559063/packages/docs/diagrams/erd.puml
+..raw uri.. https://raw.githubusercontent.com/SOEN-490-Capstone/Cryptify/7bcafaee6e2ca310141bc53146d9c19f24559063/packages/docs/diagrams/erd.puml
+..local path.. test-data/soen-490-capstone-cryptify-erd.puml
+..diagram type.. uml:class
+..from repository.. SOEN-490-Capstone/Cryptify
+..path in repository.. packages/docs/diagrams/erd.puml
+..commit.. 7bcafaee6e2ca310141bc53146d9c19f24559063
+..license.. MIT
+..copyright holder.. SOEN-490-Capstone
+..repository owner.. SOEN-490-Capstone
+..retrieved.. 2026-12-14
+..sha256.. 77e14e934a19fe3d704a365fe2aa9c45d5ff562a0937761be923a86af815285c
+..size bytes.. 1416
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. skinparam
+..uses feature.. title
+
+SOEN-490-Capstone/Cryptify ..has type.. Source Repository
+..uri.. https://github.com/SOEN-490-Capstone/Cryptify
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

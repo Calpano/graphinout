@@ -1,0 +1,37 @@
+# aerilius-sketchup-console-plus-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. aerilius-sketchup-console-plus-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Aerilius/sketchup-console-plus/blob/7b5055b59b16277715c60c4cf15708508ea52c2c/docs/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/Aerilius/sketchup-console-plus/7b5055b59b16277715c60c4cf15708508ea52c2c/docs/class_diagram.puml
+..local path.. test-data/aerilius-sketchup-console-plus-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. Aerilius/sketchup-console-plus
+..path in repository.. docs/class_diagram.puml
+..commit.. 7b5055b59b16277715c60c4cf15708508ea52c2c
+..license.. MIT
+..repository owner.. Aerilius
+..retrieved.. 2026-12-14
+..sha256.. 098e3876a278f64742ba7dea3f173ae789ac30278ec5ae80e731b4ecae9e210b
+..size bytes.. 2292
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. objects
+..uses feature.. packages
+..uses feature.. separator
+
+Aerilius/sketchup-console-plus ..has type.. Source Repository
+..uri.. https://github.com/Aerilius/sketchup-console-plus
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,38 @@
+# covrom-goerd-shop.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. covrom-goerd-shop
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/covrom/goerd/blob/26bf668775a530193773455fd8361ba0d4a22ff3/shop.puml
+..raw uri.. https://raw.githubusercontent.com/covrom/goerd/26bf668775a530193773455fd8361ba0d4a22ff3/shop.puml
+..local path.. test-data/covrom-goerd-shop.puml
+..diagram type.. uml:class
+..from repository.. covrom/goerd
+..path in repository.. shop.puml
+..commit.. 26bf668775a530193773455fd8361ba0d4a22ff3
+..license.. MIT
+..copyright holder.. Roman Сovanyan
+..repository owner.. covrom
+..retrieved.. 2026-12-14
+..sha256.. 85d9d8217f0ffdbacf69d47f8a6a0afb1b6960f06925d615552838ac06342f4c
+..size bytes.. 1821
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+covrom/goerd ..has type.. Source Repository
+..uri.. https://github.com/covrom/goerd
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

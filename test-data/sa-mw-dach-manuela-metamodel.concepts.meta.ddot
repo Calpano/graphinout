@@ -1,0 +1,33 @@
+# sa-mw-dach-manuela-metamodel.concepts.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. sa-mw-dach-manuela-metamodel.concepts
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/sa-mw-dach/manuela/blob/b46ee9b241c2c0288ce047850a51268336007760/docs/architecture/metamodel.concepts.plantuml
+..raw uri.. https://raw.githubusercontent.com/sa-mw-dach/manuela/b46ee9b241c2c0288ce047850a51268336007760/docs/architecture/metamodel.concepts.plantuml
+..local path.. test-data/sa-mw-dach-manuela-metamodel.concepts.puml
+..diagram type.. uml:class
+..from repository.. sa-mw-dach/manuela
+..path in repository.. docs/architecture/metamodel.concepts.plantuml
+..commit.. b46ee9b241c2c0288ce047850a51268336007760
+..license.. Apache-2.0
+..repository owner.. sa-mw-dach
+..retrieved.. 2026-12-14
+..sha256.. 1473a1980cd6e3a9a728c047055316c2e4a355e7203667c05319888dad3c8acd
+..size bytes.. 961
+..uses feature.. abstract-classes
+..uses feature.. association-class
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. packages
+
+sa-mw-dach/manuela ..has type.. Source Repository
+..uri.. https://github.com/sa-mw-dach/manuela
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

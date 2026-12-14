@@ -1,0 +1,41 @@
+# 1window2-medbuddy-07_nearbycare.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. 1window2-medbuddy-07_nearbycare
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/1window2/MedBuddy/blob/822b74de02884ce2d49e3b010fed79540d044641/docs/UML/class/07_NearbyCare.puml
+..raw uri.. https://raw.githubusercontent.com/1window2/MedBuddy/822b74de02884ce2d49e3b010fed79540d044641/docs/UML/class/07_NearbyCare.puml
+..local path.. test-data/1window2-medbuddy-07_nearbycare.puml
+..diagram type.. uml:class
+..from repository.. 1window2/MedBuddy
+..path in repository.. docs/UML/class/07_NearbyCare.puml
+..commit.. 822b74de02884ce2d49e3b010fed79540d044641
+..license.. MIT
+..copyright holder.. window2
+..repository owner.. 1window2
+..retrieved.. 2026-12-14
+..sha256.. 27682efa627283205812e0f77e44e23b4869d5fbd619aaf33925b1821fb299b7
+..size bytes.. 9364
+..uses feature.. abstract-classes
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+1window2/MedBuddy ..has type.. Source Repository
+..uri.. https://github.com/1window2/MedBuddy
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

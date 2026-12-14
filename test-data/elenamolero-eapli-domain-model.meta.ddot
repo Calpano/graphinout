@@ -1,0 +1,39 @@
+# elenamolero-eapli-domain-model.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. elenamolero-eapli-domain-model
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/elenamolero/EAPLI/blob/d679a318ad2a8436834433f39087beedb100a7b7/docs/us_g006/SPRINT_C/Domain%20Model.puml
+..raw uri.. https://raw.githubusercontent.com/elenamolero/EAPLI/d679a318ad2a8436834433f39087beedb100a7b7/docs/us_g006/SPRINT_C/Domain%20Model.puml
+..local path.. test-data/elenamolero-eapli-domain-model.puml
+..diagram type.. uml:class
+..from repository.. elenamolero/EAPLI
+..path in repository.. docs/us_g006/SPRINT_C/Domain Model.puml
+..commit.. d679a318ad2a8436834433f39087beedb100a7b7
+..license.. MIT
+..repository owner.. elenamolero
+..retrieved.. 2026-12-14
+..sha256.. 4c2604c2aa972b451aecd755ff0b3cb63539e22d95e02f9c5aa225f7b87f2343
+..size bytes.. 6564
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+..uses feature.. together
+
+elenamolero/EAPLI ..has type.. Source Repository
+..uri.. https://github.com/elenamolero/EAPLI
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

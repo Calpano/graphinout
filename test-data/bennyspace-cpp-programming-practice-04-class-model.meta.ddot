@@ -1,0 +1,42 @@
+# bennyspace-cpp-programming-practice-04-class-model.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. bennyspace-cpp-programming-practice-04-class-model
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/BennySpace/CPP-Programming-Practice-04/blob/ea0bc01dde63e4f7d6edccff50f8453196c0eda0/diagrams/puml/class-model.puml
+..raw uri.. https://raw.githubusercontent.com/BennySpace/CPP-Programming-Practice-04/ea0bc01dde63e4f7d6edccff50f8453196c0eda0/diagrams/puml/class-model.puml
+..local path.. test-data/bennyspace-cpp-programming-practice-04-class-model.puml
+..diagram type.. uml:class
+..from repository.. BennySpace/CPP-Programming-Practice-04
+..path in repository.. diagrams/puml/class-model.puml
+..commit.. ea0bc01dde63e4f7d6edccff50f8453196c0eda0
+..license.. MIT
+..copyright holder.. Vlasov Daniil
+..repository owner.. BennySpace
+..retrieved.. 2026-12-14
+..sha256.. 494ad8a182cad87679aa2df4f4da8c2d98e75a8fa148eb26d39505287930df08
+..size bytes.. 9726
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+BennySpace/CPP-Programming-Practice-04 ..has type.. Source Repository
+..uri.. https://github.com/BennySpace/CPP-Programming-Practice-04
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

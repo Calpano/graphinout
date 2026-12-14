@@ -1,0 +1,220 @@
+@startuml Class_Diagram
+title Dungeon & Chess — Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam classFontName "Segoe UI", Arial, sans-serif
+skinparam classFontSize 12
+skinparam classHeaderFontSize 14
+skinparam classHeaderFontStyle bold
+skinparam roundCorner 4
+skinparam shadowing false
+skinparam backgroundColor #FAFAFA
+skinparam arrowThickness 1.5
+skinparam arrowColor #2C3E50
+skinparam arrowFontSize 11
+
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 50
+
+package "pieces" #F3E5F5 {
+  abstract class Piece #EDE7F6 ##7B1FA2 {
+    # isWhite : boolean
+    # hasMoved : boolean
+    # hp : int
+    # strength : int
+    # dc : int
+    --
+    + {abstract} getValidMoves() : List<Coordinate>
+    + {abstract} move(row: int, col: int) : void
+    + {abstract} takeDamage(amount: int) : void
+    + isAlive() : boolean
+  }
+
+  class Pawn #F3E5F5 ##8E24AA
+  class Rook #F3E5F5 ##8E24AA
+  class Bishop #F3E5F5 ##8E24AA
+  class Knight #F3E5F5 ##8E24AA
+  class Queen #F3E5F5 ##8E24AA
+  class King #F3E5F5 ##8E24AA {
+    - addCastlingMoves() : void
+  }
+
+  interface IClickable #E8F5E9 ##388E3C {
+    + onClick(e: MouseEvent) : void
+    + onHover(e: MouseEvent) : void
+    + onDrag(e: MouseEvent)  : void
+  }
+}
+
+package "board" #E3F2FD {
+  class Coordinate #FFFDE7 ##F9A825 {
+    - row : int
+    - col : int
+    --
+    + isValidCoord() : boolean
+  }
+
+  class ChessCell #BBDEFB ##1565C0 {
+    - piece : Piece
+    - coordinate : Coordinate
+    --
+    + hasPiece() : boolean
+    + setPiece(p: Piece) : void
+    + removePiece() : void
+  }
+
+  class ChessBoard #BBDEFB ##1565C0 {
+    + {static} board : ChessCell[8][8]
+    + {static} history : Stack<Move>
+    --
+    + resetBoard() : void
+    + flipBoard() : void
+  }
+
+  class Move #BBDEFB ##1565C0 {
+    + pieceMoved : Piece
+    + fromCoord  : Coordinate
+    + toCoord    : Coordinate
+    + target     : Piece
+    + hit        : boolean
+    + isAttack   : boolean
+  }
+}
+
+package "misc" #E0F2F1 {
+  enum TurnPhase #ECEFF1 ##607D8B {
+    SELECTING_PIECE
+    MOVING
+    ATTACKING
+  }
+
+  class GameController <<Singleton>> #FFCDD2 ##B71C1C {
+    - whiteTurn : boolean
+    - currentPhase : TurnPhase
+    - selectedCell : ChessCell
+    + isRolling : boolean
+    --
+    + {static} getInstance() : GameController
+    + handleCellClicked(cell: ChessCell) : void
+    + switchTurn() : void
+    + resetGame() : void
+  }
+
+  class DiceRoller <<Singleton>> #B2DFDB ##00695C {
+    - currTargetDC : int
+    --
+    + setTargetInfo(target: Piece) : void
+    + rollDice() : int
+    + getRandomValue() : int
+  }
+
+  class HistoryManager <<Singleton>> #B2DFDB ##00695C {
+    - moves : List<Move>
+    --
+    + addMove(m: Move) : void
+    + resetHistory() : void
+  }
+
+  class SoundManager <<Singleton>> #B2DFDB ##00695C {
+    - sounds : Map<SoundType, Media>
+    --
+    + playSound(type: SoundType) : void
+  }
+
+  class OptionBar #B2DFDB ##00695C {
+    + showSettings() : void
+  }
+
+  class PieceDescription #B2DFDB ##00695C {
+    + updateDetails(p: Piece) : void
+  }
+
+  class MainMenu #B2DFDB ##00695C {
+    - stage : Stage
+  }
+}
+
+package "standard" #FFF9C4 {
+  class ChessPiece #FFF59D ##FBC02D {
+    + type : Type
+    + white : boolean
+    + row : int
+    + col : int
+    + hasMoved : boolean
+  }
+  
+  class ChessRules #FFF59D ##FBC02D {
+    + board : ChessPiece[8][8]
+  }
+
+  class StandardBoard #FFF59D ##FBC02D
+  class StandardCell #FFF59D ##FBC02D
+  class StandardChessApp #FFF59D ##FBC02D
+  class StandardController #FFF59D ##FBC02D
+  class StandardSidePanel #FFF59D ##FBC02D
+}
+
+package "config" #FFF3E0 {
+  class GameConfig <<Singleton>> #FFE0B2 ##E65100 {
+    - critThreshold : int
+    - critMultiplier : double
+    --
+    + {static} getInstance() : GameConfig
+    + getPieceHP(type: String) : int
+    + loadStandardStats() : void
+  }
+}
+
+' =========================================
+' Điều hướng ép 4 package nằm trên 1 hàng ngang
+' =========================================
+board -[hidden]right-> misc
+misc -[hidden]right-> pieces
+pieces -[hidden]right-> standard
+
+' Đặt config ở dưới pieces cho gọn
+pieces -[hidden]down-> config
+
+' =========================================
+' Xác định các quan hệ (Relationships)
+' =========================================
+Piece <|-- Pawn
+Piece <|-- Rook
+Piece <|-- Bishop
+Piece <|-- Knight
+Piece <|-- Queen
+Piece <|-- King
+
+ChessBoard "1" *-- "64" ChessCell
+ChessCell  o-- Piece
+ChessCell  --> Coordinate
+ChessBoard --> Move
+Move       --> Coordinate
+
+IClickable <|.. ChessCell
+IClickable <|.. DiceRoller
+
+Piece       ..> GameConfig
+
+GameController --> TurnPhase
+GameController --> ChessCell
+GameController ..> ChessBoard
+GameController ..> DiceRoller
+GameController ..> HistoryManager
+GameController ..> SoundManager
+GameController ..> GameConfig
+
+DiceRoller  ..> SoundManager
+
+OptionBar   --> ChessBoard
+OptionBar   ..> GameConfig
+
+PieceDescription ..> Piece
+
+StandardController --> StandardBoard
+StandardController --> ChessRules
+StandardBoard "1" *-- "64" StandardCell
+StandardCell o-- ChessPiece
+
+@enduml

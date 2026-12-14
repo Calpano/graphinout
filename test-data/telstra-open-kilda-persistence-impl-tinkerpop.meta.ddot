@@ -1,0 +1,36 @@
+# telstra-open-kilda-persistence-impl-tinkerpop.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. telstra-open-kilda-persistence-impl-tinkerpop
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/telstra/open-kilda/blob/2113c93335d040b2b2ec52d708c9ff70160b5e3d/docs/design/data-persistence/persistence-impl-tinkerpop.puml
+..raw uri.. https://raw.githubusercontent.com/telstra/open-kilda/2113c93335d040b2b2ec52d708c9ff70160b5e3d/docs/design/data-persistence/persistence-impl-tinkerpop.puml
+..local path.. test-data/telstra-open-kilda-persistence-impl-tinkerpop.puml
+..diagram type.. uml:class
+..from repository.. telstra/open-kilda
+..path in repository.. docs/design/data-persistence/persistence-impl-tinkerpop.puml
+..commit.. 2113c93335d040b2b2ec52d708c9ff70160b5e3d
+..license.. Apache-2.0
+..copyright holder.. Istio Authors
+..repository owner.. telstra
+..retrieved.. 2026-12-14
+..sha256.. 5c36742b706462d77bc9457e03ab65b7121e8b7e23dd872d9a5f7810dd965186
+..size bytes.. 2012
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. title
+..uses feature.. together
+
+telstra/open-kilda ..has type.. Source Repository
+..uri.. https://github.com/telstra/open-kilda
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

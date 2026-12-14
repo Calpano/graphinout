@@ -1,0 +1,42 @@
+# dalegaspi-bu-ms-s7-tp-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. dalegaspi-bu-ms-s7-tp-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/dalegaspi/bu-ms-s7-tp/blob/625b30338b50939cf2afa31417a59023a03ab64f/doc/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/dalegaspi/bu-ms-s7-tp/625b30338b50939cf2afa31417a59023a03ab64f/doc/class-diagram.puml
+..local path.. test-data/dalegaspi-bu-ms-s7-tp-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. dalegaspi/bu-ms-s7-tp
+..path in repository.. doc/class-diagram.puml
+..commit.. 625b30338b50939cf2afa31417a59023a03ab64f
+..license.. Unlicense
+..repository owner.. dalegaspi
+..retrieved.. 2026-12-14
+..sha256.. 7ce17c3304f2d90e384432c695d0d2b97123e1af01a13c964586a70f78934b87
+..size bytes.. 19819
+..uses feature.. cardinalities
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+dalegaspi/bu-ms-s7-tp ..has type.. Source Repository
+..uri.. https://github.com/dalegaspi/bu-ms-s7-tp
+..license.. Unlicense
+
+Unlicense ..has type.. Licence
+..label.. The Unlicense
+..uri.. https://spdx.org/licenses/Unlicense.html

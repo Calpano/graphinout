@@ -1,0 +1,40 @@
+# jyjeanne-ditacraft-lsp-architecture.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. jyjeanne-ditacraft-lsp-architecture
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/jyjeanne/ditacraft/blob/c04f287c9c5bffa83ec4cb5943eef6dbef1148f1/docs/lsp-architecture.puml
+..raw uri.. https://raw.githubusercontent.com/jyjeanne/ditacraft/c04f287c9c5bffa83ec4cb5943eef6dbef1148f1/docs/lsp-architecture.puml
+..local path.. test-data/jyjeanne-ditacraft-lsp-architecture.puml
+..diagram type.. uml:class
+..from repository.. jyjeanne/ditacraft
+..path in repository.. docs/lsp-architecture.puml
+..commit.. c04f287c9c5bffa83ec4cb5943eef6dbef1148f1
+..license.. MIT
+..copyright holder.. DitaCraft Contributors
+..repository owner.. jyjeanne
+..retrieved.. 2026-12-14
+..sha256.. 4a22776f14e23c02148dcd8782120e0dc7de1a59014bf4b95dbf7df1c2b23fa6
+..size bytes.. 21190
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+jyjeanne/ditacraft ..has type.. Source Repository
+..uri.. https://github.com/jyjeanne/ditacraft
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

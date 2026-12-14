@@ -1,0 +1,35 @@
+# taikt-executor-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. taikt-executor-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/taikt/executor/blob/f64d2bd152bf36a91d9eeaeafa8f1ad59ded6d42/doc/design/sw_task/class.puml
+..raw uri.. https://raw.githubusercontent.com/taikt/executor/f64d2bd152bf36a91d9eeaeafa8f1ad59ded6d42/doc/design/sw_task/class.puml
+..local path.. test-data/taikt-executor-class.puml
+..diagram type.. uml:class
+..from repository.. taikt/executor
+..path in repository.. doc/design/sw_task/class.puml
+..commit.. f64d2bd152bf36a91d9eeaeafa8f1ad59ded6d42
+..license.. MIT
+..copyright holder.. taikt
+..repository owner.. taikt
+..retrieved.. 2026-12-14
+..sha256.. 007c98a445b120d5caa3346411bf9373672b90d1336f1a932f57cced1f0c16ed
+..size bytes.. 7927
+..uses feature.. cardinalities
+..uses feature.. generics
+..uses feature.. members
+..uses feature.. multiple-diagrams
+..uses feature.. namespace
+..uses feature.. packages
+
+taikt/executor ..has type.. Source Repository
+..uri.. https://github.com/taikt/executor
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

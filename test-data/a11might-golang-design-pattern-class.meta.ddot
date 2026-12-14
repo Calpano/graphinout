@@ -1,0 +1,36 @@
+# a11might-golang-design-pattern-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. a11might-golang-design-pattern-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/A11Might/golang-design-pattern/blob/2d30af945b4175f10fbecbaac728b7c4f95bdf8a/tutorial/class.puml
+..raw uri.. https://raw.githubusercontent.com/A11Might/golang-design-pattern/2d30af945b4175f10fbecbaac728b7c4f95bdf8a/tutorial/class.puml
+..local path.. test-data/a11might-golang-design-pattern-class.puml
+..diagram type.. uml:class
+..from repository.. A11Might/golang-design-pattern
+..path in repository.. tutorial/class.puml
+..commit.. 2d30af945b4175f10fbecbaac728b7c4f95bdf8a
+..license.. MIT
+..copyright holder.. Qihang Hu
+..repository owner.. A11Might
+..retrieved.. 2026-12-14
+..sha256.. 39203bf6dd974f7908e8b5e6d074aefcdb5e18c9a24e930d65a1e04f3a86ec8d
+..size bytes.. 333
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. objects
+
+A11Might/golang-design-pattern ..has type.. Source Repository
+..uri.. https://github.com/A11Might/golang-design-pattern
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

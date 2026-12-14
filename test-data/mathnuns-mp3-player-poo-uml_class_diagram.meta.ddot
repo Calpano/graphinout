@@ -1,0 +1,40 @@
+# mathnuns-mp3-player-poo-uml_class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. mathnuns-mp3-player-poo-uml_class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/mathnuns/Mp3-player-poo/blob/c48ee104e785d1df2b6372e1375077d7eafe1d4c/design/uml_class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/mathnuns/Mp3-player-poo/c48ee104e785d1df2b6372e1375077d7eafe1d4c/design/uml_class_diagram.puml
+..local path.. test-data/mathnuns-mp3-player-poo-uml_class_diagram.puml
+..diagram type.. uml:class
+..from repository.. mathnuns/Mp3-player-poo
+..path in repository.. design/uml_class_diagram.puml
+..commit.. c48ee104e785d1df2b6372e1375077d7eafe1d4c
+..license.. MIT
+..copyright holder.. Matheus Nunes
+..repository owner.. mathnuns
+..retrieved.. 2026-12-14
+..sha256.. 2496b652528c3fc795d62eff104afbc22f477fa3e4279ed103d5c59255ab9b9d
+..size bytes.. 9206
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. theme
+
+mathnuns/Mp3-player-poo ..has type.. Source Repository
+..uri.. https://github.com/mathnuns/Mp3-player-poo
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

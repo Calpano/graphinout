@@ -1,0 +1,38 @@
+# lapr5-043-sem_5_24_25_043-analyzis.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. lapr5-043-sem_5_24_25_043-analyzis
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/LAPR5-043/sem_5_24_25_043/blob/f5bb9ba9dc1dbd5daef97958ed938f7aa600fc05/Docs/Sprint1/UserStories/LAPR5/us5115/analyzis/puml/analyzis.puml
+..raw uri.. https://raw.githubusercontent.com/LAPR5-043/sem_5_24_25_043/f5bb9ba9dc1dbd5daef97958ed938f7aa600fc05/Docs/Sprint1/UserStories/LAPR5/us5115/analyzis/puml/analyzis.puml
+..local path.. test-data/lapr5-043-sem_5_24_25_043-analyzis.puml
+..diagram type.. uml:class
+..from repository.. LAPR5-043/sem_5_24_25_043
+..path in repository.. Docs/Sprint1/UserStories/LAPR5/us5115/analyzis/puml/analyzis.puml
+..commit.. f5bb9ba9dc1dbd5daef97958ed938f7aa600fc05
+..license.. MIT
+..copyright holder.. DH Group 43
+..repository owner.. LAPR5-043
+..retrieved.. 2026-12-14
+..sha256.. 7384af3eb587eb2ae0863ccf0508395269207416b2f4a397d370241377c901ac
+..size bytes.. 1725
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. hide-show
+..uses feature.. members
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+LAPR5-043/sem_5_24_25_043 ..has type.. Source Repository
+..uri.. https://github.com/LAPR5-043/sem_5_24_25_043
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

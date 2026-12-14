@@ -1,0 +1,147 @@
+@startuml
+left to right direction
+skinparam linetype poly
+skinparam nodesep 30
+skinparam ranksep 30
+skinparam packagePadding 8
+
+<style>
+  classDiagram {
+    class {
+      BackgroundColor transparent
+      HeaderBackgroundColor transparent
+      Shadowing 0
+      FontName Arial
+    }
+    .added {
+      BackgroundColor #D4EDDA
+      LineColor #28A745
+    }
+    .removed {
+      BackgroundColor #F8D7DA
+      LineColor #DC3545
+    }
+    .modified {
+      BackgroundColor #FFF3CD
+      LineColor #FFA500
+    }
+    .moved {
+      BackgroundColor #FFF3CD
+      LineColor #FFA500
+    }
+    .impacted {
+      BackgroundColor #F8F9FA
+      LineColor #6C757D
+      LineStyle 4
+      FontColor #6C757D
+    }
+    .package_added {
+      BackgroundColor #E8F5E9
+      LineColor #28A745
+    }
+    .package_removed {
+      BackgroundColor #FFEBEE
+      LineColor #DC3545
+    }
+    .package_modified {
+      BackgroundColor transparent
+      LineColor #FFA500
+    }
+  }
+</style>
+
+package "group5.donations.models.entities.donations" <<package_modified>> {
+class "CollectiveDonation" as group5.donations.models.entities.donations.CollectiveDonation <<added>> {
+  + <color:green>goal: Double</color>
+  + <color:green>accumulatedAmount: Double</color>
+}
+class "Donation" as group5.donations.models.entities.donations.Donation <<impacted>> {
+  + date: LocalDate
+}
+class "DonationItem" as group5.donations.models.entities.donations.DonationItem <<impacted>> {
+  + quantity: Integer
+}
+class "Donor" as group5.donations.models.entities.donations.Donor <<modified>> {
+  + score: Double
+  + <color:green>registerDonation(Donation): void</color>
+  - <color:orange>anonymize(): void</color>
+  + <color:green>clearHistory(): void</color>
+  + <color:red>addDonation(Donation): void</color>
+  + <color:red>removeDonation(Donation): void</color>
+}
+}
+
+package "group5.donations.models.entities.goods" <<package_modified>> {
+class "Good" as group5.donations.models.entities.goods.Good <<modified>> {
+  - <color:orange>description: String</color>
+  + <color:green>imageUrl: String</color>
+  + <color:red>photoUrl: String</color>
+  + <color:orange>isExpired(LocalDate): boolean</color>
+}
+enum "Status" as group5.donations.models.entities.goods.Status <<modified>> {
+  NEW
+  <color:green>RUSTIC</color>
+  USED
+  <color:red>WORN</color>
+  ==
+}
+}
+
+package "group5.donations.models.entities.people" <<package_modified>> {
+enum "Gender" as group5.donations.models.entities.people.Gender <<removed>> {
+  <color:red>MALE</color>
+  <color:red>FEMALE</color>
+  <color:red>NON_BINARY</color>
+  <color:red>PREFER_NOT_TO_SAY</color>
+  ==
+}
+class "Individual" as group5.donations.models.entities.people.Individual <<modified>> {
+  + lastName: String
+  + birthDate: LocalDate
+  + firstName: String
+  + <color:green>gender: String</color>
+  + anonymize(): void
+}
+class "Organization" as group5.donations.models.entities.people.Organization <<modified>> {
+  + legalName: String
+  + industry: String
+  + <color:orange>registerRepresentative(Individual): void</color>
+  + anonymize(): void
+  + removeRepresentative(Individual): void
+}
+abstract class "Person" as group5.donations.models.entities.people.Person <<impacted>> {
+  + document: String
+  + id: Long
+}
+}
+
+package "group5.donations.models.ports" <<package_modified>> {
+class "CSVReader" as group5.donations.models.ports.CSVReader <<moved>> {
+  .. (moved from: group5.donations.infrastructure.CSVReader) ..
+  + loadDonors(String): List
+}
+interface "DonorLoader" as group5.donations.models.ports.DonorLoader <<impacted>> {
+  + loadDonors(String): List
+}
+}
+
+package "group5.donations.models.privacy" {
+interface "Anonymizable" as group5.donations.models.privacy.Anonymizable <<impacted>> {
+  + anonymize(): void
+}
+}
+
+group5.donations.infrastructure.CSVReader -[#red]-|> group5.donations.models.ports.DonorLoader
+group5.donations.models.entities.donations.CollectiveDonation -[#green]-|> group5.donations.models.entities.donations.Donation
+group5.donations.models.entities.donations.DonationItem --> group5.donations.models.entities.goods.Good : good
+group5.donations.models.entities.donations.Donor "1" o-- "0..*" group5.donations.models.entities.donations.Donation : donationHistory
+group5.donations.models.entities.donations.Donor --> group5.donations.models.entities.people.Person : person
+group5.donations.models.entities.donations.Donor --|> group5.donations.models.privacy.Anonymizable
+group5.donations.models.entities.goods.Good --> group5.donations.models.entities.goods.Status : status
+group5.donations.models.entities.people.Individual -[#red]-> group5.donations.models.entities.people.Gender : gender
+group5.donations.models.entities.people.Individual --|> group5.donations.models.entities.people.Person
+group5.donations.models.entities.people.Organization "1" o-- "0..*" group5.donations.models.entities.people.Individual : representatives
+group5.donations.models.entities.people.Organization --|> group5.donations.models.entities.people.Person
+group5.donations.models.entities.people.Person --|> group5.donations.models.privacy.Anonymizable
+group5.donations.models.ports.CSVReader -[#green]-|> group5.donations.models.ports.DonorLoader
+@enduml

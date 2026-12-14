@@ -1,0 +1,577 @@
+@startuml UML
+' Campsite App class diagram. Render with: java -DPLANTUML_LIMIT_SIZE=16384 -jar plantuml.jar -tsvg doc/UML.puml
+' then add a white background rect as the first element inside <svg> (PlantUML only sets it as CSS,
+' which dark-mode viewers ignore): <rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"/>
+' Feature lanes (view above controller) over shared data and model layers.
+' Only meaningful dependencies are drawn (screen uses controller, controller uses
+' database, model associations). Shared UI components and theme are listed, not wired.
+
+skinparam dpi 110
+skinparam shadowing false
+skinparam linetype ortho
+skinparam backgroundColor #FFFFFF
+skinparam PackageBackgroundColor #FFFFFF
+skinparam ArrowThickness 1.4
+skinparam nodesep 55
+skinparam ranksep 85
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam ArrowColor #222222
+skinparam ClassBorderColor #444444
+skinparam PackageBorderColor #888888
+skinparam PackageFontSize 15
+skinparam stereotypeCBackgroundColor #E8E8E8
+skinparam class {
+  BackgroundColor<<Activity>> #DCEBFA
+  BackgroundColor<<Composable>> #EAF4FD
+  BackgroundColor<<object>> #FFF3D6
+  BackgroundColor<<controller>> #FFF3D6
+  BackgroundColor<<Firestore>> #E3F4E1
+  BackgroundColor<<interface>> #F1F9EF
+  BackgroundColor<<data>> #F6E8F8
+  BackgroundColor<<enum>> #F6E8F8
+}
+hide empty members
+hide circle
+
+title Campsite App – Class Diagram
+
+legend top left
+  <b>Lanes</b>: Entrant | Owner | Admin | Profile & Messages, each with its <b>view</b> above its <b>controller</b>;
+  shared <b>data</b> (Firestore) and <b>model</b> layers along the bottom.
+  <back:#DCEBFA> Activity </back> screen started by an Intent    <back:#EAF4FD> Composable </back> UI function / UI class
+  <back:#FFF3D6> object / controller </back> logic    <back:#E3F4E1> Firestore </back> database access (collection in brackets)
+  <back:#F6E8F8> data </back> model class
+  ──▶ uses     - - ▶ database stores model     ◇── holds / contains     ◁── implements / extends
+  Navigation between screens is mostly via EntrantCampsiteController.toggle*Screen(...) Intents.
+endlegend
+
+' =====================================================================
+' Feature lanes: each holds its screens (top) and controllers (below).
+package "Entrant" as LE {
+  package "view" as LEV {
+      class MainActivity <<Activity>> {
+        .. Launcher ..
+        Registers device ID, draws winners
+        for closed lotteries, opens home
+      }
+    class EntrantHomeScreen <<Activity>> {
+        .. Entrant home ..
+        Search bar, pending lotteries (single and
+        multiple-campsite cards), confirmed bookings
+      }
+    class MultipleLotteryScreen <<Activity>> {
+        .. Multiple-campsite lottery ..
+        Winner picks which campsite to book,
+        then opens its offer (US 01.04.02)
+      }
+    class CampsiteListScreen <<Activity>> {
+        .. Search results ..
+        Lotteries matching name / dates / guests
+      }
+    class CampsiteDetailsScreen <<Activity>> {
+        .. Campsite + lottery details ..
+        Join / leave waitlist,
+        Reviews (N) → everyone's reviews
+      }
+    class EntrantOfferScreen <<Activity>> {
+        .. Lottery win (US 01.04.01–02) ..
+        Pick free dates + guest count,
+        accept / reject, confirmation CSV,
+        campsite rules popup before accepting
+      }
+    class ReservationDetailsScreen <<Activity>> {
+        .. Booked reservation (US 01.04.03) ..
+        Cancel before start date, cancellation
+        CSV + notification (US 01.07.02)
+      }
+    class PastReservationsScreen <<Activity>> {
+        .. Past reservations ..
+        Completed / cancelled / rejected / expired,
+        rate + review completed stays (US 01.13)
+      }
+  }
+  package "controller + helper" as LEC {
+      class EntrantCampsiteController <<object>> {
+        .. Entrant navigation + bookings ..
+        +getResultsBySearch(search): List<Pair<Lottery, Campsite>>
+        +getLotteriesById(deviceId): List<Lottery>
+        +getCampsiteById(id): Campsite?
+        +getReservationsById(deviceId): List<Reservation>
+        +cancelReservation(r): Boolean  // frees spot via EntrantOfferController
+        +downloadCancellationCsv(ctx, r, campsite): Boolean
+        +notifyCancellation(ctx, r, campsite)
+        +openScannedCampsite(ctx, scannedId)  // QR scan → details
+        +toggle*Screen(...)  // starts Activities, incl. MultipleLotteryScreen
+      }
+    class EntrantOfferController <<object>> {
+        .. Lottery offers ..
+        +toggleOfferScreen(ctx, lottery, campsite, hasOffer)
+        +loadBookedDays(lottery, campsite, deviceId, cb)
+        +entrantAcceptOfferHandler(id, lottery, campsite, start, end, guests): Reservation
+        +entrantRejectOfferHandler(id, lottery)  // redraws via PoolingSystem
+        +downloadUserOffer(ctx, id, r): Uri?  // saved via CsvExport
+      }
+    class EntrantWaitlistController <<object>> {
+        .. Waitlist ..
+        +addEntrantToWaitlist(lottery, id)
+        +removeEntrantFromWaitlist(lottery, id)
+        +verifyUserOnWaitlist(lottery, id): Boolean
+      }
+    class PoolingSystem <<object>> {
+        .. Lottery draw ..
+        +getTerminatedLotteries(): List<Lottery>
+        +drawLotteryWinner(lottery)  // adds a Winner, skips existing winners
+      }
+    class BookingAvailability <<object>> {
+        .. Free dates for winners (US 01.04.01–02) ..
+        +bookedDays(reservations, excludeEntrant, campsiteId): Set<String>
+        +bookableRange(lottery, campsite): Pair<String,String>
+        +isDayAvailable(day, lottery, campsite, booked): Boolean
+        +isRangeAvailable(start, end, lottery, campsite, booked): Boolean
+        +offerSelectionError(start, end, guests, lottery, campsite, booked): String?
+      }
+    class ReservationCancellation <<object>> {
+        .. Cancel rules (US 01.04.03) ..
+        +cancelDeadline(r): String
+        +cancelBlockedReason(r, today): String?
+        +canCancel(r, today): Boolean
+        +cancellationCsv(r, campsite, date): String
+      }
+    class ReservationCsv <<object>> {
+        .. CSV confirmations (US 01.07.02) ..
+        +confirmationCsv(r, campsite): String
+        +confirmationFileName(r): String
+        +field(value): String  // RFC 4180 quoting
+      }
+    class ReservationController <<controller>> {
+        .. Past reservations ..
+        +pastReservations: List<Reservation>
+        +togglePastReservationsScreen(ctx)
+        queries [reservations] directly
+        (same collection as ReservationDatabase)
+      }
+    class ReviewController <<object>> {
+        .. Ratings + reviews (US 01.13.01–02) ..
+        +canReview(r): Boolean  // completed stays
+        +validate(stars, text): String?
+        +postReview(campsiteId, deviceId, stars, text)
+        +getMyReview(campsiteId, deviceId): CampsiteReview?
+        +listenToReviews(campsiteId, cb)
+        reads / writes [campsites]/{id}/[ratings]
+      }
+    class ReservationNotifications <<object>> {
+        .. Local phone notifications ..
+        +hasPermission(ctx): Boolean
+        +notifyCancelled(ctx, campsite, start, end)
+      }
+    class "CsvExport / DateFormat" as HelperFns <<object>> {
+        +saveCsvToDownloads(ctx, name, csv): Uri?
+        +formatDate(millis) / parseDate(text)  // yyyy-MM-dd
+      }
+  }
+}
+package "Owner" as LO {
+  package "view" as LOV {
+      class OwnerActivity <<Activity>> {
+        .. Owner entry point ..
+        Hosts OwnerHomeScreen
+      }
+    class OwnerHomeScreen <<Composable>> {
+        .. Tabs ..
+        Manage | Lottery | Reservations,
+        notification bell
+      }
+    class OwnerReservationsList <<Composable>> {
+        .. Reservations tab ..
+        Active / past / cancelled reservations
+        at the owner's campsites
+      }
+    class OwnerNotificationsList <<Composable>> {
+        .. Notifications sent by the owner ..
+      }
+    class OwnerCampsiteListScreen <<Composable>> {
+        .. Manage tab ..
+        Owner's campsites, "+" to register
+      }
+    class OwnerCampsiteDetailsScreen <<Composable>> {
+        .. Campsite popup ..
+        Dates, map, image, share / QR, edit
+      }
+    class LotteryOwnerScreen <<Composable>> {
+        .. Lottery tab ..
+        Owner's lotteries + waitlist info,
+        message everyone on a waitlist
+      }
+    class LotteryForm <<Composable>> {
+        .. Create / edit lottery ..
+        Own + other owners' campsites, lottery
+        + booking dates, winners, waitlist limit
+      }
+    class QrScanScreen <<Composable>> {
+        .. Campsite QR code ..
+        Show it, save it to the gallery
+      }
+  }
+  package "controller" as LOC {
+      class LotteryController <<controller>> {
+        .. Owner lotteries ..
+        +createLottery(lottery): String?  // error or null
+        +updateLottery(lottery): String?
+      }
+    class OwnerCampsiteController <<controller>> {
+        .. Owner campsite forms ..
+        +RegisterCampsite(...)  «Composable»
+        +EditCampsite(...)  «Composable»
+        fields, validation, image, map, save
+      }
+    class ImageUploadService <<controller>> {
+        .. Images ..
+        +ImagePicker(...)  «Composable»
+        +uploadImage(ctx, uri): String?  // Cloudinary URL
+        +clearImage()
+      }
+    class MapLocationPicker <<Composable>> {
+        .. Google Map location picker ..
+      }
+    class QrCodeService <<controller>> {
+        +generateQRCode(text): Bitmap  // ZXing
+      }
+    class OwnerReservationsController <<controller>> {
+        .. Owner reservations ..
+        +getReservationsById(ownerId): List<Reservation>
+        +getPastReservationsById(ownerId): List<Reservation>
+        +getCancelledReservationsById(ownerId): List<Reservation>
+      }
+    class NotificationRepository <<controller>> {
+        .. Notify waitlisters ..
+        +notifyLotteryWaitlisters(lotteryId, owner, text)
+        checks the owner via [lotteries] / [campsites],
+        writes to [notifications]
+        (file OwnerSendNotificationsToWaitlistersController.kt)
+      }
+  }
+}
+package "Admin" as LA {
+  package "view" as LAV {
+      class AdminActivity <<Activity>> {
+        .. Admin entry point ..
+        Hosts AdminApp
+      }
+    class AdminApp <<Composable>> {
+        .. Admin navigation ..
+        Menu → campsites / profiles / images /
+        messages / notifications
+        AdminCampsiteListScreen, AdminCampsiteDialog,
+        AdminProfileListScreen, AdminProfileScreen,
+        AdminImageListScreen, AdminMessageLogScreen,
+        AdminNotificationLogScreen
+      }
+  }
+  package "controller" as LAC {
+      class CampsiteAdminController <<controller>> {
+        .. Admin: campsites ..
+        +campsites: List<Campsite>
+        +removeCampsite(id, onFailure)
+        +ratings: List<CampsiteRating>  // of the shown campsite
+        +removeRating(campsiteId, rating, onFailure)
+        +removeReview(campsiteId, rating, onFailure)
+      }
+    class ProfileAdminController <<controller>> {
+        .. Admin: profiles ..
+        +profiles: List<User>
+        +campsitesOwnedBy(deviceId): List<Campsite>
+        +removeProfile(deviceId, onFailure)
+      }
+    class ImageAdminController <<controller>> {
+        .. Admin: images ..
+        +images: List<LoggedImage>
+        +removeImage(image, onFailure)
+        clears it from [campsites], [profiles], [lotteries]
+      }
+    class LoggedImage <<data>> {
+        id, url, uploaderId
+      }
+    class MessageAdminController <<controller>> {
+        .. Admin: message logs ..
+        +chats: List<Chat>
+        +messages: List<Message>
+        +openChat(chat) / closeChat()
+      }
+    class NotificationAdminController <<controller>> {
+        .. Admin: notification log ..
+        +notifications: List<LoggedNotification>
+        reads [notifications] directly
+      }
+  }
+}
+package "Profile & Messages" as LP {
+  package "view" as LPV {
+      class ProfileActivity <<Activity>> {
+        .. Hosts ProfileScreen ..
+        Create / edit / view profile,
+        picture (via ImageUploadService),
+        notification opt-out
+      }
+    class MessagesActivity <<Activity>> {
+        .. Hosts MessagesScreen + ChatScreen ..
+        Chat list and conversation with
+        owners / entrants of shared bookings
+      }
+  }
+}
+package "Shared UI components" as LS {
+    class "UI components" as Components <<Composable>> {
+      EntrantScreenHeader – menu, profile, search
+      CampsiteDetailsCard – campsite + lottery info
+      CampsiteCard / MultipleLotteryCard – lottery cards
+      StarRating – 1–5 star picker
+      ReviewForm / ReviewsList / ReviewsDialog – reviews
+      QrScannerButton – scan a campsite QR (ML Kit) in the header
+      DateRangeDialog – range picker, greys out booked days
+      GuestCountDialog – +/- guest counter
+      ScreenScaffold, LabelledField, RemoveButton,
+      CustomPopup, ProfilePicture, DateRangeField
+      CampsiteAppTheme (ui/theme)
+    }
+}
+
+' =====================================================================
+package "data (Firestore)" as D {
+  interface LotteryStorage <<interface>> {
+    +addLottery(lottery)
+    +updateLottery(lottery)
+  }
+  class LotteryDatabase <<Firestore>> {
+    .. [lotteries] ..
+    +lotteries: List<Lottery>  // live
+  }
+  class CampsitesDatabase <<Firestore>> {
+    .. [campsites] ..
+    +campsites: List<Campsite>  // live
+    +addCampsite(c) / updateCampsite(old, new)
+    +deleteCampsite(id)
+    +fetchCampsiteById(id, cb)
+  }
+  class ReservationDatabase <<Firestore>> {
+    .. [reservations]  (file in model/) ..
+    +reservations: List<Reservation>  // live
+    +addReservation(r): String  // new id
+    +updateStatus(id, status)
+    +getAcceptedForLottery(lotteryId, cb)
+  }
+  class ProfileDatabase <<Firestore>> {
+    .. [profiles]  doc id = device ID ..
+    +getProfiles(): List<User>  // live
+    +getProfile(id): User?
+    +addProfile / updateProfile / deleteProfile
+  }
+  class MessagesDatabase <<Firestore>> {
+    .. [chats] + [messages] ..
+    +chatsListener(userId): Flow<List<Chat>>
+    +messagesListener(chatId): Flow<List<Message>>
+    +openChat(...) / addMessageToChat(chat, msg)
+  }
+  class ImageLog <<Firestore>> {
+    .. [imageLog] ..
+    +addImageLogEntry(entry)
+    +deleteImageLogEntry(id)
+  }
+  class NotificationDatabase <<Firestore>> {
+    .. [notifications] ..
+    +notifications: List<Notification>  // live
+  }
+  class DeviceIDs <<Firestore>> {
+    .. [device_ids] ..
+    SHA-256 hashed device ID
+    +registerDeviceId(): String
+    +fetchDeviceId(): String?
+  }
+}
+
+' =====================================================================
+package "model" as M {
+  class Campsite <<data>> {
+    id, name, location, address
+    occupancy, price, status
+    ratingSum, ratingCount  // average = sum / count
+    startDate, endDate  // yyyy-MM-dd
+    latitude, longitude, image
+    description, tags, rules, ownerId
+  }
+  class Lottery <<data>> {
+    id, ownerId
+    campsiteIds: List<String>  // one, or several = multiple lottery
+    lotteryStartDate, lotteryEndDate
+    bookingStartDate, bookingEndDate
+    numWinners, waitlistMax  // 0 = unlimited
+    waitlist: List<deviceId>
+    winners: List<Winner>
+    +isFull(): Boolean
+    +getCapacityLeft(): Int
+  }
+  class Winner <<data>> {
+    winnerId  // device ID
+    campsiteId  // blank until chosen in a multiple lottery
+  }
+  class Reservation <<data>> {
+    id, entrantId, lotteryId  // lotteryId → Lottery
+    campsiteId, campsite: Campsite
+    startDate, endDate, guestCount
+    status: ReservationStatus
+  }
+  enum ReservationStatus <<enum>> {
+    ACCEPTED  // active booking
+    COMPLETED
+    CANCELLED
+    REJECTED
+    EXPIRED
+  }
+  class User <<data>> {
+    deviceId  // = profiles doc id
+    name, email, phone, profileImage
+    roles, notificationsEnabled
+  }
+  class Owner <<data>>
+  class Chat <<data>> {
+    chatId, userIds, userNames
+    lastMessageText, lastMessageTimestamp
+    +getOtherUserIndex(userId): Int
+  }
+  class Message <<data>> {
+    messageId, messageText, image
+    senderId, senderName, timestamp
+  }
+  class ImageLogEntry <<data>> {
+    image (URL), deviceId, timestamp
+  }
+  class CampsiteReview <<data>> {
+    raterId  // device ID = ratings doc id
+    stars  // 1–5
+    review, reviewerName, postedOn
+  }
+  class Notification <<data>> {
+    id, sender, receiver
+    description, dateSent
+  }
+}
+
+' ---------------- ordering hints (invisible) ----------------
+LE -[hidden]right- LP
+LP -[hidden]right- LA
+LA -[hidden]right- LO
+LO -[hidden]right- LS
+ReservationDatabase -[hidden]right- LotteryDatabase
+LotteryDatabase -[hidden]right- DeviceIDs
+DeviceIDs -[hidden]right- MessagesDatabase
+MessagesDatabase -[hidden]right- ProfileDatabase
+ProfileDatabase -[hidden]right- CampsitesDatabase
+CampsitesDatabase -[hidden]right- ImageLog
+ImageLog -[hidden]right- NotificationDatabase
+NotificationDatabase -[hidden]right- LotteryStorage
+Reservation -[hidden]right- Lottery
+Lottery -[hidden]right- Chat
+Chat -[hidden]right- User
+User -[hidden]right- ImageLogEntry
+ImageLogEntry -[hidden]right- Notification
+Notification -[hidden]right- CampsiteReview
+
+' ---------------- view -> controller / data ----------------
+MainActivity --> DeviceIDs
+MainActivity --> PoolingSystem
+EntrantHomeScreen --> EntrantCampsiteController
+EntrantHomeScreen --> EntrantOfferController
+CampsiteListScreen --> EntrantCampsiteController
+CampsiteDetailsScreen --> EntrantWaitlistController
+EntrantOfferScreen --> EntrantOfferController
+EntrantOfferScreen --> BookingAvailability
+ReservationDetailsScreen --> EntrantCampsiteController
+ReservationDetailsScreen --> ReservationCancellation
+PastReservationsScreen --> ReservationController
+PastReservationsScreen --> ReviewController
+CampsiteDetailsScreen --> ReviewController
+MultipleLotteryScreen --> EntrantCampsiteController
+MultipleLotteryScreen --> EntrantOfferController
+
+OwnerActivity *-- OwnerHomeScreen
+OwnerHomeScreen *-- OwnerCampsiteListScreen
+OwnerHomeScreen *-- LotteryOwnerScreen
+OwnerHomeScreen --> LotteryController
+OwnerHomeScreen *-- OwnerReservationsList
+OwnerHomeScreen *-- OwnerNotificationsList
+OwnerHomeScreen --> OwnerReservationsController
+LotteryOwnerScreen --> NotificationRepository
+OwnerCampsiteListScreen *-- OwnerCampsiteDetailsScreen
+OwnerCampsiteListScreen --> OwnerCampsiteController
+OwnerCampsiteDetailsScreen *-- QrScanScreen
+LotteryOwnerScreen *-- LotteryForm
+
+AdminActivity *-- AdminApp
+AdminApp --> CampsiteAdminController
+AdminApp --> ProfileAdminController
+AdminApp --> ImageAdminController
+AdminApp --> MessageAdminController
+AdminApp --> NotificationAdminController
+
+ProfileActivity --> ProfileDatabase
+MessagesActivity --> MessagesDatabase
+
+' ---------------- controller -> controller / helper ----------------
+EntrantCampsiteController --> EntrantOfferController
+EntrantCampsiteController --> ReservationNotifications
+EntrantOfferController --> PoolingSystem
+EntrantOfferController --> ReservationCsv
+ReservationCancellation --> ReservationCsv
+OwnerCampsiteController --> ImageUploadService
+OwnerCampsiteController --> MapLocationPicker
+QrScanScreen --> QrCodeService
+ImageAdminController *-- LoggedImage
+
+' ---------------- controller -> data ----------------
+EntrantCampsiteController --> LotteryDatabase
+EntrantCampsiteController --> ReservationDatabase
+EntrantCampsiteController --> CampsitesDatabase
+EntrantOfferController --> ReservationDatabase
+EntrantOfferController --> LotteryDatabase
+EntrantWaitlistController --> LotteryDatabase
+PoolingSystem --> LotteryDatabase
+LotteryController --> LotteryStorage
+LotteryDatabase ..|> LotteryStorage
+CampsiteAdminController --> CampsitesDatabase
+ProfileAdminController --> CampsitesDatabase
+ImageAdminController ..> ImageLog
+ImageUploadService --> ImageLog
+OwnerReservationsController --> ReservationDatabase
+MessageAdminController --> MessagesDatabase
+
+' ---------------- data -> model ----------------
+LotteryDatabase ..> Lottery
+CampsitesDatabase ..> Campsite
+ReservationDatabase ..> Reservation
+ProfileDatabase ..> User
+MessagesDatabase ..> Chat
+MessagesDatabase ..> Message
+ImageLog ..> ImageLogEntry
+NotificationDatabase ..> Notification
+
+' ---------------- model associations ----------------
+Lottery *-- "*" Winner
+Lottery ..> "1..*" Campsite
+Winner ..> "0..1" Campsite
+Reservation o-- "1" Campsite
+Reservation --> "1" ReservationStatus
+Campsite *-- "*" CampsiteReview
+Reservation ..> Lottery
+Owner -up-|> User
+Chat o-- "*" Message
+
+note bottom of M
+  Placeholders not shown: model/Admin, model/Entrant (empty), model/ImageUploadService
+  (unused older copy of controller/ImageUploadService), CampsiteApp.kt (commented out),
+  model/Quad, view/WaitlisterNotificationList and controller/RatingController.saveRating
+  (replaced by ReviewController) are not used.
+  Dates are yyyy-MM-dd strings compared as text. Users are identified by hashed device ID (no login).
+end note
+@enduml

@@ -1,0 +1,38 @@
+# t1ag0card0s0-cannect-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. t1ag0card0s0-cannect-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/T1ag0Card0s0/CANnect/blob/60718d9ad53ff63e0f2e9e0ad80a4a3d2b178188/docs/uml/class.puml
+..raw uri.. https://raw.githubusercontent.com/T1ag0Card0s0/CANnect/60718d9ad53ff63e0f2e9e0ad80a4a3d2b178188/docs/uml/class.puml
+..local path.. test-data/t1ag0card0s0-cannect-class.puml
+..diagram type.. uml:class
+..from repository.. T1ag0Card0s0/CANnect
+..path in repository.. docs/uml/class.puml
+..commit.. 60718d9ad53ff63e0f2e9e0ad80a4a3d2b178188
+..license.. MIT
+..copyright holder.. Tiago Cardoso
+..repository owner.. T1ag0Card0s0
+..retrieved.. 2026-12-14
+..sha256.. 786da948d0f4bcad670b67d3c9d682df09d8b96c0a58b1f29df1922a50e7883e
+..size bytes.. 20002
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. packages
+
+T1ag0Card0s0/CANnect ..has type.. Source Repository
+..uri.. https://github.com/T1ag0Card0s0/CANnect
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

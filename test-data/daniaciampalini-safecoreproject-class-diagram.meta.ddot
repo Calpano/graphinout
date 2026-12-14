@@ -1,0 +1,42 @@
+# daniaciampalini-safecoreproject-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. daniaciampalini-safecoreproject-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/DaniaCiampalini/SafeCoreProject/blob/6bbae4b2e38e09af252802685354886492bcd5c8/docs/uml/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/DaniaCiampalini/SafeCoreProject/6bbae4b2e38e09af252802685354886492bcd5c8/docs/uml/class-diagram.puml
+..local path.. test-data/daniaciampalini-safecoreproject-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. DaniaCiampalini/SafeCoreProject
+..path in repository.. docs/uml/class-diagram.puml
+..commit.. 6bbae4b2e38e09af252802685354886492bcd5c8
+..license.. MIT
+..copyright holder.. DaniaCiampalini
+..repository owner.. DaniaCiampalini
+..retrieved.. 2026-12-14
+..sha256.. c0b1d0a241f0c199c90a7f417cda5a3959fb38393b7c2191e0bc946a235cb0b1
+..size bytes.. 20299
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+DaniaCiampalini/SafeCoreProject ..has type.. Source Repository
+..uri.. https://github.com/DaniaCiampalini/SafeCoreProject
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

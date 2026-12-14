@@ -1,0 +1,38 @@
+# davidhartman-personal-data_dictionary-classes.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. davidhartman-personal-data_dictionary-classes
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/DavidHartman-Personal/Data_Dictionary/blob/400b6e6bc876ad0ffddade24e95f25fc0fe95df3/docs/classes.puml
+..raw uri.. https://raw.githubusercontent.com/DavidHartman-Personal/Data_Dictionary/400b6e6bc876ad0ffddade24e95f25fc0fe95df3/docs/classes.puml
+..local path.. test-data/davidhartman-personal-data_dictionary-classes.puml
+..diagram type.. uml:class
+..from repository.. DavidHartman-Personal/Data_Dictionary
+..path in repository.. docs/classes.puml
+..commit.. 400b6e6bc876ad0ffddade24e95f25fc0fe95df3
+..license.. BSD-2-Clause
+..copyright holder.. Kenneth Reitz
+..repository owner.. DavidHartman-Personal
+..retrieved.. 2026-12-14
+..sha256.. 50f57da7a557c5bbf0622c4225e2d3fba6bb09ef73b8ea264527bd362e8ca866
+..size bytes.. 3761
+..uses feature.. cardinalities
+..uses feature.. json
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. objects
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. title
+
+DavidHartman-Personal/Data_Dictionary ..has type.. Source Repository
+..uri.. https://github.com/DavidHartman-Personal/Data_Dictionary
+..license.. BSD-2-Clause
+
+BSD-2-Clause ..has type.. Licence
+..label.. BSD 2-Clause "Simplified" License
+..uri.. https://spdx.org/licenses/BSD-2-Clause.html

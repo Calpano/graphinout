@@ -1,0 +1,245 @@
+@startuml Class_Diagram
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+hide empty members
+
+title Voice Automation Hub - Class Diagram (v2)
+
+package "model" {
+  enum Action {
+    ON
+    OFF
+    INCREASE
+    DECREASE
+    SET
+    DIM
+    BRIGHTEN
+    LOCK
+    UNLOCK
+    +verb(): String
+    +toPhrase(device, value): String
+  }
+  enum DeviceType {
+    LIGHT
+    THERMOSTAT
+    FAN
+    DOOR_LOCK
+  }
+  abstract class Device <<Element>> {
+    -name: String
+    -room: String
+    -type: DeviceType
+    +{abstract} accept<R>(visitor: DeviceVisitor<R>): R
+    +displayName(): String
+  }
+  class Light <<ConcreteElement>> {
+    -on: boolean
+    -brightness: int
+  }
+  class Thermostat <<ConcreteElement>> {
+    -on: boolean
+    -temperature: int
+  }
+  class Fan <<ConcreteElement>> {
+    -on: boolean
+    -speed: int
+  }
+  class DoorLock <<ConcreteElement>> {
+    -locked: boolean
+  }
+  class DeviceCommand <<record>> {
+    device: String
+    action: Action
+    parameter: Integer
+  }
+  class Scene <<record>> {
+    name: String
+    description: String
+    triggers: List<String>
+    steps: List<DeviceCommand>
+  }
+  class CommandResult <<record>> {
+    device, action, parameter
+    success: boolean
+    message: String
+    state: Map
+  }
+  class HistoryEntry <<record>> {
+    id: long
+    timestamp: String
+    rawCommand: String
+    confidence: double
+    success: boolean
+    results: List<CommandResult>
+  }
+}
+
+package "visitor" {
+  interface "DeviceVisitor<R>" as DeviceVisitor <<Visitor>> {
+    +visit(Light): R
+    +visit(Thermostat): R
+    +visit(Fan): R
+    +visit(DoorLock): R
+  }
+  class CommandValidationVisitor <<ConcreteVisitor>> {
+    -action: Action
+    -parameter: Integer
+  }
+  class CommandExecutionVisitor <<ConcreteVisitor>> {
+    -action: Action
+    -parameter: Integer
+  }
+  class DeviceStateVisitor <<ConcreteVisitor>>
+  class ExecutionResult <<record>> {
+    success: boolean
+    message: String
+  }
+}
+
+package "interpreter" {
+  interface CommandExpression <<AbstractExpression / Component>> {
+    +interpret(ctx: InterpretationContext)
+    +getConfidence(): double
+    +describe(): String
+  }
+  class DeviceCommandExpression <<TerminalExpression / Leaf>> {
+    -deviceName: String
+    -action: Action
+    -parameter: Integer
+    -confidence: double
+  }
+  class InterpretationContext <<Context>> {
+    -commands: List<DeviceCommand>
+    +addCommand(DeviceCommand)
+    +getCommands(): List<DeviceCommand>
+  }
+  class InterpretationException
+
+  package "parser" {
+    class CommandParser <<Client>> {
+      +parse(text): ParseResult
+    }
+    class Lexicon <<terminal vocabulary>>
+    class SmallTalk
+    class ParseResult <<record>> {
+      expression: CommandExpression
+      alternatives: List<String>
+    }
+  }
+}
+
+package "composite" {
+  class CompositeCommandExpression <<Composite / NonterminalExpression>> {
+    -name: String
+    -children: List<CommandExpression>
+    +add(CommandExpression)
+  }
+  class SceneExpression {
+    -sceneName: String
+  }
+}
+
+package "repository  (Shared Repository)" as repo {
+  class DeviceRepository <<@Repository>> {
+    +findAll(), findByName(), findByType()
+    +rooms(): Set<String>
+    +snapshot(Device): Map
+  }
+  class SceneRepository <<@Repository>> {
+    +findAll()
+    +findByUtterance(text): Optional<Scene>
+  }
+  class CommandHistoryRepository <<@Repository>> {
+    +save(raw, confidence, results)
+    +findAll(): List<HistoryEntry>
+    +lastDeviceNames(): List<String>
+    +mostRecentDevice(filter)
+  }
+}
+
+package "service" {
+  class CommandService <<@Service>> {
+    +interpret(text): InterpretationResult
+    +execute(commands, raw, confidence): ExecutionReport
+    +run(text): CommandOutcome
+  }
+  class InterpretationResult <<record>>
+  class ExecutionReport <<record>>
+}
+
+package "controller" {
+  class CommandController <<@RestController>>
+  class HomeController <<@RestController>>
+  class ApiExceptionHandler <<@RestControllerAdvice>>
+}
+
+' ---- Visitor pattern
+Device <|-- Light
+Device <|-- Thermostat
+Device <|-- Fan
+Device <|-- DoorLock
+Device --> DeviceType
+Device ..> DeviceVisitor : accept()
+DeviceVisitor <|.. CommandValidationVisitor
+DeviceVisitor <|.. CommandExecutionVisitor
+DeviceVisitor <|.. DeviceStateVisitor
+CommandExecutionVisitor ..> ExecutionResult
+
+' ---- Interpreter + Composite patterns
+CommandExpression <|.. DeviceCommandExpression
+CommandExpression <|.. CompositeCommandExpression
+CompositeCommandExpression <|-- SceneExpression
+CompositeCommandExpression o--> "1..*" CommandExpression : children
+CommandExpression ..> InterpretationContext
+DeviceCommandExpression ..> CommandValidationVisitor
+InterpretationContext --> DeviceRepository
+InterpretationContext --> "*" DeviceCommand
+SceneExpression ..> Scene
+
+CommandParser ..> CommandExpression : builds tree
+CommandParser ..> Lexicon
+CommandParser ..> SmallTalk
+CommandParser --> ParseResult
+
+' ---- Shared repository: every component reads/writes it
+CommandParser --> DeviceRepository
+CommandParser --> SceneRepository
+CommandParser --> CommandHistoryRepository : context ("it")
+DeviceRepository o--> "*" Device
+SceneRepository o--> "*" Scene
+CommandHistoryRepository o--> "*" HistoryEntry
+HistoryEntry o--> "*" CommandResult
+
+' ---- Service and controllers
+CommandService --> CommandParser
+CommandService --> DeviceRepository
+CommandService --> CommandHistoryRepository
+CommandService ..> CommandExecutionVisitor
+CommandService ..> InterpretationResult
+CommandService ..> ExecutionReport
+CommandController --> CommandService
+CommandController --> CommandHistoryRepository
+HomeController --> DeviceRepository
+HomeController --> SceneRepository
+
+note bottom of CompositeCommandExpression
+  "turn off the lights and lock the door"
+  sequence[ all lights[OFF x3], LOCK(door lock) ]
+  Composite = groups, multi-clause sentences, scenes
+end note
+
+note bottom of DeviceVisitor
+  Double dispatch: device.accept(visitor)
+  calls visit(Light) / visit(Fan) / ...
+  New operation = new visitor; devices unchanged
+end note
+
+note top of repo
+  Singleton beans (Spring IoC container).
+  Components never call each other's state:
+  they share it through these repositories.
+end note
+@enduml

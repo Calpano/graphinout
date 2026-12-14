@@ -1,0 +1,33 @@
+# accordproject-cicero-template-library-online-payment-contract-tr-0.5.0.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. accordproject-cicero-template-library-online-payment-contract-tr-0.5.0
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/accordproject/cicero-template-library/blob/89d82efc8768592ced768e9e22cd769c42233c81/build/online-payment-contract-tr%400.5.0.puml
+..raw uri.. https://raw.githubusercontent.com/accordproject/cicero-template-library/89d82efc8768592ced768e9e22cd769c42233c81/build/online-payment-contract-tr%400.5.0.puml
+..local path.. test-data/accordproject-cicero-template-library-online-payment-contract-tr-0.5.0.puml
+..diagram type.. uml:class
+..from repository.. accordproject/cicero-template-library
+..path in repository.. build/online-payment-contract-tr@0.5.0.puml
+..commit.. 89d82efc8768592ced768e9e22cd769c42233c81
+..license.. Apache-2.0
+..repository owner.. accordproject
+..retrieved.. 2026-12-14
+..sha256.. 67e55bef8afafb445bc1173f6bcf41f3629017f32fd1b11fa1c2a208e92599c8
+..size bytes.. 618
+..uses feature.. dotted-names
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. stereotypes
+
+accordproject/cicero-template-library ..has type.. Source Repository
+..uri.. https://github.com/accordproject/cicero-template-library
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

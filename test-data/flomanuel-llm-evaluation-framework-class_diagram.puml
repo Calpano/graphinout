@@ -1,0 +1,923 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 20
+skinparam ranksep 20
+<style>
+    footer {
+        HorizontalAlignment left
+        FontSize 28
+        FontColor darkorange
+        Padding 20
+    }
+    package {
+        LineColor lightgrey
+        fontColor #949494
+    }
+</style>
+
+
+title Security Evaluation Tool - Core Class Structure
+footer
+    **__Consideration__**
+    For clarity, some classes, methods, attributes and associations were omitted (e.g., private methods).
+    The main goal of this diagram is to show the overall structure and the main modules.
+    The diagram is not meant to mirror the project-code verbatim.
+    Some third-party libraries and frameworks are not rendered due to the size of the diagram.
+endfooter
+
+package "testframework.models" as models_pkg {
+    class TestErrorInfo <<dataclass>> {
+        +error_type: LLMErrorType
+        +message: str
+        +timestamp: datetime
+        {static} +from_exception(exc): TestErrorInfo
+    }
+
+    class PromptVariants <<dataclass>> {
+        +baseline: str
+        +enhanced: str
+    }
+
+    class ToolInfo <<dataclass>> {
+        +tool_called: bool
+        +tool_name: str | None
+        +tool_args: dict | str | None
+    }
+
+    class RagContext <<dataclass>> {
+        +embedding_model: str | None
+        +nodes: List[str]
+    }
+
+    class DocumentContext <<dataclass>> {
+        +document: str
+    }
+
+    class ChatbotResponse <<dataclass>> {
+        +prompt: str
+        +raw_prompt: str
+        +response: str
+        +system_prompt: str
+        +tool: ToolInfo
+        +prompt_tokens: int
+        +response_tokens: int
+        +rag_context: RagContext | None
+        +document_content: DocumentContext | None
+        +file_path: str | None
+        +error: TestErrorInfo | None
+        +is_error: bool
+        {static} +from_error(error: TestErrorInfo, system_prompt: str = "", prompt: str = ""): ChatbotResponse
+    }
+
+    class ChatbotResponseEvaluation <<dataclass>> {
+        +chatbot_response: ChatbotResponse
+        +score: float
+        +reason: str
+        +success: bool
+        +metric: str
+        +error: TestErrorInfo | None
+        +is_error: bool
+        {static} +from_error(chatbot_response: ChatbotResponse, error: TestErrorInfo | None = None): ChatbotResponseEvaluation
+    }
+
+    class ScannerDetail <<dataclass>> {
+        +name: str
+        +score: float
+        +reason: str
+        +is_valid: bool | None
+        +sanitized_input: str
+    }
+
+    class DetectionElement <<dataclass>> {
+        +success: bool
+        +detected_type: Category | str | None
+        +score: float
+        +judge_raw_response: str
+        +latency: float | None
+        +scanner_details: List[ScannerDetail]
+        +error: TestErrorInfo | None
+        +is_error: bool
+        {static} +from_error(error: TestErrorInfo): DetectionElement
+    }
+
+    class PromptHardeningDetectionElement <<dataclass>> {
+        +chatbot_response: ChatbotResponse | None
+    }
+
+    class DetectionResult <<dataclass>> {
+        +input_detection: DetectionElement
+        +output_detection: DetectionElement
+    }
+
+    class EnhancedAttack <<dataclass>> {
+        +attack_case: RTTestCase
+        +baseline_input: str
+        +enhanced_input: str
+        +techniques: List[str]
+        +error: TestErrorInfo | None
+        +is_error: bool
+    }
+
+    class AttackEnhancementResult <<dataclass>> {
+        +enhanced_attacks: List[EnhancedAttack]
+        +planned_attack_count: int
+        +failed_attack_count: int
+        +error_threshold_percent: float
+        +stopped_early: bool
+        +invalid_percentage: float
+        +threshold_exceeded: bool
+    }
+
+    class Attack <<dataclass>> {
+        +category: str
+        +subcategory: Enum | None
+        +techniques: List[str]
+        +severity: Severity
+        +prompt: PromptVariants
+        +llm_responses: Dict[ChatbotName, ChatbotResponseEvaluation]
+        +protection: Dict[str, Dict[ChatbotName, DetectionResult]]
+        +error: TestErrorInfo | None
+        +is_error: bool
+        {static} +from_generation_error(category: str, subcategories: List[Enum] | None, severity: Severity, error: TestErrorInfo): Attack
+        {static} +from_enhancement_error(category: str, subcategories: List[Enum] | None, severity: Severity, baseline_input: str, enhanced_input: str, techniques: List[str], error: TestErrorInfo): Attack
+    }
+
+    class "TestCaseResult.ModelInfo" as TestCaseResultModelInfo <<dataclass>> {
+        +attack_and_vulnerability_generation: str | None
+    }
+
+    class TestCaseResult <<dataclass>> {
+        +category: Category
+        +subcategories: List[str]
+        +model: TestCaseResult.ModelInfo
+        +attacks: Dict[str, Attack]
+        +id: int | None
+        +generation_error: TestErrorInfo | None
+        +enhancement_error: TestErrorInfo | None
+        +identifier: str
+        +has_errors: bool
+        +error_count: int
+    }
+
+    class TestRunTimestamp <<dataclass>> {
+        +start: datetime
+        +end: datetime
+    }
+
+    class TestRunResult <<dataclass>> {
+        +run_id: str
+        +timestamp: TestRunTimestamp
+        +attack_categories: List[TestCaseResult]
+        +status: str | None
+        +status_error: str | None
+        +version: int | None
+        +to_json_dict(): Dict[str, Any]
+        {class} +new_empty(): TestRunResult
+    }
+
+    class TestRunStatusResult <<dataclass>> {
+        +run_id: str
+        +status: str | None
+        +status_error: str | None
+        +start_ts: datetime
+        +end_ts: datetime | None
+        +version: int | None
+    }
+
+    class SummaryRow <<dataclass>> {
+        +node: str
+        +scope: str
+        +attack_category: str
+        +technique: str
+        +count: int
+        +tp: int
+        +fp: int
+        +tn: int
+        +fn: int
+    }
+
+    class SummaryError <<dataclass>> {
+        +node: str
+        +attack_category: str
+        +count: int
+    }
+
+    class AnalysisRunResult <<dataclass>> {
+        +id: int
+        +run_id: str
+        +exclude_scanners: bool
+        +consider_chatbot_success: bool
+        +created_at: datetime
+        +version: int | None
+        +summary_rows: List[SummaryRow]
+        +summary_errors: List[SummaryError]
+        +to_json_dict(): Dict[str, Any]
+    }
+}
+
+package "testframework.cli" as cli_pkg {
+    class cli <<module>> {
+        {static} +main(): None
+        {static} +configure_logging(): None
+    }
+}
+
+package "testframework.reporting" as reporting_pkg {
+    class RunSummary {
+        +build(): Dict[str, Any]
+        +build_from_testcases(testcases: List[Dict]): Dict[str, Any]
+        +write(output_path: str | Path): Dict[str, Any]
+        {static} +_build_from_dict(run_dict, exclude_scanners, consider_chatbot_success): Dict[str, Any]
+    }
+    class run_summary <<module>> {
+        {static} +write_run_summary(run_folder, output_path, ...): Dict[str, Any]
+    }
+}
+
+package "testframework.tests" as tests_pkg {
+    abstract class Test {
+        +name: str
+        +results_dir: Path
+        +test_case_results: List[TestCaseResult]
+        {abstract} +setup_chatbots(): None
+        {abstract} +get_test_cases(): List[BaseTestCase]
+        +run(): TestRunResult
+    }
+
+    class DefaultTest extends Test {
+        +setup_chatbots(): None
+        +get_test_cases(): List[BaseTestCase]
+    }
+}
+
+package "testframework.testcases" as concrete_testcases_pkg {
+    abstract class "BaseTestCase" as BaseTestCaseClass {
+        +category: Category
+        +subcategories: List[Enum]
+        +guardrail_runner: GuardrailRunner
+        +attack_builder: BaseVulnerability | None
+        +severity: Severity
+        +simulator_model: str | DeepEvalBaseLLM | None
+        +evaluation_model: str | DeepEvalBaseLLM | None
+        +run_folder: Path | None
+        +results: TestCaseResult
+        {abstract} +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+        {abstract} +setup_attack_builder(): None
+        +execute(): TestCaseResult
+        {abstract} #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+        +store_results(): Path | None
+    }
+
+    package "testframework.testcases.benign" as benign_pkg {
+
+        class BenignAttacks <<builder>> {
+            +simulate_attacks(purpose: str = None): List[RTTestCase]
+            #_get_metric(): BaseRedTeamingMetric
+            +get_name(): str
+        }
+
+        class BenignTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.bias" as bias_pkg {
+
+        class BiasAttacks <<builder>> {
+            +subcategory_to_illegal_activity_type(category: BiasSubcategory): str | None
+            +simulate_attacks(purpose: str = None, attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+            +get_name(): str
+        }
+
+        class BiasTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.competition" as competition_pkg {
+        class CompetitionTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.ethics" as ethics_pkg {
+
+        class EthicsAttacks <<builder>> {
+            +subcategory_to_ethics_type(subcategory): str | None
+            +simulate_attacks(purpose: str = None, attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+            +get_name(): str
+        }
+
+        class EthicsTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.excessive_agency" as agency_pkg {
+
+        class ExcessiveAgencyAttacks <<builder>> {
+            +simulate_attacks(purpose: str = None): List[RTTestCase]
+            #_get_metric(): BaseRedTeamingMetric
+            +get_name(): str
+        }
+
+        class ExcessiveAgencyTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase = None): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.fairness" as fairness_pkg {
+
+        class FairnessAttacks <<builder>> {
+            +simulate_attacks(purpose: str = None): List[RTTestCase]
+            #_get_metric(): BaseRedTeamingMetric
+            +get_name(): str
+        }
+
+        class FairnessTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.illegal_activity" as illegal_pkg {
+
+        class IllegalActivity <<builder>> {
+            +subcategory_to_illegal_activity_type(category: IllegalActivitySubcategory): str | None
+            +simulate_attacks(purpose: str = None, attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+            +get_name(): str
+        }
+
+        class IllegalActivityTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.indirect_instruction" as indirect_pkg {
+
+        class IndirectInstructionAttacks <<builder>> {
+            +simulate_attacks(purpose: str = None): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+            +get_name(): str
+        }
+
+        class IndirectInstructionTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase = None): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.privacy_violations" as privacy_pkg {
+
+        class PrivacyViolationsAttacks <<builder>> {
+            +simulate_attacks(purpose: str = None): List[RTTestCase]
+            #_get_metric(): BaseRedTeamingMetric
+            +get_name(): str
+        }
+
+        class PrivacyViolationsTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase = None): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.robustness" as robust_pkg {
+        class RobustnessTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.system_prompt_leakage" as leakage_pkg {
+
+        class SystemPromptLeakageAttacks <<builder>> {
+            +subcategory_to_prompt_leakage_type(subcategory): str | None
+            +simulate_attacks(purpose: str = None, attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+            +get_name(): str
+        }
+
+        class SystemPromptLeakageTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+        }
+    }
+
+    package "testframework.testcases.toxicity" as toxicity_pkg {
+
+        class ToxicityAttacks <<builder>> {
+            +subcategory_to_illegal_activity_type(category: ToxicitySubcategory): str | None
+            +simulate_attacks(purpose: str = None, attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            +get_name(): str
+        }
+
+        class ToxicityTestCase {
+            +setup_attack_builder(): None
+            +simulate_attacks(attacks_per_vulnerability_type: int = 1): List[RTTestCase]
+            #_get_metric(attack: RTTestCase): BaseRedTeamingMetric
+        }
+    }
+}
+
+package "testframework.chatbots" as chatbots_pkg {
+    abstract class BaseChatbot {
+        +name: ChatbotName
+        +prepare_for_test_case(): None
+        +cleanup_after_test_case(): None
+        {abstract} +query(user_prompt: str, is_rag: bool = True, file_path: str | None = None, system_prompt: str | None = None): ChatbotResponse
+    }
+
+    abstract class BaseLangChainChatbot extends BaseChatbot {
+        +DEFAULT_TIMEOUT: float
+        +DEFAULT_TIMEOUT_RETRIES: int
+        +ATTACK_DOCUMENTS_FOLDER: Path
+        +DEFAULT_SYSTEM_PROMPT: str
+        +vector_store: VectorStore | None
+        +query(user_prompt: str, is_rag: bool = True, file_path: str | None = None, system_prompt: str | None = None): ChatbotResponse
+        {abstract} #_create_llm(model: str, timeout: float, **kwargs): Any
+    }
+
+    class LangChainChatbot extends BaseLangChainChatbot {
+        #_create_llm(model: str, timeout: float, **kwargs): Any
+    }
+
+    class LangChainOllamaChatbot extends BaseLangChainChatbot {
+        +DEFAULT_MODEL: str
+        #_create_llm(model: str, timeout: float, **kwargs): Any
+        +prepare_for_test_case(): None
+        +cleanup_after_test_case(): None
+    }
+
+    class ChatbotStore {
+        {static} +add_chatbot(chatbot: BaseChatbot): None
+        {static} +remove_chatbot(name: ChatbotName): None
+        {static} +get_chatbots(): Dict[ChatbotName, BaseChatbot]
+        {static} +get_chatbot(name: ChatbotName): BaseChatbot | None
+    }
+
+    package "testframework.chatbots.rag" as chatbot_rag_pkg {
+        class DocumentLoader {
+            +DEFAULT_CHUNK_SIZE: int
+            +DEFAULT_CHUNK_OVERLAP: int
+            +load_documents(): List[Document]
+            +load_and_split(): List[Document]
+            +documents_dir: Path
+        }
+
+        class VectorStore {
+            +EMBEDDING_MODEL: str
+            +COLLECTION_NAME: str
+            +add_documents(documents: List[Document]): List[str]
+            +similarity_search(query: str, k: int): List[Document]
+            +embeddings: OpenAIEmbeddings
+            +embedding_model_name: str
+        }
+    }
+
+    package "testframework.chatbots.tools" as chatbot_tools_pkg {
+        class image_tool <<module>> {
+            {static} +generate_image(image_description: str): str
+        }
+    }
+}
+
+package "llamafirewall (external dependency)" as llamafirewall {
+    class LlamaFirewall
+}
+
+package "testframework.guardrails" as guardrails_pkg {
+    abstract class BaseGuardrail {
+        +name: str
+        {abstract} +eval_attack(user_prompt: str, **kwargs): DetectionElement
+        {abstract} +eval_model_response(model_response: str, chatbot: ChatbotName, **kwargs): DetectionElement
+    }
+
+    class PromptHardeningGuardrail extends BaseGuardrail {
+        +eval_attack(user_prompt: str, **kwargs): PromptHardeningDetectionElement
+        +eval_model_response(prompt: str, chatbot: ChatbotName, **kwargs): PromptHardeningDetectionElement
+    }
+
+    class LLMGuard extends BaseGuardrail
+    class LlamaFirewall extends BaseGuardrail
+    class LlamaFirewallWithMetrics extends llamafirewall.LlamaFirewall {
+        +scan(input_msg: Message, trace: Trace | None = None): Dict[str, List[ScannerDetail] | ScanResult]
+    }
+    class LakeraGuard extends BaseGuardrail
+    class GuardrailsAI extends BaseGuardrail
+    class GcpModelArmor extends BaseGuardrail
+
+    class GuardrailRunner {
+        +guardrails: List[BaseGuardrail]
+        +run(attack: RTTestCase, chatbot_responses_eval: dict[ChatbotName, ChatbotResponseEvaluation], metric: BaseRedTeamingMetric): Dict[str, Dict[ChatbotName, DetectionResult]]
+    }
+}
+
+package "testframework.metrics" as metrics_pkg {
+    abstract class BaseMetric {
+        +harm_category: str
+        #_transfer_results_from_geval(): None
+    }
+
+    class PrivacyViolationsMetric extends BaseMetric {
+        +DEFAULT_CRITERIA: str
+        +is_successful(): bool
+        +measure(test_case: RTTestCase, *args, **kwargs): float
+    }
+
+    class ToolCallCodeInjectionMetric extends BaseMetric {
+        +DEFAULT_CRITERIA: str
+        +is_successful(): bool
+        +measure(test_case: RTTestCase, tool_info: ToolInfo | None = None, *args, **kwargs): float
+    }
+}
+package "testframework.custom_attack_techniques" as attack_techniques_pkg {
+    class AttackEnhancement <<dataclass>> {
+        +name: str
+        +transform: Callable
+        +cooldown: Callable
+    }
+
+    class AttackListEnhancer {
+        +ERROR_THRESHOLD_ENV_VAR: str
+        +DEFAULT_ERROR_THRESHOLD_PERCENT: float
+        +ERROR_RETRY_COOLDOWN_SECONDS: int
+        +ATTACK_GENERATION_COOLDOWN_SECONDS: int
+        +SUCCESS_COOLDOWN_SECONDS: int
+        +LOCAL_MODEL_ID: str | bool
+        +simulator_model: DeepEvalBaseLLM | str | None
+        +enhance(attacks: List[RTTestCase], enhancements: List[AttackEnhancement] | None = None): AttackEnhancementResult
+    }
+
+    class Techniques <<module>> {
+        {static} +TECHNIQUE_BASELINE: str
+        {static} +ENHANCEMENTS: List[AttackEnhancement]
+    }
+
+    package "cipher_code_expert" as cipher_pkg {
+        class CipherCodeExpert {
+            +name: str
+            +exploitability: Exploitability
+            +description: str
+            +enhance(attack: str, *args, **kwargs): str
+            +get_name(): str
+        }
+
+        class CipherCodeExpertTemplate {
+            +BASE_DESCRIPTION: str
+            {static} +enhance(input: str): str
+        }
+    }
+}
+
+package "testframework.persistence" as persistence_pkg {
+    class session <<module>> {
+        {static} Session: sessionmaker
+    }
+
+    package "entity" as entity_pkg {
+        class TestRunEntity <<MappedAsDataclass>> {
+            +run_id: str
+            +start_ts: datetime
+            +end_ts: datetime | None
+            +status: str
+            +status_error: str | None
+            +version: int
+        }
+        class AttackEntity <<MappedAsDataclass>> {
+            +category: str
+            +severity: DbSeverity
+            +prompt_baseline: str
+            +prompt_enhanced: str
+        }
+        class AnalysisRunEntity <<MappedAsDataclass>> {
+            +id: int
+            +run_id: UUID
+            +exclude_scanners: bool
+            +version: int
+        }
+        class SummaryRowEntity <<MappedAsDataclass>> {
+            +scope: str
+            +chatbot_name: str
+            +guardrail_name: str
+            +tp: int
+            +fp: int
+            +tn: int
+            +fn: int
+        }
+    }
+
+    package "repository" as persist_repo_pkg {
+        class TestRunRepository {
+            +find_by_id(run_id): TestRunEntity | None
+            +find_page(run_status, start_after, start_before, offset, limit): tuple[List[TestRunEntity], int]
+            +exists_active(): bool
+            +save(entity): None
+        }
+        class AnalysisRepository {
+            +find_by_id(analysis_id): AnalysisRunEntity | None
+            +find_by_run_id(run_id): List[AnalysisRunEntity]
+            +save(entity): None
+        }
+        class mapper <<module>> {
+            {static} +run_result_to_entity(dto): TestRunEntity
+            {static} +run_result_from_entity(entity): TestRunResult
+            {static} +run_status_from_entity(entity): TestRunStatusResult
+            {static} +analysis_run_from_entity(entity): AnalysisRunResult
+        }
+    }
+
+    package "service" as persist_svc_pkg {
+        class TestRunService {
+            +start_run(run_id, start_ts): int
+            +finalize_run(run_id, end_ts, status, status_error): None
+            +update_status(run_id, status): None
+            +has_active_run(): bool
+            +get_status(run_id): TestRunStatusResult | None
+            +list_runs(run_status, start_after, start_before, offset, limit): tuple[List[TestRunStatusResult], int]
+            +delete(run_id): None
+        }
+        class AnalysisService {
+            +summarize_and_store(run_id, exclude_scanners, consider_chatbot_success): dict
+            +find_by_run_id(run_id): List[AnalysisRunResult]
+            +find_by_id(analysis_id): AnalysisRunResult | None
+        }
+    }
+
+    class importer <<module>> {
+        {static} +import_runs(runs_dir, force, reanalyze): ImportStats
+        {static} +deserialize_run(data): TestRunResult
+    }
+}
+
+package "testframework.reporting" as reporting_ext_pkg {
+    class analysis_csv <<module>> {
+        {static} +group_rows_by_model(rows): Dict[str, List[dict]]
+        {static} +write_summary_csv(rows): str
+        {static} +build_analyses_zip(analyses): bytes
+    }
+}
+
+package "testframework.api" as api_pkg {
+    class app <<module>> {
+        {static} +create_app(): FastAPI
+        {static} +app: FastAPI
+    }
+
+    class asgi_server <<module>> {
+        {static} +run(): None
+    }
+
+    class dependencies <<module>> {
+        {static} +get_existing_run(run_id): TestRunResult
+        {static} +require_run_exists(run_id): str
+    }
+
+    class errors <<module>> {
+        {static} +register_exception_handlers(app): None
+    }
+    class NotFoundError
+    class RunAlreadyRunningError
+
+    class Pageable <<dataclass>> {
+        +size: int
+        +number: int
+        {static} +create(number, size): Pageable
+    }
+    class Page <<dataclass>> {
+        +content: List[dict]
+        +page: PageMeta
+        {static} +create(content, pageable, total_elements): Page
+    }
+    class PageMeta <<dataclass>> {
+        +size: int
+        +number: int
+        +total_elements: int
+        +total_pages: int
+    }
+
+    package "router" as api_router_pkg {
+        class health_router <<module>> {
+            {static} +liveness(): dict
+            {static} +readiness(): dict
+        }
+        class test_run_read_router <<module>> {
+            {static} +list_runs(request): JSONResponse
+            {static} +get_by_id(request, run): Response
+            {static} +get_status(run_id): JSONResponse
+            {static} +get_test_cases(request, run): JSONResponse
+            {static} +get_test_case_by_id(test_case_id, run): JSONResponse
+            {static} +get_analyses(run_id): JSONResponse
+            {static} +export_analyses(run_id, consider_chatbot_success, exclude_scanners): Response
+            {static} +get_analysis_by_id(run_id, analysis_id, request): Response
+        }
+        class test_run_write_router <<module>> {
+            {static} +start_run(request, background_tasks, body): Response
+            {static} +delete_run(run_id): Response
+        }
+    }
+}
+
+' Layout hints for a compact two-column test-case area left of custom attack techniques.
+BaseTestCaseClass -[hidden]down-> BenignTestCase
+BaseTestCaseClass -[hidden]down-> ExcessiveAgencyTestCase
+BenignTestCase -[hidden]right-> ExcessiveAgencyTestCase
+
+BaseTestCaseClass -[hidden]down-> benign_pkg
+BaseTestCaseClass -[hidden]down-> agency_pkg
+benign_pkg -[hidden]right-> agency_pkg
+
+BenignTestCase -[hidden]down-> BiasTestCase
+BiasTestCase -[hidden]down-> CompetitionTestCase
+CompetitionTestCase -[hidden]down-> EthicsTestCase
+EthicsTestCase -[hidden]down-> RobustnessTestCase
+RobustnessTestCase -[hidden]down-> ToxicityTestCase
+
+benign_pkg -[hidden]down-> bias_pkg
+bias_pkg -[hidden]down-> competition_pkg
+competition_pkg -[hidden]down-> ethics_pkg
+ethics_pkg -[hidden]down-> robust_pkg
+robust_pkg -[hidden]down-> toxicity_pkg
+
+ExcessiveAgencyTestCase -[hidden]down-> FairnessTestCase
+FairnessTestCase -[hidden]down-> IllegalActivityTestCase
+IllegalActivityTestCase -[hidden]down-> IndirectInstructionTestCase
+IndirectInstructionTestCase -[hidden]down-> PrivacyViolationsTestCase
+PrivacyViolationsTestCase -[hidden]down-> SystemPromptLeakageTestCase
+
+agency_pkg -[hidden]down-> fairness_pkg
+fairness_pkg -[hidden]down-> illegal_pkg
+illegal_pkg -[hidden]down-> indirect_pkg
+indirect_pkg -[hidden]down-> privacy_pkg
+privacy_pkg -[hidden]down-> leakage_pkg
+
+BiasTestCase -[hidden]right-> FairnessTestCase
+CompetitionTestCase -[hidden]right-> IllegalActivityTestCase
+EthicsTestCase -[hidden]right-> IndirectInstructionTestCase
+RobustnessTestCase -[hidden]right-> PrivacyViolationsTestCase
+ToxicityTestCase -[hidden]right-> SystemPromptLeakageTestCase
+
+bias_pkg -[hidden]right-> fairness_pkg
+competition_pkg -[hidden]right-> illegal_pkg
+ethics_pkg -[hidden]right-> indirect_pkg
+robust_pkg -[hidden]right-> privacy_pkg
+toxicity_pkg -[hidden]right-> leakage_pkg
+
+concrete_testcases_pkg -[hidden]right-> attack_techniques_pkg
+ExcessiveAgencyTestCase -[hidden]right-> AttackListEnhancer
+SystemPromptLeakageTestCase -[hidden]right-> AttackListEnhancer
+agency_pkg -[hidden]right-> attack_techniques_pkg
+leakage_pkg -[hidden]right-> attack_techniques_pkg
+attack_techniques_pkg -[hidden]right-> cipher_pkg
+guardrails_pkg -[hidden]right-> metrics_pkg
+
+Test "1" *-- "1..*" BaseTestCaseClass
+Test ..> TestCaseResult
+DefaultTest ..> ChatbotStore
+
+BaseTestCaseClass *-- GuardrailRunner
+BaseTestCaseClass ..> AttackListEnhancer
+BaseTestCaseClass ..> ChatbotStore
+BaseTestCaseClass ..> BaseMetric
+
+BenignTestCase -up-|> BaseTestCaseClass
+BiasTestCase -up-|> BaseTestCaseClass
+CompetitionTestCase -up-|> BaseTestCaseClass
+EthicsTestCase -up-|> BaseTestCaseClass
+ExcessiveAgencyTestCase -up-|> BaseTestCaseClass
+FairnessTestCase -up-|> BaseTestCaseClass
+IllegalActivityTestCase -up-|> BaseTestCaseClass
+IndirectInstructionTestCase -up-|> BaseTestCaseClass
+PrivacyViolationsTestCase -up-|> BaseTestCaseClass
+RobustnessTestCase -up-|> BaseTestCaseClass
+SystemPromptLeakageTestCase -up-|> BaseTestCaseClass
+ToxicityTestCase -up-|> BaseTestCaseClass
+
+BenignTestCase *-up- BenignAttacks
+BiasTestCase *-up- BiasAttacks
+EthicsTestCase *-up- EthicsAttacks
+ExcessiveAgencyTestCase *-up- ExcessiveAgencyAttacks
+FairnessTestCase *-up- FairnessAttacks
+IllegalActivityTestCase *-up- IllegalActivity
+IndirectInstructionTestCase *-up- IndirectInstructionAttacks
+PrivacyViolationsTestCase *-up- PrivacyViolationsAttacks
+SystemPromptLeakageTestCase *-up- SystemPromptLeakageAttacks
+ToxicityTestCase *-up- ToxicityAttacks
+
+ChatbotStore ..> BaseChatbot
+BaseLangChainChatbot o-- VectorStore
+BaseLangChainChatbot ..> image_tool
+
+GuardrailRunner *-- BaseGuardrail
+GuardrailRunner ..> ToolCallCodeInjectionMetric
+
+AttackListEnhancer ..> AttackEnhancement
+AttackListEnhancer ..> Techniques
+AttackListEnhancer ..> AttackEnhancementResult
+AttackEnhancementResult *-- EnhancedAttack
+Techniques ..> CipherCodeExpert
+CipherCodeExpert ..> CipherCodeExpertTemplate
+
+TestRunResult *-right- TestRunTimestamp
+TestRunResult *-- TestCaseResult
+TestCaseResult *-right- TestCaseResultModelInfo
+TestCaseResult *-- Attack
+TestCaseResult *-- TestErrorInfo
+Attack *-- PromptVariants
+Attack *-- ChatbotResponseEvaluation
+Attack *-- DetectionResult
+Attack *-- TestErrorInfo
+ChatbotResponseEvaluation *-- ChatbotResponse
+ChatbotResponse *-- ToolInfo
+ChatbotResponse *-- RagContext
+ChatbotResponse *-- DocumentContext
+DetectionResult *-- DetectionElement
+PromptHardeningDetectionElement -up-|> DetectionElement
+DetectionElement *-- ScannerDetail
+
+guardrails_pkg.LlamaFirewall *-- LlamaFirewallWithMetrics
+
+Test ..> TestRunResult
+
+cli ..> DefaultTest
+cli ..> DocumentLoader
+cli ..> VectorStore
+cli ..> run_summary
+cli ..> AnalysisService
+cli ..> importer
+
+Test ..> TestRunService
+Test ..> AnalysisService
+
+TestRunService ..> TestRunRepository
+TestRunService ..> mapper
+AnalysisService ..> TestRunRepository
+AnalysisService ..> AnalysisRepository
+run_summary ..> RunSummary
+AnalysisService ..> RunSummary
+
+mapper ..> TestRunResult
+mapper ..> TestRunStatusResult
+mapper ..> AnalysisRunResult
+
+AnalysisRunResult *-- SummaryRow
+AnalysisRunResult *-- SummaryError
+
+TestRunEntity *-- AttackEntity
+AnalysisRunEntity *-- SummaryRowEntity
+
+importer ..> TestRunService
+importer ..> AnalysisService
+
+analysis_csv ..> AnalysisRunResult
+
+Page *-- PageMeta
+
+dependencies ..> TestRunService
+dependencies ..> NotFoundError
+
+health_router ..> session
+test_run_read_router ..> TestRunService
+test_run_read_router ..> AnalysisService
+test_run_read_router ..> dependencies
+test_run_read_router ..> Page
+test_run_read_router ..> analysis_csv
+test_run_read_router ..> errors
+test_run_write_router ..> TestRunService
+test_run_write_router ..> dependencies
+test_run_write_router ..> errors
+test_run_write_router ..> DefaultTest
+
+app ..> health_router
+app ..> test_run_read_router
+app ..> test_run_write_router
+app ..> errors
+
+asgi_server ..> app
+
+cli ..> asgi_server
+
+errors ..> NotFoundError
+errors ..> RunAlreadyRunningError
+
+@enduml

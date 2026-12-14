@@ -1,0 +1,2 @@
+# third-party inputs, kept byte-for-byte (their .meta.ddot records a SHA-256)
+*.puml -text

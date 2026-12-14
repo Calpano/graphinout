@@ -1,0 +1,39 @@
+# jesse-grabowski-rits-irc-java-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. jesse-grabowski-rits-irc-java-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/jesse-grabowski/rits-irc-java/blob/a2c266cde7382f613ee0e148f42bd31568c8bedc/doc/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/jesse-grabowski/rits-irc-java/a2c266cde7382f613ee0e148f42bd31568c8bedc/doc/class-diagram.puml
+..local path.. test-data/jesse-grabowski-rits-irc-java-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. jesse-grabowski/rits-irc-java
+..path in repository.. doc/class-diagram.puml
+..commit.. a2c266cde7382f613ee0e148f42bd31568c8bedc
+..license.. MIT
+..copyright holder.. Jesse Grabowski
+..repository owner.. jesse-grabowski
+..retrieved.. 2026-12-14
+..sha256.. ac17cd2b067c3072766575b28b8808ed817bb674f2564d2d9851d14fb8ef8ca7
+..size bytes.. 4089
+..uses feature.. abstract-classes
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. together
+
+jesse-grabowski/rits-irc-java ..has type.. Source Repository
+..uri.. https://github.com/jesse-grabowski/rits-irc-java
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

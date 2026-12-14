@@ -1,0 +1,35 @@
+# m4ra7h0n-learning-anything-annotate_class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. m4ra7h0n-learning-anything-annotate_class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/m4ra7h0n/learning-anything/blob/72ba9542650fe5168c4a1e5f9833559a8f20d152/learning-plantuml/class/annotate_class.puml
+..raw uri.. https://raw.githubusercontent.com/m4ra7h0n/learning-anything/72ba9542650fe5168c4a1e5f9833559a8f20d152/learning-plantuml/class/annotate_class.puml
+..local path.. test-data/m4ra7h0n-learning-anything-annotate_class.puml
+..diagram type.. uml:class
+..from repository.. m4ra7h0n/learning-anything
+..path in repository.. learning-plantuml/class/annotate_class.puml
+..commit.. 72ba9542650fe5168c4a1e5f9833559a8f20d152
+..license.. Apache-2.0
+..repository owner.. m4ra7h0n
+..retrieved.. 2026-12-14
+..sha256.. 09d3681c69a1ec4d7aa990708d6abff4e1292b56d268f26109b49bcf003ed970
+..size bytes.. 225
+..uses feature.. abstract-classes
+..uses feature.. annotations
+..uses feature.. association-diamond
+..uses feature.. circles
+..uses feature.. entities
+..uses feature.. enums
+..uses feature.. interfaces
+
+m4ra7h0n/learning-anything ..has type.. Source Repository
+..uri.. https://github.com/m4ra7h0n/learning-anything
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

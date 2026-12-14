@@ -1,0 +1,39 @@
+# mcci-catena-catena-arduino-platform-catena_pollableinterface.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. mcci-catena-catena-arduino-platform-catena_pollableinterface
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/mcci-catena/Catena-Arduino-Platform/blob/d657ccd724239fee350d5af5ebe83522b22603fc/assets/Catena_PollableInterface.plantuml
+..raw uri.. https://raw.githubusercontent.com/mcci-catena/Catena-Arduino-Platform/d657ccd724239fee350d5af5ebe83522b22603fc/assets/Catena_PollableInterface.plantuml
+..local path.. test-data/mcci-catena-catena-arduino-platform-catena_pollableinterface.puml
+..diagram type.. uml:class
+..from repository.. mcci-catena/Catena-Arduino-Platform
+..path in repository.. assets/Catena_PollableInterface.plantuml
+..commit.. d657ccd724239fee350d5af5ebe83522b22603fc
+..license.. MIT
+..copyright holder.. MCCI Corporation
+..repository owner.. mcci-catena
+..retrieved.. 2026-12-14
+..sha256.. 51025518f5317b248c9919a9dec685710fac941f428569d3a7b0505df5a12cf8
+..size bytes.. 1264
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. namespace
+..uses feature.. packages
+..uses feature.. stereotypes
+
+mcci-catena/Catena-Arduino-Platform ..has type.. Source Repository
+..uri.. https://github.com/mcci-catena/Catena-Arduino-Platform
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

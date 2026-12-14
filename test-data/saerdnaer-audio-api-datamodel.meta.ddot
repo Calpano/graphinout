@@ -1,0 +1,37 @@
+# saerdnaer-audio-api-datamodel.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. saerdnaer-audio-api-datamodel
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/saerdnaer/audio-api/blob/1f9b1cf101abd3466a19937a37d00b3f1b1102b7/datamodel.puml
+..raw uri.. https://raw.githubusercontent.com/saerdnaer/audio-api/1f9b1cf101abd3466a19937a37d00b3f1b1102b7/datamodel.puml
+..local path.. test-data/saerdnaer-audio-api-datamodel.puml
+..diagram type.. uml:class
+..from repository.. saerdnaer/audio-api
+..path in repository.. datamodel.puml
+..commit.. 1f9b1cf101abd3466a19937a37d00b3f1b1102b7
+..license.. BSD-2-Clause
+..repository owner.. saerdnaer
+..retrieved.. 2026-12-14
+..sha256.. 8bfbf137b66250c85fd90b7b4c7ca48b29a1380ddbc91a7092b7b0fec2ccd369
+..size bytes.. 4915
+..uses feature.. association-class
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. title
+
+saerdnaer/audio-api ..has type.. Source Repository
+..uri.. https://github.com/saerdnaer/audio-api
+..license.. BSD-2-Clause
+
+BSD-2-Clause ..has type.. Licence
+..label.. BSD 2-Clause "Simplified" License
+..uri.. https://spdx.org/licenses/BSD-2-Clause.html

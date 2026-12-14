@@ -1,0 +1,38 @@
+# roaldnefs-supply-chain-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. roaldnefs-supply-chain-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/roaldnefs/supply-chain/blob/7471ccad7fc4241712a4539277248052d5066014/diagrams/class.txt
+..raw uri.. https://raw.githubusercontent.com/roaldnefs/supply-chain/7471ccad7fc4241712a4539277248052d5066014/diagrams/class.txt
+..local path.. test-data/roaldnefs-supply-chain-class.puml
+..diagram type.. uml:class
+..from repository.. roaldnefs/supply-chain
+..path in repository.. diagrams/class.txt
+..commit.. 7471ccad7fc4241712a4539277248052d5066014
+..license.. MIT
+..copyright holder.. Udacity
+..repository owner.. roaldnefs
+..retrieved.. 2026-12-14
+..sha256.. ec4f598ec299fe5f49bf49e3628962560c386d765d586fa2ce026953dd36036e
+..size bytes.. 2704
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. theme
+
+roaldnefs/supply-chain ..has type.. Source Repository
+..uri.. https://github.com/roaldnefs/supply-chain
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

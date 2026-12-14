@@ -1,0 +1,34 @@
+# hundong2-javaexample-treemap.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. hundong2-javaexample-treemap
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/hundong2/JavaExample/blob/7d18cd4a447db947529bd00fdd520908f4f45f81/Example/TreeMap.puml
+..raw uri.. https://raw.githubusercontent.com/hundong2/JavaExample/7d18cd4a447db947529bd00fdd520908f4f45f81/Example/TreeMap.puml
+..local path.. test-data/hundong2-javaexample-treemap.puml
+..diagram type.. uml:class
+..from repository.. hundong2/JavaExample
+..path in repository.. Example/TreeMap.puml
+..commit.. 7d18cd4a447db947529bd00fdd520908f4f45f81
+..license.. MIT
+..copyright holder.. hundong2
+..repository owner.. hundong2
+..retrieved.. 2026-12-14
+..sha256.. 29f16ee027f6928530f58e4240bc0ff010372c3de61abda3d93bebad3ca6a396
+..size bytes.. 307
+..uses feature.. cardinalities
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. objects
+
+hundong2/JavaExample ..has type.. Source Repository
+..uri.. https://github.com/hundong2/JavaExample
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

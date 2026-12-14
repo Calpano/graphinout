@@ -1,0 +1,34 @@
+# marijnverschuren-arm_emulator-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. marijnverschuren-arm_emulator-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/MarijnVerschuren/ARM_emulator/blob/cad6d266f03b90f82ed883322af956357089fa08/doc/class.puml
+..raw uri.. https://raw.githubusercontent.com/MarijnVerschuren/ARM_emulator/cad6d266f03b90f82ed883322af956357089fa08/doc/class.puml
+..local path.. test-data/marijnverschuren-arm_emulator-class.puml
+..diagram type.. uml:class
+..from repository.. MarijnVerschuren/ARM_emulator
+..path in repository.. doc/class.puml
+..commit.. cad6d266f03b90f82ed883322af956357089fa08
+..license.. MIT
+..copyright holder.. MarijnVerschuren
+..repository owner.. MarijnVerschuren
+..retrieved.. 2026-12-14
+..sha256.. 278d5ccd158b0462e3a81c83a00ed92be04221202ac5cfbf5ef88c65b6e979bc
+..size bytes.. 594
+..uses feature.. cardinalities
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. stereotype-decl
+..uses feature.. stereotypes
+
+MarijnVerschuren/ARM_emulator ..has type.. Source Repository
+..uri.. https://github.com/MarijnVerschuren/ARM_emulator
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

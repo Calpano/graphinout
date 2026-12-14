@@ -1,0 +1,39 @@
+# upc-is-si729-learning-center-v2620-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. upc-is-si729-learning-center-v2620-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/upc-is-si729/learning-center-v2620/blob/e8676ee51d679fd7185f9d1a88f71a95cc8affa5/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/upc-is-si729/learning-center-v2620/e8676ee51d679fd7185f9d1a88f71a95cc8affa5/docs/class-diagram.puml
+..local path.. test-data/upc-is-si729-learning-center-v2620-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. upc-is-si729/learning-center-v2620
+..path in repository.. docs/class-diagram.puml
+..commit.. e8676ee51d679fd7185f9d1a88f71a95cc8affa5
+..license.. MIT
+..copyright holder.. Open-Source Applications Development Team
+..repository owner.. upc-is-si729
+..retrieved.. 2026-12-14
+..sha256.. d9351f6d587fe2a5253cfa127bf6d818918cf53e819e55df9eaafe27867fa92c
+..size bytes.. 12730
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. stereotypes
+
+upc-is-si729/learning-center-v2620 ..has type.. Source Repository
+..uri.. https://github.com/upc-is-si729/learning-center-v2620
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

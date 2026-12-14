@@ -1,0 +1,41 @@
+# wblxr408-seu-se-harmonyexpense-app-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. wblxr408-seu-se-harmonyexpense-app-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/wblxr408/SEU-SE-HarmonyExpense-App-/blob/715fce9545b0057e339a16a8f1dacf7e08e1a12f/docs/UML%E5%9B%BE/class.puml
+..raw uri.. https://raw.githubusercontent.com/wblxr408/SEU-SE-HarmonyExpense-App-/715fce9545b0057e339a16a8f1dacf7e08e1a12f/docs/UML%E5%9B%BE/class.puml
+..local path.. test-data/wblxr408-seu-se-harmonyexpense-app-class.puml
+..diagram type.. uml:class
+..from repository.. wblxr408/SEU-SE-HarmonyExpense-App-
+..path in repository.. docs/UML图/class.puml
+..commit.. 715fce9545b0057e339a16a8f1dacf7e08e1a12f
+..license.. MIT
+..copyright holder.. wblxr408
+..repository owner.. wblxr408
+..retrieved.. 2026-12-14
+..sha256.. 8e52fe356826eccf6adbce95a90230079e9abb42e37cf2289b014fa5dea34537
+..size bytes.. 19678
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+wblxr408/SEU-SE-HarmonyExpense-App- ..has type.. Source Repository
+..uri.. https://github.com/wblxr408/SEU-SE-HarmonyExpense-App-
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

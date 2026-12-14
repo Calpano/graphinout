@@ -1,0 +1,40 @@
+# 2blackcoffees-revenger-examples.betterdesign-diagram-detailed-grouped-per-namespace.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. 2blackcoffees-revenger-examples.betterdesign-diagram-detailed-grouped-per-namespace
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/2BlackCoffees/revenger/blob/185087eea017db171cbe375bcfdfe06c3cda482e/revenger-csharp-adapter.out/Examples.BetterDesign-diagram-detailed-grouped-per-namespace.puml
+..raw uri.. https://raw.githubusercontent.com/2BlackCoffees/revenger/185087eea017db171cbe375bcfdfe06c3cda482e/revenger-csharp-adapter.out/Examples.BetterDesign-diagram-detailed-grouped-per-namespace.puml
+..local path.. test-data/2blackcoffees-revenger-examples.betterdesign-diagram-detailed-grouped-per-namespace.puml
+..diagram type.. uml:class
+..from repository.. 2BlackCoffees/revenger
+..path in repository.. revenger-csharp-adapter.out/Examples.BetterDesign-diagram-detailed-grouped-per-namespace.puml
+..commit.. 185087eea017db171cbe375bcfdfe06c3cda482e
+..license.. MIT
+..copyright holder.. Jean-Philippe Ulpiano (2BlackCoffees)
+..repository owner.. 2BlackCoffees
+..retrieved.. 2026-12-14
+..sha256.. d8231bd0621c449fbff934e3193bf90e752b29ed110421f5332509722e045a0f
+..size bytes.. 16199
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. title
+
+2BlackCoffees/revenger ..has type.. Source Repository
+..uri.. https://github.com/2BlackCoffees/revenger
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

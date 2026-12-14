@@ -1,0 +1,466 @@
+@startuml
+
+title Class Diagram (by AI)
+
+hide empty members
+skinparam packageStyle rectangle
+
+package "anki_addons_dataset" {
+  class AddonCatalog
+
+  package "argument" {
+    enum Operation
+    class ScriptArguments
+  }
+
+  package "bundle" {
+    class DatasetBundle
+  }
+
+  package "common" {
+    class AnkiVersionCodec
+    class Log
+    class JsonHelper
+    class SnapshotDir
+    class WorkingDir
+
+    enum AnkiVersionKind
+    enum PageLinkSection
+    enum GithubRepoSource
+    enum AnkiForumTopicSource
+    enum ForkEvidence
+    enum ReviewVote
+
+    class AddonHeader <<dataclass>>
+    class GithubUser <<dataclass>>
+    class GithubRepo <<dataclass>>
+    class GithubLink <<dataclass>>
+    class AddonManifest <<dataclass>>
+    class GithubInfo <<dataclass>>
+    class AddonBranch <<dataclass>>
+    class PageLink <<dataclass>>
+    class AddonReview <<dataclass>>
+    class AddonPage <<dataclass>>
+    class AnkiForumInfo <<dataclass>>
+    class AnkiForumPost <<dataclass>>
+    class AnkiForumTopicContent <<dataclass>>
+    class AiInfo <<dataclass>>
+    class AiTagDefinition <<dataclass>>
+    class AnkiRelease <<dataclass>>
+    class ReviewRow <<dataclass>>
+    class AuthorInfo <<dataclass>>
+    class ForkRelation <<dataclass>>
+    class AddonInfo <<dataclass>>
+    class RawMetadata <<dataclass>>
+    class DatasetSnapshotMetadata <<dataclass>>
+  }
+
+  package "config" {
+    class AppConfig <<dataclass>>
+    class ConfigLoader
+    class AiConfig <<dataclass>>
+    class GithubConfig <<dataclass>>
+    class HuggingFaceConfig <<dataclass>>
+    class LoggingConfig <<dataclass>>
+    class SampleConfig <<dataclass>>
+  }
+
+  package "facade" {
+    class Facade
+  }
+
+  package "info" {
+    class AppInfo
+  }
+
+  package "collector" {
+    class AddonInfosCollector
+    class AnkiVersionsCollector
+    class AuthorResolver
+    class CollectorFacade
+    class DatasetMetadata
+    abstract class Enricher
+    class ForkResolver
+    class RawMetadataCollector
+    class SampleCollector
+    class UrlParser
+
+    package "ai" {
+      class AiEnricher
+
+      package "cache" {
+        class AiCacheIndex
+        class AiCacheStats <<dataclass>>
+        class CachedAiProvider
+      }
+
+      package "provider" {
+        abstract class AiProvider
+        class AiProviderFactory
+        class DeepSeekAiProvider
+        class NoAiProvider
+        class OpenAiAiProvider
+      }
+
+      package "question" {
+        class AiAddonMaterial
+        class AiForkAnswer <<dataclass>>
+        class AiForkClassifier
+        class AiForumAnswer <<dataclass>>
+        class AiForumVerifier
+        class AiRepoAnswer <<dataclass>>
+        class AiRepoSelector
+        class AiSummarizer
+        class AiTagVocabulary
+        class AiTagger
+      }
+    }
+
+    package "ankiweb" {
+      class AddonPageDownloader
+      class AddonPageParser
+      class AddonBranchParser
+      class AddonsPageDownloader
+      class AddonsPageParser
+      class AiDeclarationDetector
+      class AnkiWebService
+      class AuthorPageDownloader
+      class AuthorPageParser
+      class DescriptionLanguageDetector
+      class PageDownloader
+    }
+
+    package "ankiforum" {
+      class AnkiForumEnricher
+      class AnkiForumService
+      class AnkiForumTopic
+      class AnkiForumTitleMatcher
+      class AnkiForumLinkMatcher
+      class AnkiForumTopicDiscoverer
+      class AnkiForumTopicSelector
+    }
+
+    package "github" {
+      class GithubEnricher
+      class GithubRateLimit
+      class GithubRepoSelector
+      class GithubRestClient
+      class GithubService
+
+      package "handler" {
+        abstract class RepoHandler
+        class ActionsRepoHandler
+        class AiToolingDetector
+        class ContentsRepoHandler
+        class DependenciesParser
+        class GithubRepoMeta <<dataclass>>
+        class LanguagesRepoHandler
+        class LastCommitRepoHandler
+        class ManifestParser
+        class ReadmeRepoHandler
+        class RepoInfoRepoHandler
+        class StarsRepoHandler
+        class TagNamesRepoHandler
+        class TestsCounter
+        class TestsRepoHandler
+        class TreeEntriesRepoHandler
+        class TreeReader
+      }
+    }
+
+    package "overrider" {
+      class ForkOverride <<dataclass>>
+      class Overrider
+    }
+  }
+
+  package "exporter" {
+    abstract class Exporter
+    class ExporterFacade
+    class JsonAddonInfo
+
+    class Link <<dataclass>>
+    class AnkiWebLink <<dataclass>>
+    class LanguageBytes <<dataclass>>
+    class Manifest <<dataclass>>
+    class GitHub <<dataclass>>
+    class Forum <<dataclass>>
+    class Ai <<dataclass>>
+    class Author <<dataclass>>
+    class ForkedFrom <<dataclass>>
+    class Branch <<dataclass>>
+    class AnkiWeb <<dataclass>>
+    class Details <<dataclass>>
+
+    package "parquet" {
+      class ParquetExporter
+    }
+
+    package "xlsx" {
+      class AddonInfoSheet
+      class AnkiVersionsSheet
+      class LanguageNameFormatter
+      class TagsSheet
+      class XlsxExporter
+    }
+  }
+
+  package "huggingface" {
+    class HuggingFace
+    class HuggingFaceClient
+  }
+
+  package "initializer" {
+    class WorkingDirBackup
+    class WorkingDirInitializer
+  }
+}
+
+' Core orchestration
+AddonCatalog --> ScriptArguments
+AddonCatalog --> ConfigLoader
+AddonCatalog --> WorkingDir
+AddonCatalog --> HuggingFaceClient
+AddonCatalog --> Facade
+ScriptArguments --> Operation
+Facade --> AppInfo
+Facade --> CollectorFacade
+Facade --> DatasetBundle
+Facade --> HuggingFaceClient
+Facade --> WorkingDirBackup
+Facade --> WorkingDirInitializer
+CollectorFacade --> WorkingDir
+CollectorFacade --> AddonInfosCollector
+CollectorFacade --> AnkiVersionsCollector
+CollectorFacade --> DatasetMetadata
+CollectorFacade --> ExporterFacade
+CollectorFacade --> ForkResolver
+CollectorFacade --> JsonHelper
+CollectorFacade --> RawMetadataCollector
+CollectorFacade --> SampleCollector
+
+' Configuration
+AppConfig *-- AiConfig
+AppConfig *-- GithubConfig
+AppConfig *-- HuggingFaceConfig
+AppConfig *-- LoggingConfig
+AppConfig *-- SampleConfig
+ConfigLoader --> AppConfig
+ConfigLoader --> Log
+Log --> LoggingConfig
+Facade --> AppConfig
+CollectorFacade --> AppConfig
+AiProviderFactory --> AiConfig
+HuggingFaceClient --> HuggingFaceConfig
+
+' Runtime information
+AppInfo --> AppConfig
+AppInfo --> WorkingDir
+AppInfo --> AiProviderFactory
+AppInfo --> AiProvider
+AppInfo --> GithubRestClient
+AppInfo --> HuggingFaceClient
+
+' Working directories and initialization
+WorkingDir "1" o-- "*" SnapshotDir
+WorkingDirBackup --> WorkingDir
+WorkingDirInitializer --> WorkingDir
+WorkingDirInitializer --> SnapshotDir
+WorkingDirInitializer --> HuggingFaceClient
+WorkingDirInitializer --> WorkingDirBackup
+
+' Data model composition
+AddonHeader --> AnkiVersionKind
+GithubLink --> GithubUser
+GithubLink --> GithubRepo
+GithubInfo "1" o-- "*" GithubLink
+GithubInfo --> GithubRepo
+GithubInfo --> AddonManifest
+GithubInfo --> GithubRepoSource
+AddonBranch --> AnkiVersionKind
+PageLink --> PageLinkSection
+AddonReview --> ReviewVote
+AddonPage "1" o-- "*" AddonBranch
+AddonPage "1" o-- "*" PageLink
+AddonPage "1" o-- "*" AddonReview
+AnkiForumInfo --> AnkiForumTopicSource
+AnkiForumTopicContent "1" o-- "*" AnkiForumPost
+ReviewRow --> AddonReview
+ForkRelation --> ForkEvidence
+AddonInfo *-- AddonHeader
+AddonInfo *-- AddonPage
+AddonInfo --> GithubInfo
+AddonInfo --> AnkiForumInfo
+AddonInfo --> AiInfo
+AddonInfo --> AuthorInfo
+AddonInfo --> ForkRelation
+AnkiVersionCodec --> AnkiVersionKind
+
+' Collection flow
+AddonInfosCollector --> AnkiWebService
+AddonInfosCollector --> GithubEnricher
+AddonInfosCollector --> AnkiForumEnricher
+AddonInfosCollector --> AnkiForumTopicDiscoverer
+AddonInfosCollector --> AuthorResolver
+AnkiWebService --> AddonsPageDownloader
+AnkiWebService --> AddonPageDownloader
+AnkiWebService --> AuthorPageDownloader
+AddonsPageDownloader --> PageDownloader
+AddonsPageDownloader --> AddonsPageParser
+AddonPageDownloader --> PageDownloader
+AddonPageDownloader --> AddonPageParser
+AuthorPageDownloader --> PageDownloader
+AuthorPageDownloader --> AuthorPageParser
+AddonPageParser --> AddonBranchParser
+AddonPageParser --> AiDeclarationDetector
+AddonPageParser --> DescriptionLanguageDetector
+AddonPageParser --> UrlParser
+AddonsPageParser --> AddonHeader
+AddonsPageParser --> AnkiVersionCodec
+AddonBranchParser --> AnkiVersionCodec
+Overrider --> UrlParser
+Overrider --> ForkOverride
+AuthorResolver --> Overrider
+AuthorResolver --> AuthorInfo
+ForkResolver --> Overrider
+ForkResolver --> ForkOverride
+ForkResolver --> ForkRelation
+AnkiVersionsCollector --> GithubService
+AnkiVersionsCollector --> TagNamesRepoHandler
+AnkiVersionsCollector --> AnkiVersionCodec
+AnkiVersionsCollector --> AnkiRelease
+GithubEnricher --|> Enricher
+AnkiForumEnricher --|> Enricher
+GithubEnricher --> GithubService
+GithubEnricher --> GithubRepoSelector
+GithubRepoSelector --> Overrider
+GithubRepoSelector --> AiRepoSelector
+GithubRepoSelector --> UrlParser
+AnkiForumEnricher --> AnkiForumService
+AnkiForumEnricher --> AnkiForumTopic
+AnkiForumEnricher --> AiForumVerifier
+AnkiForumEnricher --> AnkiForumTopicSelector
+AnkiForumTopicSelector --> Overrider
+AnkiForumTopicSelector --> UrlParser
+AnkiForumTopicDiscoverer --> AnkiForumService
+AnkiForumTopicDiscoverer --> AnkiForumTitleMatcher
+AnkiForumTopicDiscoverer --> AnkiForumLinkMatcher
+AnkiForumTopicDiscoverer --> AnkiForumTopic
+AnkiForumTopicDiscoverer --> AiForumVerifier
+AnkiForumLinkMatcher --> AnkiForumTitleMatcher
+AnkiForumLinkMatcher --> UrlParser
+AnkiForumService --> AnkiForumTopicContent
+GithubService --> GithubRestClient
+GithubService --> RepoHandler
+GithubRestClient --> GithubRateLimit
+
+' GitHub repo handlers
+ActionsRepoHandler --|> RepoHandler
+ContentsRepoHandler --|> RepoHandler
+LanguagesRepoHandler --|> RepoHandler
+LastCommitRepoHandler --|> RepoHandler
+ReadmeRepoHandler --|> RepoHandler
+RepoInfoRepoHandler --|> RepoHandler
+StarsRepoHandler --|> RepoHandler
+TagNamesRepoHandler --|> RepoHandler
+TestsRepoHandler --|> RepoHandler
+TreeEntriesRepoHandler --|> RepoHandler
+RepoInfoRepoHandler --> GithubRepoMeta
+TestsRepoHandler --> TestsCounter
+TestsRepoHandler --> TreeReader
+TreeEntriesRepoHandler --> TreeReader
+GithubService --> AiToolingDetector
+GithubService --> DependenciesParser
+GithubService --> ManifestParser
+GithubService --> GithubRepoMeta
+GithubEnricher --> GithubRepoMeta
+
+' AI summaries
+CollectorFacade --> AiEnricher
+CollectorFacade --> AiProviderFactory
+CollectorFacade --> AiSummarizer
+CollectorFacade --> AiTagger
+CollectorFacade --> AiForkClassifier
+CollectorFacade --> AiForumVerifier
+CollectorFacade --> AiRepoSelector
+CollectorFacade --> AiTagVocabulary
+CollectorFacade --> CachedAiProvider
+CollectorFacade --> AiCacheIndex
+CollectorFacade --> AiCacheStats
+AiEnricher --|> Enricher
+AiEnricher --> AiSummarizer
+AiEnricher --> AiTagger
+AiEnricher --> AiForkClassifier
+AiEnricher --> AiInfo
+AiSummarizer --> AiProvider
+AiSummarizer --> AiAddonMaterial
+AiTagger --> AiProvider
+AiTagger --> AiAddonMaterial
+AiTagger --> AiTagVocabulary
+AiTagVocabulary --> AiTagDefinition
+AiForkClassifier --> AiProvider
+AiForkClassifier --> AiAddonMaterial
+AiForkClassifier --> AiForkAnswer
+AiForkClassifier --> ForkResolver
+AiForumVerifier --> AiProvider
+AiForumVerifier --> AiAddonMaterial
+AiForumVerifier --> AiForumAnswer
+AiForumVerifier --> AnkiForumTopicContent
+AiRepoSelector --> AiProvider
+AiRepoSelector --> AiAddonMaterial
+AiRepoSelector --> AiRepoAnswer
+AiRepoSelector --> UrlParser
+AiAddonMaterial --> AddonInfo
+AiProviderFactory --> AiProvider
+AiProviderFactory --> NoAiProvider
+AiProviderFactory --> OpenAiAiProvider
+AiProviderFactory --> DeepSeekAiProvider
+CachedAiProvider --|> AiProvider
+NoAiProvider --|> AiProvider
+OpenAiAiProvider --|> AiProvider
+DeepSeekAiProvider --|> OpenAiAiProvider
+CachedAiProvider --> AiCacheIndex
+CachedAiProvider --> AiCacheStats
+
+' Export flow
+ExporterFacade --> Exporter
+ExporterFacade --> SnapshotDir
+ParquetExporter --|> Exporter
+XlsxExporter --|> Exporter
+ParquetExporter --> JsonAddonInfo
+ParquetExporter --> ReviewRow
+JsonAddonInfo --> Details
+JsonAddonInfo --> AnkiVersionCodec
+Details *-- AnkiWeb
+Details *-- GitHub
+Details *-- Forum
+Details *-- Ai
+Details *-- Author
+Details *-- ForkedFrom
+AnkiWeb *-- Branch
+AnkiWeb *-- AnkiWebLink
+GitHub *-- Link
+GitHub *-- LanguageBytes
+GitHub *-- Manifest
+XlsxExporter --> AddonInfoSheet
+XlsxExporter --> AnkiVersionsSheet
+XlsxExporter --> TagsSheet
+AddonInfoSheet --> LanguageNameFormatter
+AnkiVersionsSheet --> AnkiRelease
+TagsSheet --> AiTagDefinition
+ExporterFacade --> ParquetExporter
+ExporterFacade --> XlsxExporter
+
+' Metadata and persistence helpers
+DatasetMetadata --> DatasetSnapshotMetadata
+DatasetMetadata --> JsonHelper
+DatasetMetadata --> SnapshotDir
+JsonHelper --> AddonInfo
+RawMetadataCollector --> RawMetadata
+RawMetadataCollector --> SnapshotDir
+SampleCollector --> SnapshotDir
+DatasetBundle --> WorkingDir
+DatasetBundle --> SnapshotDir
+DatasetBundle --> HuggingFace
+
+@enduml

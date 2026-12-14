@@ -1,0 +1,38 @@
+# davidbrowne-dsga-dsga.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. davidbrowne-dsga-dsga
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/davidbrowne/dsga/blob/b7799411b9d8071873c449f5b3822d10536190a9/docs/dsga.puml
+..raw uri.. https://raw.githubusercontent.com/davidbrowne/dsga/b7799411b9d8071873c449f5b3822d10536190a9/docs/dsga.puml
+..local path.. test-data/davidbrowne-dsga-dsga.puml
+..diagram type.. uml:class
+..from repository.. davidbrowne/dsga
+..path in repository.. docs/dsga.puml
+..commit.. b7799411b9d8071873c449f5b3822d10536190a9
+..license.. BSL-1.0
+..repository owner.. davidbrowne
+..retrieved.. 2026-12-14
+..sha256.. 8ecbf4d71b135bd6dd53e60e6c179b52dfb750bfc9c5e733ccd083c823740891
+..size bytes.. 2552
+..uses feature.. annotations
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. generics
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. stereotypes
+..uses feature.. structs
+..uses feature.. title
+
+davidbrowne/dsga ..has type.. Source Repository
+..uri.. https://github.com/davidbrowne/dsga
+..license.. BSL-1.0
+
+BSL-1.0 ..has type.. Licence
+..label.. Boost Software License 1.0
+..uri.. https://spdx.org/licenses/BSL-1.0.html

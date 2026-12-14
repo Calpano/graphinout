@@ -1,0 +1,41 @@
+# insolar-assured-ledger-worm.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. insolar-assured-ledger-worm
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/insolar/assured-ledger/blob/05bc4931f7301e27ff411b799d5a1d7c731d721c/ledger-core/umls/worm.puml
+..raw uri.. https://raw.githubusercontent.com/insolar/assured-ledger/05bc4931f7301e27ff411b799d5a1d7c731d721c/ledger-core/umls/worm.puml
+..local path.. test-data/insolar-assured-ledger-worm.puml
+..diagram type.. uml:class
+..from repository.. insolar/assured-ledger
+..path in repository.. ledger-core/umls/worm.puml
+..commit.. 05bc4931f7301e27ff411b799d5a1d7c731d721c
+..license.. MIT
+..copyright holder.. Insolar Network Ltd
+..repository owner.. insolar
+..retrieved.. 2026-12-14
+..sha256.. 18d272413714e710fbdaafe957cd8b9c211234d8cef66152499303342011660c
+..size bytes.. 2326
+..uses feature.. abstract-classes
+..uses feature.. association-class
+..uses feature.. cardinalities
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. together
+
+insolar/assured-ledger ..has type.. Source Repository
+..uri.. https://github.com/insolar/assured-ledger
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

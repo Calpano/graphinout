@@ -1,0 +1,38 @@
+# brandenxo-colors-lamp-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. brandenxo-colors-lamp-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/brandenxo/colors-lamp/blob/b24e13d24aceed22529cf739a75034535b71add4/docs/uml/class.puml
+..raw uri.. https://raw.githubusercontent.com/brandenxo/colors-lamp/b24e13d24aceed22529cf739a75034535b71add4/docs/uml/class.puml
+..local path.. test-data/brandenxo-colors-lamp-class.puml
+..diagram type.. uml:class
+..from repository.. brandenxo/colors-lamp
+..path in repository.. docs/uml/class.puml
+..commit.. b24e13d24aceed22529cf739a75034535b71add4
+..license.. MIT
+..copyright holder.. Branden Rivera
+..repository owner.. brandenxo
+..retrieved.. 2026-12-14
+..sha256.. 09aaffef666bbda11b51803d13e7330f03f34355fd3581044e90367d9fe280b5
+..size bytes.. 2078
+..uses feature.. cardinalities
+..uses feature.. dotted-names
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+brandenxo/colors-lamp ..has type.. Source Repository
+..uri.. https://github.com/brandenxo/colors-lamp
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

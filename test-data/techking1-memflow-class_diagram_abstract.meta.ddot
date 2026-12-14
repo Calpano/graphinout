@@ -1,0 +1,41 @@
+# techking1-memflow-class_diagram_abstract.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. techking1-memflow-class_diagram_abstract
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/TechKing1/MemFlow/blob/bbfb7a7b028fe2f210d983a2b1c51c40b59ed2e8/uml/class_diagram_abstract.puml
+..raw uri.. https://raw.githubusercontent.com/TechKing1/MemFlow/bbfb7a7b028fe2f210d983a2b1c51c40b59ed2e8/uml/class_diagram_abstract.puml
+..local path.. test-data/techking1-memflow-class_diagram_abstract.puml
+..diagram type.. uml:class
+..from repository.. TechKing1/MemFlow
+..path in repository.. uml/class_diagram_abstract.puml
+..commit.. bbfb7a7b028fe2f210d983a2b1c51c40b59ed2e8
+..license.. MIT
+..copyright holder.. Ahmed Moataz
+..repository owner.. TechKing1
+..retrieved.. 2026-12-14
+..sha256.. 2867cc33bd8160e5239787bb80168bef9543d278c6f0c4507413dec4179dda14
+..size bytes.. 7314
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. theme
+..uses feature.. title
+
+TechKing1/MemFlow ..has type.. Source Repository
+..uri.. https://github.com/TechKing1/MemFlow
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

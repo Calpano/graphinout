@@ -1,0 +1,38 @@
+# free-pixel-jredom-plan-annotation.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. free-pixel-jredom-plan-annotation
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/free-pixel/jredom/blob/1f3ddd35359752d572d43df483c0eea0c01b288c/docs/uml/plan-annotation.puml
+..raw uri.. https://raw.githubusercontent.com/free-pixel/jredom/1f3ddd35359752d572d43df483c0eea0c01b288c/docs/uml/plan-annotation.puml
+..local path.. test-data/free-pixel-jredom-plan-annotation.puml
+..diagram type.. uml:class
+..from repository.. free-pixel/jredom
+..path in repository.. docs/uml/plan-annotation.puml
+..commit.. 1f3ddd35359752d572d43df483c0eea0c01b288c
+..license.. MIT
+..copyright holder.. Free Pixel Games
+..repository owner.. free-pixel
+..retrieved.. 2026-12-14
+..sha256.. 298a274eeaf4c83d8870c449f0cb100cd5d33aae66f1b417015db0ab9b04b2ef
+..size bytes.. 2316
+..uses feature.. annotations
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. skinparam
+
+free-pixel/jredom ..has type.. Source Repository
+..uri.. https://github.com/free-pixel/jredom
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

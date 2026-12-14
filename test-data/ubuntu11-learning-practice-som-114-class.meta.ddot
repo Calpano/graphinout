@@ -1,0 +1,38 @@
+# ubuntu11-learning-practice-som-114-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. ubuntu11-learning-practice-som-114-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/ubuntu11/learning-practice/blob/bf926b2fc75286f16d31ea48e152913b29e6964d/uml/SOM-114-class.puml
+..raw uri.. https://raw.githubusercontent.com/ubuntu11/learning-practice/bf926b2fc75286f16d31ea48e152913b29e6964d/uml/SOM-114-class.puml
+..local path.. test-data/ubuntu11-learning-practice-som-114-class.puml
+..diagram type.. uml:class
+..from repository.. ubuntu11/learning-practice
+..path in repository.. uml/SOM-114-class.puml
+..commit.. bf926b2fc75286f16d31ea48e152913b29e6964d
+..license.. MIT
+..copyright holder.. Ken Hu
+..repository owner.. ubuntu11
+..retrieved.. 2026-12-14
+..sha256.. f425084de4e69cd41f4d7aa56e2b629a7c21bec1f2d237b2eda46368aa744489
+..size bytes.. 973
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. multiple-diagrams
+..uses feature.. package-links
+..uses feature.. packages
+
+ubuntu11/learning-practice ..has type.. Source Repository
+..uri.. https://github.com/ubuntu11/learning-practice
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

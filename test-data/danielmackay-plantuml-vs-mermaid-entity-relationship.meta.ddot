@@ -1,0 +1,33 @@
+# danielmackay-plantuml-vs-mermaid-entity-relationship.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. danielmackay-plantuml-vs-mermaid-entity-relationship
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/danielmackay/plantuml-vs-mermaid/blob/3e7c2c20baad08792809c2a56719237b7ff48230/plantuml/entity-relationship.puml
+..raw uri.. https://raw.githubusercontent.com/danielmackay/plantuml-vs-mermaid/3e7c2c20baad08792809c2a56719237b7ff48230/plantuml/entity-relationship.puml
+..local path.. test-data/danielmackay-plantuml-vs-mermaid-entity-relationship.puml
+..diagram type.. uml:class
+..from repository.. danielmackay/plantuml-vs-mermaid
+..path in repository.. plantuml/entity-relationship.puml
+..commit.. 3e7c2c20baad08792809c2a56719237b7ff48230
+..license.. MIT
+..repository owner.. danielmackay
+..retrieved.. 2026-12-14
+..sha256.. f2e6d91e8ceda9d6460448b5b0700b899fc55f37525e65baee6d3a1e21b8aae7
+..size bytes.. 530
+..uses feature.. entities
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. multiple-diagrams
+..uses feature.. title
+
+danielmackay/plantuml-vs-mermaid ..has type.. Source Repository
+..uri.. https://github.com/danielmackay/plantuml-vs-mermaid
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

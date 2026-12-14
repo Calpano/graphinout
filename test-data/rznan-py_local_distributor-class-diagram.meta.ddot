@@ -1,0 +1,41 @@
+# rznan-py_local_distributor-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. rznan-py_local_distributor-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/rznan/py_local_distributor/blob/950295e74ca86dcbf7a05e35079fe7033a29638f/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/rznan/py_local_distributor/950295e74ca86dcbf7a05e35079fe7033a29638f/docs/class-diagram.puml
+..local path.. test-data/rznan-py_local_distributor-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. rznan/py_local_distributor
+..path in repository.. docs/class-diagram.puml
+..commit.. 950295e74ca86dcbf7a05e35079fe7033a29638f
+..license.. MIT
+..copyright holder.. rznan
+..repository owner.. rznan
+..retrieved.. 2026-12-14
+..sha256.. 487cbc64ef02264556df1c49111f0dbc6c004f77abd5184d0e3ea97c5eca3134
+..size bytes.. 7718
+..uses feature.. cardinalities
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+..uses feature.. together
+
+rznan/py_local_distributor ..has type.. Source Repository
+..uri.. https://github.com/rznan/py_local_distributor
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

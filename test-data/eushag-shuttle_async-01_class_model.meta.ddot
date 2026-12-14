@@ -1,0 +1,39 @@
+# eushag-shuttle_async-01_class_model.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. eushag-shuttle_async-01_class_model
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/EuShag/shuttle_async/blob/52ab760c61557aa88317137bad0441689c36e37a/uml/01_class_model.puml
+..raw uri.. https://raw.githubusercontent.com/EuShag/shuttle_async/52ab760c61557aa88317137bad0441689c36e37a/uml/01_class_model.puml
+..local path.. test-data/eushag-shuttle_async-01_class_model.puml
+..diagram type.. uml:class
+..from repository.. EuShag/shuttle_async
+..path in repository.. uml/01_class_model.puml
+..commit.. 52ab760c61557aa88317137bad0441689c36e37a
+..license.. MIT
+..copyright holder.. Eugenii Shagunov
+..repository owner.. EuShag
+..retrieved.. 2026-12-14
+..sha256.. 529eb311d7bda4f9eba8663e59f1c79123b0b8be7dc70b057df115fa90b38b02
+..size bytes.. 3443
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. style
+..uses feature.. title
+
+EuShag/shuttle_async ..has type.. Source Repository
+..uri.. https://github.com/EuShag/shuttle_async
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

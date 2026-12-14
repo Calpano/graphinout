@@ -1,0 +1,39 @@
+# k4theriina-colorsassignment-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. k4theriina-colorsassignment-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/k4theriina/ColorsAssignment/blob/c635fb515ad6acf13b98bf85b022e944cebc6769/docs/uml/class.puml
+..raw uri.. https://raw.githubusercontent.com/k4theriina/ColorsAssignment/c635fb515ad6acf13b98bf85b022e944cebc6769/docs/uml/class.puml
+..local path.. test-data/k4theriina-colorsassignment-class.puml
+..diagram type.. uml:class
+..from repository.. k4theriina/ColorsAssignment
+..path in repository.. docs/uml/class.puml
+..commit.. c635fb515ad6acf13b98bf85b022e944cebc6769
+..license.. MIT
+..copyright holder.. Katherina Dayaon
+..repository owner.. k4theriina
+..retrieved.. 2026-12-14
+..sha256.. 815f2e24602b24c375a580e363ed00e171ac035605050dafb76d218719a16021
+..size bytes.. 3285
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. entities
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+k4theriina/ColorsAssignment ..has type.. Source Repository
+..uri.. https://github.com/k4theriina/ColorsAssignment
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

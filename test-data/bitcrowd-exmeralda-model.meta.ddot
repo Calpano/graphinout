@@ -1,0 +1,38 @@
+# bitcrowd-exmeralda-model.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. bitcrowd-exmeralda-model
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/bitcrowd/exmeralda/blob/6043aab21464aede4182e805af1a204dee8d49cf/docs/model.puml
+..raw uri.. https://raw.githubusercontent.com/bitcrowd/exmeralda/6043aab21464aede4182e805af1a204dee8d49cf/docs/model.puml
+..local path.. test-data/bitcrowd-exmeralda-model.puml
+..diagram type.. uml:class
+..from repository.. bitcrowd/exmeralda
+..path in repository.. docs/model.puml
+..commit.. 6043aab21464aede4182e805af1a204dee8d49cf
+..license.. Apache-2.0
+..copyright holder.. bitcrowd GmbH
+..repository owner.. bitcrowd
+..retrieved.. 2026-12-14
+..sha256.. 901c55d717d8d0f4d5a67883105c2af9d9da1a3e35bed77b7173d9d3784c9950
+..size bytes.. 1808
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. members
+..uses feature.. objects
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. skinparam
+..uses feature.. title
+
+bitcrowd/exmeralda ..has type.. Source Repository
+..uri.. https://github.com/bitcrowd/exmeralda
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

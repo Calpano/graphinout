@@ -1,0 +1,38 @@
+# miaowware-callsignlookuptools-inheritance.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. miaowware-callsignlookuptools-inheritance
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/miaowware/callsignlookuptools/blob/0145fdd0f1c6817818dd243aa0f78b6036782baf/devnotes/inheritance.puml
+..raw uri.. https://raw.githubusercontent.com/miaowware/callsignlookuptools/0145fdd0f1c6817818dd243aa0f78b6036782baf/devnotes/inheritance.puml
+..local path.. test-data/miaowware-callsignlookuptools-inheritance.puml
+..diagram type.. uml:class
+..from repository.. miaowware/callsignlookuptools
+..path in repository.. devnotes/inheritance.puml
+..commit.. 0145fdd0f1c6817818dd243aa0f78b6036782baf
+..license.. BSD-3-Clause
+..copyright holder.. classabbyamp, 0x5c
+..repository owner.. miaowware
+..retrieved.. 2026-12-14
+..sha256.. 150e674fbff5b615bc81111f1e78a7918c4f86a46607ffca3322621934bbd8f7
+..size bytes.. 3649
+..uses feature.. abstract-classes
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. multiple-diagrams
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. packages
+
+miaowware/callsignlookuptools ..has type.. Source Repository
+..uri.. https://github.com/miaowware/callsignlookuptools
+..license.. BSD-3-Clause
+
+BSD-3-Clause ..has type.. Licence
+..label.. BSD 3-Clause "New" or "Revised" License
+..uri.. https://spdx.org/licenses/BSD-3-Clause.html

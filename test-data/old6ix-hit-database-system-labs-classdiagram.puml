@@ -1,0 +1,52 @@
+@startuml Class Diagram
+
+title 数据库相关类的类图
+
+interface SQL {
+    +getRawStr(): QString
+}
+
+class Table {
+    -m_name: QString
+    +getName(): QString
+    +query(): Query
+}
+
+class Query {
+    +filterBy(Filter f): Query&
+}
+
+class Filter {
+    #Filter(const QString &sqlStr)
+    +operator&&(): Filter
+    +operator||(): Filter
+    +operator!(): Filter
+}
+
+SQL <|-- Query
+SQL <|-- Filter
+Table ..> Query : <<instantiate>>
+
+
+class Column<T> {
+    -type: ColumnType
+    +Column(QString (*converter)(T))
+    +getName(): QString
+    +like(): Filter
+    +operator...(): Filter
+}
+
+class IntColumn {
+    {static} -intConverter()
+}
+
+class StrColumn {
+    {static} -strConverter()
+}
+
+Column <|-- IntColumn
+Column <|-- StrColumn
+Column ..> Filter : <<instantiate>>
+Query .> Filter
+
+@enduml

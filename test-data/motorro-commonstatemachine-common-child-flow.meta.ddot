@@ -1,0 +1,39 @@
+# motorro-commonstatemachine-common-child-flow.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. motorro-commonstatemachine-common-child-flow
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/motorro/CommonStateMachine/blob/7def2b5409dfa36c99de536a3be105c07db353b3/skills/commonstatemachine/common-child-flow/demo/references/common-child-flow.puml
+..raw uri.. https://raw.githubusercontent.com/motorro/CommonStateMachine/7def2b5409dfa36c99de536a3be105c07db353b3/skills/commonstatemachine/common-child-flow/demo/references/common-child-flow.puml
+..local path.. test-data/motorro-commonstatemachine-common-child-flow.puml
+..diagram type.. uml:class
+..from repository.. motorro/CommonStateMachine
+..path in repository.. skills/commonstatemachine/common-child-flow/demo/references/common-child-flow.puml
+..commit.. 7def2b5409dfa36c99de536a3be105c07db353b3
+..license.. Apache-2.0
+..repository owner.. motorro
+..retrieved.. 2026-12-14
+..sha256.. 6bccba502ec40ecac5d4e41a3866be66322337dd31c8b4a5f8d7c5a3832c0cc3
+..size bytes.. 5427
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. generics
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. objects
+..uses feature.. packages
+
+motorro/CommonStateMachine ..has type.. Source Repository
+..uri.. https://github.com/motorro/CommonStateMachine
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

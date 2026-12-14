@@ -1,0 +1,37 @@
+# bcdev-xcube-hub-dataset.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. bcdev-xcube-hub-dataset
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/bcdev/xcube-hub/blob/f61f349effc97be9aeb0c762c7494bec162ba90c/docs/uml/dataset.puml
+..raw uri.. https://raw.githubusercontent.com/bcdev/xcube-hub/f61f349effc97be9aeb0c762c7494bec162ba90c/docs/uml/dataset.puml
+..local path.. test-data/bcdev-xcube-hub-dataset.puml
+..diagram type.. uml:class
+..from repository.. bcdev/xcube-hub
+..path in repository.. docs/uml/dataset.puml
+..commit.. f61f349effc97be9aeb0c762c7494bec162ba90c
+..license.. MIT
+..copyright holder.. DCS4COP
+..repository owner.. bcdev
+..retrieved.. 2026-12-14
+..sha256.. 74e44d5d75fdfeb541f8482aa4a8be7ee806e336404f623a22013d5b9d9a4db0
+..size bytes.. 536
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. dotted-names
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. packages
+
+bcdev/xcube-hub ..has type.. Source Repository
+..uri.. https://github.com/bcdev/xcube-hub
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

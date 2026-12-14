@@ -1,0 +1,36 @@
+# r-uu-main_java-fx-comp-runtime-environment.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. r-uu-main_java-fx-comp-runtime-environment
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/r-uu/main_java/blob/3821f554616db0b7bf05a1576a6b55a782cd3ab4/root/lib/fx/comp/doc/fx-comp-runtime-environment.puml
+..raw uri.. https://raw.githubusercontent.com/r-uu/main_java/3821f554616db0b7bf05a1576a6b55a782cd3ab4/root/lib/fx/comp/doc/fx-comp-runtime-environment.puml
+..local path.. test-data/r-uu-main_java-fx-comp-runtime-environment.puml
+..diagram type.. uml:class
+..from repository.. r-uu/main_java
+..path in repository.. root/lib/fx/comp/doc/fx-comp-runtime-environment.puml
+..commit.. 3821f554616db0b7bf05a1576a6b55a782cd3ab4
+..license.. MIT
+..copyright holder.. r-uu
+..repository owner.. r-uu
+..retrieved.. 2026-12-14
+..sha256.. d3bad8c0c41605d2bedc1281e147182ae68fb8a8275812bb59ed5c24c901f3a9
+..size bytes.. 589
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. skinparam
+
+r-uu/main_java ..has type.. Source Repository
+..uri.. https://github.com/r-uu/main_java
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

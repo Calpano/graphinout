@@ -1,0 +1,38 @@
+# roam3r-goqface-class-hierarchy.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. roam3r-goqface-class-hierarchy
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/roam3r/goqface/blob/3cc89344598871bff625492c36b49889bc93965d/assets/class-hierarchy.puml
+..raw uri.. https://raw.githubusercontent.com/roam3r/goqface/3cc89344598871bff625492c36b49889bc93965d/assets/class-hierarchy.puml
+..local path.. test-data/roam3r-goqface-class-hierarchy.puml
+..diagram type.. uml:class
+..from repository.. roam3r/goqface
+..path in repository.. assets/class-hierarchy.puml
+..commit.. 3cc89344598871bff625492c36b49889bc93965d
+..license.. MIT
+..copyright holder.. Mostafa Emami
+..repository owner.. roam3r
+..retrieved.. 2026-12-14
+..sha256.. ec41cf0b0e63b3f33e68644676d085bca4e5acae53f44f505cbd789b5cbaf261
+..size bytes.. 1148
+..uses feature.. entities
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. together
+
+roam3r/goqface ..has type.. Source Repository
+..uri.. https://github.com/roam3r/goqface
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

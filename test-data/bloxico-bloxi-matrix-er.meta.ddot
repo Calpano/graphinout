@@ -1,0 +1,34 @@
+# bloxico-bloxi-matrix-er.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. bloxico-bloxi-matrix-er
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Bloxico/bloxi-matrix/blob/12a23378809ddb734f8863262b48f100a25fab56/diagrams/ER.puml
+..raw uri.. https://raw.githubusercontent.com/Bloxico/bloxi-matrix/12a23378809ddb734f8863262b48f100a25fab56/diagrams/ER.puml
+..local path.. test-data/bloxico-bloxi-matrix-er.puml
+..diagram type.. uml:class
+..from repository.. Bloxico/bloxi-matrix
+..path in repository.. diagrams/ER.puml
+..commit.. 12a23378809ddb734f8863262b48f100a25fab56
+..license.. MIT
+..copyright holder.. filecoin-project
+..repository owner.. Bloxico
+..retrieved.. 2026-12-14
+..sha256.. c3041495be00cfdbe4a53b62a5b6677073157c45c64d065396eab2bed392161a
+..size bytes.. 772
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. hide-show
+..uses feature.. members
+..uses feature.. skinparam
+
+Bloxico/bloxi-matrix ..has type.. Source Repository
+..uri.. https://github.com/Bloxico/bloxi-matrix
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

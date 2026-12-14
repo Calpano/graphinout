@@ -1,0 +1,182 @@
+@startuml
+<style>
+arrow {
+    FontSize 14
+    Padding 10
+}
+</style>
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+hide circle
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam packageStyle rectangle
+
+class SceneManager {
++ {static} switchTo(viewName: String) : void
++ {static} getSharedData(key: String) : T
++ {static} setSharedData(key: String, data: Object) : void
++ {static} applyResponsiveScaling(node: Region) : void
+}
+
+class App {
+    + start(primaryStage : Stage) : void
+}
+
+package "Views" {
+    class CO2Gauge {
+        + setLevel(level : int) : void
+    }
+}
+
+note top of Views : There are 4 other views, one for each controller,\nin the form of FXML files that aren't represented\nhere.\nThe CO2Gauge is a view that is created\nprogrammatically and managed by the\nGameController.
+
+package "Controllers" {
+    class TitleScreenController {
+        - startGameAction()
+        - playerSetupAction()
+    }
+
+    class PlayerSetupController {
+        - handleStart()
+        - handleBackToTitle()
+    }
+
+    class GameController {
+        - session : GameSession
+        __
+        - handleRoll()
+        - handleLandingTile(tile: Tile)
+    }
+
+    class EndScreenController {
+        - gameSession : GameSession
+        __
+        - handleRestart()
+        - handleBackToTitle()
+    }
+}
+
+package "Models" {
+    class Player {
+        - name : String
+        - difficulty : Difficulty
+        - boardPosition : int
+        __
+        + moveForward(steps : int, totalTiles : int) : boolean
+        + recordQuestionResult(isCorrect : boolean) : void
+        + addCo2Contribution(amount : int) : void
+    }
+
+    class GameSession {
+        - players : List<Player>
+        - gameBoard : GameBoard
+        - climateBar : GlobalClimateBar
+        __
+        + {static} newGame(players : List<Player>) : GameSession
+        + moveCurrentPlayer() : Tile
+        + handleAnswer(answerIndex : int) : boolean
+        + checkWinCondition() : GameState
+        + applyPassiveClimateChange() : void
+        + drawQuestion(difficulty : Difficulty) : Question
+        + drawEvent() : Event
+    }
+
+    class GlobalClimateBar {
+        - currentLevel : int
+        __
+        + adjustLevel(amount : int) : int
+        + isCritical() : boolean
+    }
+
+    class GameBoard {
+        - tiles : List<Tile>
+        __
+        + getTileAt(index : int) : Tile
+        + getSize() : int
+    }
+
+    abstract class Tile {
+        # description : String
+        __
+        + {abstract} triggerEffect(session : GameSession) : void
+    }
+
+    class EventTile {
+        + triggerEffect(session : GameSession) : void
+    }
+
+    class QuestionTile {
+        + triggerEffect(session : GameSession) : void
+    }
+
+    class NeutralTile {
+        + triggerEffect(session : GameSession) : void
+    }
+
+    class Question {
+        - text : String
+        - options : String[]
+        - co2Impact : int
+        __
+        + isCorrect(index : int) : boolean
+    }
+
+    class Event {
+        - description : String
+        - co2Impact : int
+    }
+
+    class Dice {
+        + roll() : int
+    }
+
+    enum Difficulty {
+        CHILD
+        ADULT
+    }
+
+    enum GameState {
+        PLAYING
+        WIN
+        LOSS
+    }
+    
+    note bottom of GameBoard: Events and Questions are loaded from\nJSON files via a JsonLoader utility class.
+}
+
+App -left> SceneManager : uses
+
+SceneManager -> TitleScreenController : loads
+SceneManager -> PlayerSetupController : loads
+SceneManager -> GameController : loads
+SceneManager -> EndScreenController : loads
+
+TitleScreenController -down-> PlayerSetupController : navigates
+PlayerSetupController -down-> GameController : navigates
+GameController -down-> EndScreenController : navigates
+
+CO2Gauge -[hidden]down-> Player
+
+PlayerSetupController -right-> Player : creates
+GameController -right-> GameSession : manages
+EndScreenController -right-> GameSession : reads
+GameController -up-> CO2Gauge : manages
+
+Player -left-> Difficulty : uses
+GameSession "1" *-up- "2..4" Player : manages
+GameSession "1" *-left- "1" GlobalClimateBar : tracks
+GameSession "1" *-left- "1" Dice : uses
+GameSession -left-> GameState : status
+GameSession "1" *-down- "1" GameBoard : owns
+
+GameBoard "1" *-down- "24" Tile : composed of
+Tile <|-- EventTile
+Tile <|-- QuestionTile
+Tile <|-- NeutralTile
+
+QuestionTile -down-> Question : draws
+EventTile -down-> Event : draws
+
+@enduml

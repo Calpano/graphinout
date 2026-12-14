@@ -1,0 +1,40 @@
+# stkostyk-award-monitoring-system-class-diagram-domain.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. stkostyk-award-monitoring-system-class-diagram-domain
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/StKostyk/award-monitoring-system/blob/d2673ceacabb00d9c312e5c5817aa7085990b65f/docs/ua/diagrams/uml/class-diagram-domain.puml
+..raw uri.. https://raw.githubusercontent.com/StKostyk/award-monitoring-system/d2673ceacabb00d9c312e5c5817aa7085990b65f/docs/ua/diagrams/uml/class-diagram-domain.puml
+..local path.. test-data/stkostyk-award-monitoring-system-class-diagram-domain.puml
+..diagram type.. uml:class
+..from repository.. StKostyk/award-monitoring-system
+..path in repository.. docs/ua/diagrams/uml/class-diagram-domain.puml
+..commit.. d2673ceacabb00d9c312e5c5817aa7085990b65f
+..license.. MIT
+..copyright holder.. Stefan Kostyk
+..repository owner.. StKostyk
+..retrieved.. 2026-12-14
+..sha256.. f26445377b5b5e6309f048fe0fc0f7c5690ea054bbdac0a84e86db945561f346
+..size bytes.. 11850
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+StKostyk/award-monitoring-system ..has type.. Source Repository
+..uri.. https://github.com/StKostyk/award-monitoring-system
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

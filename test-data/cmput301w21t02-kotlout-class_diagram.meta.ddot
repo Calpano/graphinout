@@ -1,0 +1,40 @@
+# cmput301w21t02-kotlout-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. cmput301w21t02-kotlout-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/CMPUT301W21T02/Kotlout/blob/ba4ce46e88c63b9868549c83f3433c05bf743103/doc/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/CMPUT301W21T02/Kotlout/ba4ce46e88c63b9868549c83f3433c05bf743103/doc/class_diagram.puml
+..local path.. test-data/cmput301w21t02-kotlout-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. CMPUT301W21T02/Kotlout
+..path in repository.. doc/class_diagram.puml
+..commit.. ba4ce46e88c63b9868549c83f3433c05bf743103
+..license.. MIT
+..copyright holder.. CMPUT301W21T02
+..repository owner.. CMPUT301W21T02
+..retrieved.. 2026-12-14
+..sha256.. e3e489504d66d0a828cebb787e248d4aa1d3ba8d0efc98bb2da689930e25e633
+..size bytes.. 9646
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. stereotypes
+
+CMPUT301W21T02/Kotlout ..has type.. Source Repository
+..uri.. https://github.com/CMPUT301W21T02/Kotlout
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

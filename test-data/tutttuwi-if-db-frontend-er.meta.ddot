@@ -1,0 +1,40 @@
+# tutttuwi-if-db-frontend-er.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. tutttuwi-if-db-frontend-er
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/tutttuwi/if-db-frontend/blob/ba90e1c54ee0019ac7155b430dd79a3f36e4f3ef/doc/uml/er.puml
+..raw uri.. https://raw.githubusercontent.com/tutttuwi/if-db-frontend/ba90e1c54ee0019ac7155b430dd79a3f36e4f3ef/doc/uml/er.puml
+..local path.. test-data/tutttuwi-if-db-frontend-er.puml
+..diagram type.. uml:class
+..from repository.. tutttuwi/if-db-frontend
+..path in repository.. doc/uml/er.puml
+..commit.. ba90e1c54ee0019ac7155b430dd79a3f36e4f3ef
+..license.. MIT
+..copyright holder.. t-tom
+..repository owner.. tutttuwi
+..retrieved.. 2026-12-14
+..sha256.. 22c354b7326e4caa712ea83cdbaf81feca757cd19bd4bc7cbb8436d9a80f4902
+..size bytes.. 5828
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. generics
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. preprocessor
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+tutttuwi/if-db-frontend ..has type.. Source Repository
+..uri.. https://github.com/tutttuwi/if-db-frontend
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

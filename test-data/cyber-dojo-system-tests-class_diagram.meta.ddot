@@ -1,0 +1,35 @@
+# cyber-dojo-system-tests-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. cyber-dojo-system-tests-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/cyber-dojo/system-tests/blob/5069c2de6625c350b1f59c0e6c7edbf838c78f44/docs/class_diagram.txt
+..raw uri.. https://raw.githubusercontent.com/cyber-dojo/system-tests/5069c2de6625c350b1f59c0e6c7edbf838c78f44/docs/class_diagram.txt
+..local path.. test-data/cyber-dojo-system-tests-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. cyber-dojo/system-tests
+..path in repository.. docs/class_diagram.txt
+..commit.. 5069c2de6625c350b1f59c0e6c7edbf838c78f44
+..license.. BSD-2-Clause
+..repository owner.. cyber-dojo
+..retrieved.. 2026-12-14
+..sha256.. 20c7fe00fbc888ef42af5d1df8c10b8e26068e512ba216ddfb8d5f3b1648f2ac
+..size bytes.. 1118
+..uses feature.. hide-show
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. skinparam
+
+cyber-dojo/system-tests ..has type.. Source Repository
+..uri.. https://github.com/cyber-dojo/system-tests
+..license.. BSD-2-Clause
+
+BSD-2-Clause ..has type.. Licence
+..label.. BSD 2-Clause "Simplified" License
+..uri.. https://spdx.org/licenses/BSD-2-Clause.html

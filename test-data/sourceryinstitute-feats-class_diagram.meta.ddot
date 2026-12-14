@@ -1,0 +1,35 @@
+# sourceryinstitute-feats-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. sourceryinstitute-feats-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/sourceryinstitute/FEATS/blob/fb6c576409d3239abf07917683494292973f3411/doc/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/sourceryinstitute/FEATS/fb6c576409d3239abf07917683494292973f3411/doc/class_diagram.puml
+..local path.. test-data/sourceryinstitute-feats-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. sourceryinstitute/FEATS
+..path in repository.. doc/class_diagram.puml
+..commit.. fb6c576409d3239abf07917683494292973f3411
+..license.. BSD-3-Clause
+..copyright holder.. Sourcery Institute
+..repository owner.. sourceryinstitute
+..retrieved.. 2026-12-14
+..sha256.. 29a2d5eb98c64373555bc956dde590e2e12b98ed02a991d86189c270193550c1
+..size bytes.. 546
+..uses feature.. abstract-classes
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. objects
+
+sourceryinstitute/FEATS ..has type.. Source Repository
+..uri.. https://github.com/sourceryinstitute/FEATS
+..license.. BSD-3-Clause
+
+BSD-3-Clause ..has type.. Licence
+..label.. BSD 3-Clause "New" or "Revised" License
+..uri.. https://spdx.org/licenses/BSD-3-Clause.html

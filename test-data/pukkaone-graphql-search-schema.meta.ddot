@@ -1,0 +1,31 @@
+# pukkaone-graphql-search-schema.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. pukkaone-graphql-search-schema
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/pukkaone/graphql-search/blob/6bf64edb61ee3533de7cdcf204b68e0c8e5bb929/schema.puml
+..raw uri.. https://raw.githubusercontent.com/pukkaone/graphql-search/6bf64edb61ee3533de7cdcf204b68e0c8e5bb929/schema.puml
+..local path.. test-data/pukkaone-graphql-search-schema.puml
+..diagram type.. uml:class
+..from repository.. pukkaone/graphql-search
+..path in repository.. schema.puml
+..commit.. 6bf64edb61ee3533de7cdcf204b68e0c8e5bb929
+..license.. Apache-2.0
+..repository owner.. pukkaone
+..retrieved.. 2026-12-14
+..sha256.. fc7389f5dda7a02c8f807f5fb4fc9d07b75fa1ce74d013eb1a33d1a3ed7cdcd3
+..size bytes.. 243
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. objects
+
+pukkaone/graphql-search ..has type.. Source Repository
+..uri.. https://github.com/pukkaone/graphql-search
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

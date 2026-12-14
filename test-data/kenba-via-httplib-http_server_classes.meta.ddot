@@ -1,0 +1,36 @@
+# kenba-via-httplib-http_server_classes.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. kenba-via-httplib-http_server_classes
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/kenba/via-httplib/blob/4b0da097224b5f4628294b4318833efd351416b6/docs/uml/http_server_classes.txt
+..raw uri.. https://raw.githubusercontent.com/kenba/via-httplib/4b0da097224b5f4628294b4318833efd351416b6/docs/uml/http_server_classes.txt
+..local path.. test-data/kenba-via-httplib-http_server_classes.puml
+..diagram type.. uml:class
+..from repository.. kenba/via-httplib
+..path in repository.. docs/uml/http_server_classes.txt
+..commit.. 4b0da097224b5f4628294b4318833efd351416b6
+..license.. BSL-1.0
+..repository owner.. kenba
+..retrieved.. 2026-12-14
+..sha256.. d3881a0d42b7249081eeb8b2b667880d2126691c8fe97086b1aabec41f716b28
+..size bytes.. 620
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. generics
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. title
+
+kenba/via-httplib ..has type.. Source Repository
+..uri.. https://github.com/kenba/via-httplib
+..license.. BSL-1.0
+
+BSL-1.0 ..has type.. Licence
+..label.. Boost Software License 1.0
+..uri.. https://spdx.org/licenses/BSL-1.0.html

@@ -1,0 +1,35 @@
+# orbital-knewbie-knewbie-userentity.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. orbital-knewbie-knewbie-userentity
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Orbital-Knewbie/Knewbie/blob/930d3fbbfba9123e52b7c4c6f70b8a1e994e2883/docs/diagrams/UserEntity.puml
+..raw uri.. https://raw.githubusercontent.com/Orbital-Knewbie/Knewbie/930d3fbbfba9123e52b7c4c6f70b8a1e994e2883/docs/diagrams/UserEntity.puml
+..local path.. test-data/orbital-knewbie-knewbie-userentity.puml
+..diagram type.. uml:class
+..from repository.. Orbital-Knewbie/Knewbie
+..path in repository.. docs/diagrams/UserEntity.puml
+..commit.. 930d3fbbfba9123e52b7c4c6f70b8a1e994e2883
+..license.. MIT
+..copyright holder.. Orbital-Knewbie
+..repository owner.. Orbital-Knewbie
+..retrieved.. 2026-12-14
+..sha256.. fb27ccb84a6dd9a50c20bf526df8824805ddf179f6ae48ca8f8290cc67663046
+..size bytes.. 607
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. members
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. title
+
+Orbital-Knewbie/Knewbie ..has type.. Source Repository
+..uri.. https://github.com/Orbital-Knewbie/Knewbie
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

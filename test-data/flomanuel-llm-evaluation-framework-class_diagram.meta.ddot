@@ -1,0 +1,42 @@
+# flomanuel-llm-evaluation-framework-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. flomanuel-llm-evaluation-framework-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/flomanuel/LLM-Evaluation-Framework/blob/73670292b1e035d25d67f64167d649238001682c/_extras/UML/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/flomanuel/LLM-Evaluation-Framework/73670292b1e035d25d67f64167d649238001682c/_extras/UML/class_diagram.puml
+..local path.. test-data/flomanuel-llm-evaluation-framework-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. flomanuel/LLM-Evaluation-Framework
+..path in repository.. _extras/UML/class_diagram.puml
+..commit.. 73670292b1e035d25d67f64167d649238001682c
+..license.. MIT
+..copyright holder.. Florian Emanuel Sauer
+..repository owner.. flomanuel
+..retrieved.. 2026-12-14
+..sha256.. 47c25aeb61fd2373acd72cace56c08794a9d7aaa34e49f687d22724f45d33c74
+..size bytes.. 31011
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. style
+..uses feature.. title
+
+flomanuel/LLM-Evaluation-Framework ..has type.. Source Repository
+..uri.. https://github.com/flomanuel/LLM-Evaluation-Framework
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

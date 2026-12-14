@@ -1,0 +1,36 @@
+# singnet-snet-sdk-java-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. singnet-snet-sdk-java-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/singnet/snet-sdk-java/blob/c54c5a16dede32741549acd9b732d066973dab1c/docs/class-diagram.plantuml
+..raw uri.. https://raw.githubusercontent.com/singnet/snet-sdk-java/c54c5a16dede32741549acd9b732d066973dab1c/docs/class-diagram.plantuml
+..local path.. test-data/singnet-snet-sdk-java-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. singnet/snet-sdk-java
+..path in repository.. docs/class-diagram.plantuml
+..commit.. c54c5a16dede32741549acd9b732d066973dab1c
+..license.. Apache-2.0
+..copyright holder.. SingularityNET Foundation (CHE-358.649.107)
+..repository owner.. singnet
+..retrieved.. 2026-12-14
+..sha256.. 8db6694ab5501cfd48a6090e2b10fba2f00c2fb2008e7b9ba5b6c39f8ec936e6
+..size bytes.. 8584
+..uses feature.. abstract-classes
+..uses feature.. interfaces
+..uses feature.. lollipops
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. title
+
+singnet/snet-sdk-java ..has type.. Source Repository
+..uri.. https://github.com/singnet/snet-sdk-java
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

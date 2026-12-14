@@ -1,0 +1,68 @@
+@startuml
+
+package "flusso.http" #DDDDDD {
+class           HttpResponse {
+  + int Status 
+  + char Reason
+  + HashMap<String><String> Headers
+  + char ContentType
+  + Object Body
+}
+
+IHttpClient -left-|> HttpResponse
+
+interface       IHttpClient {
+  HttpResponse Get (url, options)
+  HttpResponse Post (url, options, body)
+  HttpResponse Patch (url, options, body)
+  HttpResponse Put (url, options, body)
+  HttpResponse Delete (url, options)
+}
+
+package parameters <<Rectangle>> {
+  skinparam groupInheritance 3
+  struct          url  <<string>>
+  class           HttpRequestOptions {
+    + char Accept
+    + char ContentType
+    + HashMap<String><String> Headers
+    + HashMap<String><String> QueryParameters
+    
+  }
+  struct          body  <<data>>
+}
+
+IHttpClient <|-- url
+IHttpClient <|-- HttpRequestOptions
+IHttpClient <|-- body
+IHttpClient <|.right. HttpClientFactory
+
+
+class           HttpClientFactory {
+  IHttpClient Get()
+}
+class           AblHttpClient  <<IHttpClient>>
+class           DotnetHttpClient  <<IHttpClient>>
+
+HttpClientFactory ..|> AblHttpClient
+HttpClientFactory ..|> DotnetHttpClient
+
+}
+
+package "flusso.factory" #DDDDDD {
+interface       IFactory {
+  Object GetInstance(instanceName)
+  Object DeleteInstance(instanceName)
+  log Has(instanceName)
+}
+class           Factory  <<IFactory>> {
+  +void LoadDefinitions(jsonDefinitionFile)
+  -void ProcesDefinitions(jsonDefinitionFile)
+  -void AddDefinitions(id, class , singleton)
+}
+IFactory            <|.. Factory
+HttpClientFactory   <|.. IFactory 
+}
+
+@enduml
+

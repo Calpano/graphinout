@@ -1,0 +1,203 @@
+@startuml
+skinparam defaultFontName Nanum Gothic
+allowmixing
+!pragma layout smetana
+scale max 1920 width
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+title Nearby Hospital / Pharmacy Search and Verified Chat Sharing
+
+package "Flutter: Boundary / Control / Entity" {
+  note "module-level UI function\nshowNearbyCareOptions()" as NearbyCareOptionsSheet
+  class CheckNearbyPharmacyUI <<Boundary>>
+  class "_HospitalDepartmentSheet" as HospitalDepartmentSheet <<Boundary>>
+  class "_NearbyCareFilterSheet" as NearbyCareFilterSheet <<Boundary>>
+  class "_PharmacyDetailsSheet" as PharmacyDetailsSheet <<Boundary>>
+  class "NearbyPharmacyMap" as NearbyPharmacyMapWidget <<Boundary>>
+  class NearbyCareMarkerDiff <<Service>> {
+    + between(previous, next)
+    + remove
+    + add
+  }
+  abstract class "CheckNearbyCare" as FCare <<Control>> {
+    + requestNearbyCareSearch(...)
+    + requestSearchArea(...)
+    + requestSelectedPlaceSearch(place, targetDateTime, ...)
+    + dispose()
+  }
+  class "CheckNearbyPharmacy" as FPharmacy <<Control>>
+  class "CheckNearbyHospital" as FHospital <<Control>>
+  class DeviceCoordinate <<Entity>>
+  interface DeviceLocationBoundary
+  class NearbyCarePlace <<Entity>> {
+    + placeId
+  }
+  class NearbyCareSearchArea <<Entity>> {
+    + center
+    + radiusKm
+  }
+  enum NearbyCareSearchMode
+  class NearbyCareSearchResult <<Entity>>
+  class NearbyCareSelection <<Entity>> {
+    + place
+    + phoneVerified
+    + scheduleDate
+  }
+  class LinkedChatUI <<Boundary>>
+  class "ManageLinkedChat" as FChat <<Control>>
+  abstract class ChatPlaceContext <<Entity>>
+  class ChatPlaceOperatingSnapshot <<Entity>> {
+    + status
+    + asOf
+    + opensAt
+    + closesAt
+  }
+}
+package "FastAPI: Boundary / Control / Entity" {
+  note "module-level route functions\napi/hospital_router.py" as HospitalRouter
+  note "module-level route functions\napi/chat_router.py" as ChatRouter
+  class "CheckNearbyHospital" as BHospital <<Control>> {
+    + requestNearbyHospitalSearch(...)
+    + requestShareContext(hospital_id, schedule_date)
+  }
+  class "CheckNearbyPharmacy" as BPharmacy <<Control>> {
+    + requestShareOperatingSnapshot(pharmacy)
+  }
+  note "chat_operating_snapshot.py\nbuild_operating_snapshot()\nstatus: open / closing_soon(30분 이내) /\nbefore_open / closed / unknown\n불확실하면 unknown; 카드는 공유 시점 값 보존" as OperatingSnapshot
+  interface HospitalLookupBoundary {
+    + fetchNearbyPage(...)
+    + fetchDepartmentPage(province, district, department, page_no, page_size)
+    + fetchDetails(hospital_id)
+    + hasCachedDetails(hospital_id)
+  }
+  class NationalEmergencyMedicalCenterHospitalAPI <<Boundary>>
+  class KoreanHolidayAPI <<Boundary>>
+  class PersistentKoreanHolidayLookup <<Boundary>>
+  interface HolidayLookupBoundary
+  class SessionScopedKoreanHolidayCache <<Repository>>
+  class AsyncPharmacyCatalog <<Repository>>
+  class PharmacyCatalogRepository <<Repository>>
+  class "ManageLinkedChat" as BChat <<Control>>
+  class HospitalDetails <<Entity>>
+  class HospitalLocationPage <<Entity>>
+  note "module-level 검색 함수\nfind_department_candidates()" as DepartmentSearch
+  note "module-level 순수 계산 함수\nnearby_care_policy.py\n시간·거리 판정" as NearbyCarePolicy
+  class DepartmentCandidates {
+    + records
+    + partial
+    + region_scope_uncertain
+  }
+  class ChatMessageRepository
+}
+cloud "NEMC hospital API" as NEMC
+cloud "KASI legal-holiday API" as KASI
+database "Messages / notification jobs" as DB
+
+NearbyCareOptionsSheet --> CheckNearbyPharmacyUI : hospital or pharmacy
+CheckNearbyPharmacyUI --> HospitalDepartmentSheet : first choice before GPS/API; later filter sheet
+CheckNearbyPharmacyUI --> NearbyCareFilterSheet : draft date + status / apply
+CheckNearbyPharmacyUI --> PharmacyDetailsSheet
+CheckNearbyPharmacyUI --> NearbyPharmacyMapWidget
+CheckNearbyPharmacyUI --> FPharmacy
+CheckNearbyPharmacyUI --> FCare : shared contract
+FHospital --|> FCare
+FPharmacy --|> FCare
+FCare --> DeviceLocationBoundary
+DeviceLocationBoundary --> DeviceCoordinate : neutral WGS84 value
+FHospital --> HospitalRouter : authenticated hospital endpoint
+FCare --> NearbyCareSearchArea : explicit radius; provider sets policy
+FCare --> NearbyCareSearchMode : unchanged backend filter values
+FCare --> NearbyCareSearchResult
+NearbyCareSearchResult o-- NearbyCarePlace
+NearbyCareSearchResult --> NearbyCareSearchArea
+NearbyCareSelection --> NearbyCarePlace
+NearbyCareSearchArea --> DeviceCoordinate
+CheckNearbyPharmacyUI --> NearbyCareSelection : selection result, no send
+NearbyPharmacyMapWidget --> NearbyCarePlace
+NearbyPharmacyMapWidget --> NearbyCareMarkerDiff : 변경된 마커만 교체
+note bottom of NearbyCareMarkerDiff
+  이름·좌표·선택·즐겨찾기 상태를 비교한다.
+  플랫폼 삭제·추가는 직렬 실행하고 오래된 요청은 건너뛴다.
+  유지된 마커도 탭 시 최신 상세 정보를 전달한다.
+  명시적 선택·내 위치 이동 외에는 사용자의 지도 범위를 유지한다.
+end note
+HospitalRouter --> BHospital
+BHospital --> HospitalLookupBoundary
+BHospital --> DepartmentSearch : selected specialty
+DepartmentSearch --> HospitalLookupBoundary : region probes + Q0/Q1/QD pages
+DepartmentSearch --> DepartmentCandidates : deduplicated, radius-filtered, distance-sorted
+NationalEmergencyMedicalCenterHospitalAPI ..|> HospitalLookupBoundary
+NationalEmergencyMedicalCenterHospitalAPI --> NEMC
+NationalEmergencyMedicalCenterHospitalAPI --> HospitalDetails
+NationalEmergencyMedicalCenterHospitalAPI --> HospitalLocationPage
+BHospital --> HolidayLookupBoundary
+PersistentKoreanHolidayLookup ..|> HolidayLookupBoundary : 구조적 Protocol 충족
+PersistentKoreanHolidayLookup --> SessionScopedKoreanHolidayCache
+SessionScopedKoreanHolidayCache --> PharmacyCatalogRepository : 작업별 독립 DB Session
+AsyncPharmacyCatalog --> PharmacyCatalogRepository : worker thread + 작업별 DB Session
+BPharmacy --> AsyncPharmacyCatalog : 비동기 카탈로그·당번표 조회
+BHospital ..> NearbyCarePolicy
+DepartmentSearch ..> NearbyCarePolicy
+PersistentKoreanHolidayLookup --> KoreanHolidayAPI
+KoreanHolidayAPI --> KASI
+LinkedChatUI --> CheckNearbyPharmacyUI : choose place (no send yet)
+LinkedChatUI --> NearbyCareSelection : entity contract, not UI-owned value
+LinkedChatUI --> FChat : confirm recipient / place / message
+FChat --> ChatRouter : hospital ID + selected date
+ChatRouter --> BHospital : server-verified share context
+ChatRouter --> BChat : role / link / idempotency checks
+BChat --> ChatMessageRepository
+ChatMessageRepository --> DB
+FChat --> ChatPlaceContext : verified response snapshot
+ChatPlaceContext --> ChatPlaceOperatingSnapshot : 공유 시점 운영 상태
+BHospital ..> OperatingSnapshot : requestShareContext()
+BPharmacy ..> OperatingSnapshot : 한 페이지·최대 5초 보완 조회
+BChat ..> OperatingSnapshot : 주간표가 있는 약국
+LinkedChatUI --> CheckNearbyPharmacyUI : 공유 카드 다시 열기
+CheckNearbyPharmacyUI --> FCare : requestSelectedPlaceSearch()
+
+note bottom of NationalEmergencyMedicalCenterHospitalAPI
+  Bounded pages, detail budget, shared in-flight requests and TTL cache.
+  Daily provider budget is per process, not a distributed quota.
+  Real provider keys remain on the backend, never in Flutter.
+end note
+note bottom of BHospital
+  Unknown calendar or incomplete details do not mean closed.
+  Evening consultation means closing after 18:00, not emergency care.
+  Pharmacy catalog/roster logic remains separate.
+end note
+note bottom of DepartmentSearch
+  Five concurrent location probes discover nearby regions, not all boundaries.
+  Specialty list pages share one bounded budget across regions.
+  A timeout stops further pages while retaining previously collected candidates.
+  Failed probes or incomplete specialty/detail queries preserve partial status.
+  Unread address-sample pages use separate region_scope_uncertain metadata.
+end note
+note bottom of CheckNearbyPharmacyUI
+  Hospital entry requires an explicit specialty (or All) choice.
+  No map, GPS, or hospital request before that choice.
+  Hospitals start at 300 m; pharmacies retain 20 km.
+  Empty GPS results expand to 500 m, 1 km, then 2 km.
+  Manual map areas never auto-expand; camera follows searched radius.
+  Only the first-use introduction has a dismiss button.
+  At >= 3 km, or for partial results, retain a bottom warning.
+  Sampled regions alone do not trigger the limit warning.
+  Explain region uncertainty in source notes and qualify empty results.
+  A reopened shared card searches around the receiver, then 300 m around
+  the shared point; if still absent (SharedPlaceNotFound) it shows nearby
+  places with a notice instead of the old timetable.
+end note
+note bottom of FCare
+  Sibling controls share transport, not pharmacy-specific policy.
+  Only pharmacy exposes the 20 km list convenience operation.
+  Hospital defaults remain 300 m with bounded expansion.
+  Direct hospital search-area requests also default to 300 m, not 20 km.
+  Disposal rejects new searches and HTTP after pending GPS.
+  Caller-provided clients remain caller-owned.
+  Neutral entities contain no UI/control imports or implicit 20 km area.
+  Existing pharmacy_id/hospital_id wire fields and favorite keys stay intact.
+end note
+@enduml

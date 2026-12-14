@@ -1,0 +1,40 @@
+# leonils-hibernacli-initial_architecture.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. leonils-hibernacli-initial_architecture
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Leonils/hibernacli/blob/cbaab901defa2da5e135e65a4b9e631bb734a9a0/design/diagrams/initial_architecture.puml
+..raw uri.. https://raw.githubusercontent.com/Leonils/hibernacli/cbaab901defa2da5e135e65a4b9e631bb734a9a0/design/diagrams/initial_architecture.puml
+..local path.. test-data/leonils-hibernacli-initial_architecture.puml
+..diagram type.. uml:class
+..from repository.. Leonils/hibernacli
+..path in repository.. design/diagrams/initial_architecture.puml
+..commit.. cbaab901defa2da5e135e65a4b9e631bb734a9a0
+..license.. MIT
+..copyright holder.. Léo-Nils Boissier, Gauthier Doppler, Pierre d'Hébrail
+..repository owner.. Leonils
+..retrieved.. 2026-12-14
+..sha256.. ed62266d3582a6d0081ffd4cdbb573e57beb560bd735dd91fb4b9b1dec2d22f5
+..size bytes.. 4775
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. multiple-diagrams
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. stereotypes
+
+Leonils/hibernacli ..has type.. Source Repository
+..uri.. https://github.com/Leonils/hibernacli
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,35 @@
+# resolum-fundamentos-intiva-api-platform-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. resolum-fundamentos-intiva-api-platform-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Resolum-Fundamentos/intiva-api-platform/blob/3cd9d92912de51c4a9278fb0e320f152f8a12082/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/Resolum-Fundamentos/intiva-api-platform/3cd9d92912de51c4a9278fb0e320f152f8a12082/docs/class-diagram.puml
+..local path.. test-data/resolum-fundamentos-intiva-api-platform-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. Resolum-Fundamentos/intiva-api-platform
+..path in repository.. docs/class-diagram.puml
+..commit.. 3cd9d92912de51c4a9278fb0e320f152f8a12082
+..license.. MIT
+..copyright holder.. Resolum
+..repository owner.. Resolum-Fundamentos
+..retrieved.. 2026-12-14
+..sha256.. 2254f16cf2f5657c0fe00cf64d19eade50c3adfe1406b24c4f46b9ea45ddbb59
+..size bytes.. 8037
+..uses feature.. cardinalities
+..uses feature.. entities
+..uses feature.. enums
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. records
+
+Resolum-Fundamentos/intiva-api-platform ..has type.. Source Repository
+..uri.. https://github.com/Resolum-Fundamentos/intiva-api-platform
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

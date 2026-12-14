@@ -1,0 +1,34 @@
+# wineslab-dapp-library-gui_uml.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. wineslab-dapp-library-gui_uml
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/wineslab/dApp-library/blob/5c42a3c29501bc1fa1cc4512034433b6d9b2a284/docs/gui_uml.txt
+..raw uri.. https://raw.githubusercontent.com/wineslab/dApp-library/5c42a3c29501bc1fa1cc4512034433b6d9b2a284/docs/gui_uml.txt
+..local path.. test-data/wineslab-dapp-library-gui_uml.puml
+..diagram type.. uml:class
+..from repository.. wineslab/dApp-library
+..path in repository.. docs/gui_uml.txt
+..commit.. 5c42a3c29501bc1fa1cc4512034433b6d9b2a284
+..license.. Apache-2.0
+..repository owner.. wineslab
+..retrieved.. 2026-12-14
+..sha256.. 244318ecb0e7edfa13cd7d4a3aec10d7a0cc2a67c40363ba533c7af1c36d9798
+..size bytes.. 1244
+..uses feature.. hide-show
+..uses feature.. left-to-right
+..uses feature.. members
+..uses feature.. preprocessor
+..uses feature.. skinparam
+..uses feature.. theme
+
+wineslab/dApp-library ..has type.. Source Repository
+..uri.. https://github.com/wineslab/dApp-library
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

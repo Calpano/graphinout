@@ -1,0 +1,37 @@
+# magenticmarketactualskill-vendorer-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. magenticmarketactualskill-vendorer-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/magenticmarketactualskill/vendorer/blob/c72d9044dfd48e0a6ea75d426ec7d03388fe2e86/docs/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/magenticmarketactualskill/vendorer/c72d9044dfd48e0a6ea75d426ec7d03388fe2e86/docs/class_diagram.puml
+..local path.. test-data/magenticmarketactualskill-vendorer-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. magenticmarketactualskill/vendorer
+..path in repository.. docs/class_diagram.puml
+..commit.. c72d9044dfd48e0a6ea75d426ec7d03388fe2e86
+..license.. MIT
+..copyright holder.. Vendorer Team
+..repository owner.. magenticmarketactualskill
+..retrieved.. 2026-12-14
+..sha256.. c4a739727d84e1e8130c48239c753b649eb72dff3b54b3ea6fcab83cc0e4ef1b
+..size bytes.. 2911
+..uses feature.. comments
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. preprocessor
+..uses feature.. title
+
+magenticmarketactualskill/vendorer ..has type.. Source Repository
+..uri.. https://github.com/magenticmarketactualskill/vendorer
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

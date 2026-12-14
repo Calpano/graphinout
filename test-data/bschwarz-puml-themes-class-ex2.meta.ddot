@@ -1,0 +1,40 @@
+# bschwarz-puml-themes-class-ex2.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. bschwarz-puml-themes-class-ex2
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/bschwarz/puml-themes/blob/01a219136ea01a8f3fe32d392cc7177b0d6efdc1/examples/class-ex2.puml
+..raw uri.. https://raw.githubusercontent.com/bschwarz/puml-themes/01a219136ea01a8f3fe32d392cc7177b0d6efdc1/examples/class-ex2.puml
+..local path.. test-data/bschwarz-puml-themes-class-ex2.puml
+..diagram type.. uml:class
+..from repository.. bschwarz/puml-themes
+..path in repository.. examples/class-ex2.puml
+..commit.. 01a219136ea01a8f3fe32d392cc7177b0d6efdc1
+..license.. MIT
+..copyright holder.. Brett Schwarz
+..repository owner.. bschwarz
+..retrieved.. 2026-12-14
+..sha256.. b20a2d6a2d0c08b23deaec63bd99fb8cd10b679981359293c78c6d37fc9e8bdf
+..size bytes.. 513
+..uses feature.. abstract-classes
+..uses feature.. annotations
+..uses feature.. association-diamond
+..uses feature.. circles
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. protocols
+..uses feature.. structs
+..uses feature.. title
+
+bschwarz/puml-themes ..has type.. Source Repository
+..uri.. https://github.com/bschwarz/puml-themes
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

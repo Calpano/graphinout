@@ -1,0 +1,38 @@
+# uoguelph-engg4450-f26-group12-beets-test-plugins-test_fetchart.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. uoguelph-engg4450-f26-group12-beets-test-plugins-test_fetchart
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/uoguelph-engg4450/F26-Group12-beets/blob/3e12d1098b3d36420f51f0a49043d4b4ccfc2c3f/assignment1-analysis/models/test/test-plugins-test_fetchart.puml
+..raw uri.. https://raw.githubusercontent.com/uoguelph-engg4450/F26-Group12-beets/3e12d1098b3d36420f51f0a49043d4b4ccfc2c3f/assignment1-analysis/models/test/test-plugins-test_fetchart.puml
+..local path.. test-data/uoguelph-engg4450-f26-group12-beets-test-plugins-test_fetchart.puml
+..diagram type.. uml:class
+..from repository.. uoguelph-engg4450/F26-Group12-beets
+..path in repository.. assignment1-analysis/models/test/test-plugins-test_fetchart.puml
+..commit.. 3e12d1098b3d36420f51f0a49043d4b4ccfc2c3f
+..license.. MIT
+..copyright holder.. Adrian Sampson
+..repository owner.. uoguelph-engg4450
+..retrieved.. 2026-12-14
+..sha256.. 6ac87a6193a44c847d0e845c9dfec86a2e9e201a64e98e5fdd81f960abdc4f92
+..size bytes.. 1085
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. hide-show
+..uses feature.. left-to-right
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+uoguelph-engg4450/F26-Group12-beets ..has type.. Source Repository
+..uri.. https://github.com/uoguelph-engg4450/F26-Group12-beets
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

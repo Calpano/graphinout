@@ -1,0 +1,31 @@
+# ekalinin-gopuml-style.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. ekalinin-gopuml-style
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/ekalinin/gopuml/blob/53e8b7bccb8f956584099796b08d46d53405d00f/internal/svek/testdata/cases/style.puml
+..raw uri.. https://raw.githubusercontent.com/ekalinin/gopuml/53e8b7bccb8f956584099796b08d46d53405d00f/internal/svek/testdata/cases/style.puml
+..local path.. test-data/ekalinin-gopuml-style.puml
+..diagram type.. uml:class
+..from repository.. ekalinin/gopuml
+..path in repository.. internal/svek/testdata/cases/style.puml
+..commit.. 53e8b7bccb8f956584099796b08d46d53405d00f
+..license.. MIT
+..copyright holder.. Eugene Kalinin
+..repository owner.. ekalinin
+..retrieved.. 2026-12-14
+..sha256.. 332b6f9806392af3f0634cb8b08a47863f5269dad6ec86f72711234ae200acfd
+..size bytes.. 201
+..uses feature.. members
+..uses feature.. style
+
+ekalinin/gopuml ..has type.. Source Repository
+..uri.. https://github.com/ekalinin/gopuml
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

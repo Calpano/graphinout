@@ -1,0 +1,307 @@
+@startuml JobOrchestratorClassDiagram
+title Job Orchestrator - Diagrama de Classes
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 70
+skinparam ranksep 70
+hide empty members
+
+package "common.models" {
+  enum TaskStatus {
+    PENDING
+    ASSIGNING
+    RUNNING
+    COMPLETED
+    FAILED
+    REDISTRIBUTED
+  }
+  enum JobStatus {
+    PENDING
+    RUNNING
+    COMPLETED
+  }
+  enum WorkerStatus {
+    IDLE
+    BUSY
+    OFFLINE
+  }
+  class TaskArtifacts <<dataclass>> {
+    +script_code: str
+    +internal_input_file: str
+    +exec_input_file: str
+    +exec_output_file: str
+    +internal_output_file: str
+  }
+  class DistributedTask <<dataclass>> {
+    +task_id: str
+    +job_id: str
+    +artifacts: TaskArtifacts
+    +status: TaskStatus
+    +assigned_worker_id: str | None
+    +attempts: int
+    +execution_token: str | None
+    +created_at: datetime
+    +started_at: datetime | None
+    +finished_at: datetime | None
+    +exit_code: int | None
+    +stdout: str | None
+    +stderr: str | None
+    +result_metadata: dict
+  }
+  class Job <<dataclass>> {
+    +job_id: str
+    +status: JobStatus
+    +tasks: dict[str, DistributedTask]
+    +pending_queue: deque[str]
+    +submitted_at: datetime
+    +started_at: datetime | None
+    +completed_at: datetime | None
+    +base_config: dict
+    +update_status()
+    +get_metrics(): dict
+  }
+  class JobReport <<dataclass>> {
+    +job_id: str
+    +total_tasks: int
+    +completed_count: int
+    +failed_count: int
+    +redistributed_count: int
+    +total_duration_seconds: float
+    +tasks_summary: list[dict]
+  }
+  class WorkerNode <<dataclass>> {
+    +worker_id: str
+    +host: str
+    +port: int
+    +status: WorkerStatus
+    +last_heartbeat: datetime
+    +get_url(): str
+  }
+}
+
+package "master" {
+  class MasterState {
+    -_jobs: dict[str, Job]
+    +jobs: dict[str, Job]
+    +add_job(job: Job)
+    +get_job(job_id: str): Job | None
+    +list_jobs(): list[Job]
+    +clear()
+  }
+  class Event <<dataclass>> {
+    +event_id: int
+    +type: str
+    +message: str
+    +created_at: datetime
+    +details: dict
+    +to_dict(): dict
+  }
+  class EventStore {
+    -_events: deque[Event]
+    -_next_id: int
+    -_persistence: SQLiteStore | None
+    +add(event_type: str, message: str, details: dict | None): Event
+    +list_recent(limit: int): list[dict]
+  }
+  interface SchedulerPersistence {
+    +save_job_snapshot(job: Job)
+    +save_task_snapshot(task: DistributedTask)
+  }
+  class Scheduler {
+    +workers_queue: deque[WorkerNode]
+    +active_jobs: deque[Job]
+    -_nodes: dict[str, WorkerNode]
+    -_worker_tasks: dict[str, tuple[Job, DistributedTask]]
+    -_event_store: EventStore | None
+    -_persistence: SchedulerPersistence | None
+    -_worker_client: WorkerClient
+    +start()
+    +stop()
+    +get_worker(worker_id: str): WorkerNode | None
+    +get_snapshot(): dict
+    +add_worker(worker: WorkerNode)
+    +remove_worker(worker_id: str)
+    +clear_worker_task(worker_id: str)
+    +submit_job(job: Job)
+  }
+  interface StorageInterface {
+    +save_file(storage_type: StorageType, job_id: str, filename: str, file: BinaryIO): str
+    +open_file(storage_type: StorageType, job_id: str, filename: str): BinaryIO
+  }
+  enum StorageType {
+    INPUT
+    OUTPUT
+  }
+  class LocalStorage {
+    +upload_folder: Path
+    +output_folder: Path
+    +save_file(storage_type: StorageType, job_id: str, filename: str, file: BinaryIO): str
+    +open_file(storage_type: StorageType, job_id: str, filename: str): BinaryIO
+    +get_file_path(storage_type: StorageType, job_id: str, filename: str): Path
+  }
+  class SQLiteStore {
+    +db_path: Path
+    -_lock: Lock
+    +save_event(event: Event)
+    +save_job_snapshot(job: Job)
+    +save_task_snapshot(task: DistributedTask)
+    +list_events(limit: int): list[dict]
+    +list_jobs(limit: int): list[dict]
+    +get_job_details(job_id: str): dict | None
+    +get_task_details(job_id: str, task_id: str): dict | None
+    +list_results(limit: int): list[dict]
+  }
+  class WorkerDispatchError <<exception>> {
+    +status_code: int | None
+  }
+  class WorkerClient {
+    +assign_task(worker: WorkerNode, task: DistributedTask)
+  }
+
+  together {
+    class WorkerService {
+      +scheduler: Scheduler
+      +event_store: EventStore
+      +register_worker(worker_id: str, host: str, port: int): dict
+      +record_heartbeat(worker_id: str, status: str): dict
+    }
+    class JobService {
+      +state: MasterState
+      +scheduler: Scheduler
+      +storage: Storage
+      +event_store: EventStore
+      +persistence: SQLiteStore
+      +submit_job(code: str, exec_input: str, exec_output: str, files: list): dict
+      +get_job_status(job_id: str): dict
+      +get_job_and_task(job_id: str, task_id: str): tuple[Job, DistributedTask]
+      +validate_execution_token(task: DistributedTask, token: str)
+      +open_input_file(job_id: str, task_id: str, execution_token: str): tuple
+      +open_output_file(job_id: str, task_id: str): tuple
+      +record_task_result(...): dict
+    }
+    class DashboardService {
+      +state: MasterState
+      +scheduler: Scheduler
+      +persistence: SQLiteStore
+      +merged_jobs(): list[dict]
+      +status(): dict
+      +workers(): dict
+      +jobs(): dict
+      +job_details(job_id: str): dict
+      +results(limit: int): dict
+      +events(limit: int): dict
+    }
+  }
+
+  class MasterContainer <<dataclass>> {
+    +state: MasterState
+    +storage: StorageInterface
+    +persistence: SQLiteStore
+    +event_store: EventStore
+    +worker_client: WorkerClient
+    +scheduler: Scheduler
+    +worker_service: WorkerService
+    +job_service: JobService
+    +dashboard_service: DashboardService
+  }
+}
+
+package "worker" {
+  class Agent {
+    -_worker_id: str
+    -_host: str
+    -_public_host: str
+    -_port: int
+    -_m_host: str
+    -_m_port: int
+    -_status: WorkerStatus
+    +worker_id: str
+    +status: WorkerStatus
+    +master_url: str
+    +start()
+    +stop()
+    +try_assign_task(worker_id: str): str
+    +complete_task()
+    +handle_task(payload: DistributedTask)
+  }
+  class TaskRunner {
+    +master_url: str
+    +job_id: str
+    +task_id: str
+    +artifacts: TaskArtifacts
+    +worker_id: str
+    +headers: dict
+    +run()
+  }
+  class ArtifactsSchema <<pydantic>> {
+    +script_code: str
+    +internal_input_file: str
+    +exec_input_file: str
+    +exec_output_file: str
+    +internal_output_file: str
+  }
+  class AssignTaskReq <<pydantic>> {
+    +job_id: str
+    +task_id: str
+    +artifacts: ArtifactsSchema
+  }
+  class WorkerAPI {
+    +agent: Agent
+    +app: FastAPI
+  }
+}
+
+package "common.discovery" {
+  class MasterDiscoveryServer <<dataclass>> {
+    +master_host: str
+    +master_port: int
+    +public_host: str | None
+    +discovery_port: int
+    +start()
+    +stop()
+  }
+  class IPv4Interface <<dataclass>> {
+    +address: str
+    +netmask: str
+    +broadcast: str
+  }
+}
+
+DistributedTask *-- TaskArtifacts
+DistributedTask --> TaskStatus
+Job *-- "0..*" DistributedTask
+Job --> JobStatus
+WorkerNode --> WorkerStatus
+
+EventStore *-- "0..*" Event
+EventStore --> SQLiteStore : persiste eventos
+
+SchedulerPersistence <|.. SQLiteStore
+StorageInterface <|.. LocalStorage
+LocalStorage --> StorageType
+
+Scheduler --> EventStore
+Scheduler --> SchedulerPersistence
+Scheduler --> WorkerClient
+WorkerDispatchError <.. WorkerClient : lança
+
+WorkerService --> Scheduler
+WorkerService --> EventStore
+
+JobService --> MasterState
+JobService --> Scheduler
+JobService --> StorageInterface
+JobService --> EventStore
+JobService --> SQLiteStore
+
+DashboardService --> MasterState
+DashboardService --> Scheduler
+DashboardService --> SQLiteStore
+
+Agent ..> TaskRunner : cria
+WorkerAPI *-- Agent
+WorkerAPI ..> AssignTaskReq
+AssignTaskReq *-- ArtifactsSchema
+
+MasterDiscoveryServer ..> IPv4Interface
+@enduml

@@ -1,0 +1,32 @@
+# romankh3-raspberrypi-home-ecosystem-main.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. romankh3-raspberrypi-home-ecosystem-main
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/romankh3/raspberrypi-home-ecosystem/blob/f781b3b183f184ce77d1074289dc18148a57e5bc/schemas/main.puml
+..raw uri.. https://raw.githubusercontent.com/romankh3/raspberrypi-home-ecosystem/f781b3b183f184ce77d1074289dc18148a57e5bc/schemas/main.puml
+..local path.. test-data/romankh3-raspberrypi-home-ecosystem-main.puml
+..diagram type.. uml:class
+..from repository.. romankh3/raspberrypi-home-ecosystem
+..path in repository.. schemas/main.puml
+..commit.. f781b3b183f184ce77d1074289dc18148a57e5bc
+..license.. Apache-2.0
+..repository owner.. romankh3
+..retrieved.. 2026-12-14
+..sha256.. d0321b04e3dcfc9ecf45ebe60f6a01eebd62aec5028bdebf3b477a09ff35a6df
+..size bytes.. 543
+..uses feature.. hide-show
+..uses feature.. members
+..uses feature.. objects
+..uses feature.. title
+
+romankh3/raspberrypi-home-ecosystem ..has type.. Source Repository
+..uri.. https://github.com/romankh3/raspberrypi-home-ecosystem
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

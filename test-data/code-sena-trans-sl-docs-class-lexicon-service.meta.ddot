@@ -1,0 +1,42 @@
+# code-sena-trans-sl-docs-class-lexicon-service.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. code-sena-trans-sl-docs-class-lexicon-service
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/code-sena/trans-sl-docs/blob/81cee1db058ad470bc02ddca9fcc2332c8b88f51/08-uml/diagrams/source/class-lexicon-service.puml
+..raw uri.. https://raw.githubusercontent.com/code-sena/trans-sl-docs/81cee1db058ad470bc02ddca9fcc2332c8b88f51/08-uml/diagrams/source/class-lexicon-service.puml
+..local path.. test-data/code-sena-trans-sl-docs-class-lexicon-service.puml
+..diagram type.. uml:class
+..from repository.. code-sena/trans-sl-docs
+..path in repository.. 08-uml/diagrams/source/class-lexicon-service.puml
+..commit.. 81cee1db058ad470bc02ddca9fcc2332c8b88f51
+..license.. MIT
+..copyright holder.. Jesus Ariel Gonzalez Bonilla
+..repository owner.. code-sena
+..retrieved.. 2026-12-14
+..sha256.. ec37d0a8ca5c487d46974d30172435cb23c909be7f5d9094e695f290e4c040d4
+..size bytes.. 16506
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+code-sena/trans-sl-docs ..has type.. Source Repository
+..uri.. https://github.com/code-sena/trans-sl-docs
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

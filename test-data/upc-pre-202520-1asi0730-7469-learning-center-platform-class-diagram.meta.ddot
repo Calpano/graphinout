@@ -1,0 +1,37 @@
+# upc-pre-202520-1asi0730-7469-learning-center-platform-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. upc-pre-202520-1asi0730-7469-learning-center-platform-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/upc-pre-202520-1asi0730-7469/learning-center-platform/blob/12b180af123846a4433b7204c1a9528c3c817719/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/upc-pre-202520-1asi0730-7469/learning-center-platform/12b180af123846a4433b7204c1a9528c3c817719/docs/class-diagram.puml
+..local path.. test-data/upc-pre-202520-1asi0730-7469-learning-center-platform-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. upc-pre-202520-1asi0730-7469/learning-center-platform
+..path in repository.. docs/class-diagram.puml
+..commit.. 12b180af123846a4433b7204c1a9528c3c817719
+..license.. MIT
+..copyright holder.. Web Applications Development Team
+..repository owner.. upc-pre-202520-1asi0730-7469
+..retrieved.. 2026-12-14
+..sha256.. b06e4eecdfc05d86a653c369ec0c833c5d156fe62bb1758a5edc4294ee594fe4
+..size bytes.. 13205
+..uses feature.. comments
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. records
+
+upc-pre-202520-1asi0730-7469/learning-center-platform ..has type.. Source Repository
+..uri.. https://github.com/upc-pre-202520-1asi0730-7469/learning-center-platform
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

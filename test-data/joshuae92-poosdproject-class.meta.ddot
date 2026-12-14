@@ -1,0 +1,40 @@
+# joshuae92-poosdproject-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. joshuae92-poosdproject-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/JoshuaE92/PoosdProject/blob/702171fca830090d050cbe0d1beda38630797ebf/docs/uml/class.puml
+..raw uri.. https://raw.githubusercontent.com/JoshuaE92/PoosdProject/702171fca830090d050cbe0d1beda38630797ebf/docs/uml/class.puml
+..local path.. test-data/joshuae92-poosdproject-class.puml
+..diagram type.. uml:class
+..from repository.. JoshuaE92/PoosdProject
+..path in repository.. docs/uml/class.puml
+..commit.. 702171fca830090d050cbe0d1beda38630797ebf
+..license.. MIT
+..copyright holder.. Joshua Estime
+..repository owner.. JoshuaE92
+..retrieved.. 2026-12-14
+..sha256.. 2e630e05c9bea9f5f6f7f687d4b101761aa555e390ddaa84740aec69fabfde11
+..size bytes.. 3058
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. hide-show
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+JoshuaE92/PoosdProject ..has type.. Source Repository
+..uri.. https://github.com/JoshuaE92/PoosdProject
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

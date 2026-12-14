@@ -1,0 +1,42 @@
+# ualberta-pandas-cmput301f26pandas-uml.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. ualberta-pandas-cmput301f26pandas-uml
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/ualberta-pandas/CMPUT301F26pandas/blob/72f78c3a58beda6f133368d81e2917d81bf29a7b/doc/UML.puml
+..raw uri.. https://raw.githubusercontent.com/ualberta-pandas/CMPUT301F26pandas/72f78c3a58beda6f133368d81e2917d81bf29a7b/doc/UML.puml
+..local path.. test-data/ualberta-pandas-cmput301f26pandas-uml.puml
+..diagram type.. uml:class
+..from repository.. ualberta-pandas/CMPUT301F26pandas
+..path in repository.. doc/UML.puml
+..commit.. 72f78c3a58beda6f133368d81e2917d81bf29a7b
+..license.. Apache-2.0
+..copyright holder.. pandas
+..repository owner.. ualberta-pandas
+..retrieved.. 2026-12-14
+..sha256.. 1feaf97a52a6b5d25bd2e338ab4294537ca843657efc73f8551c61b5a3fc1add
+..size bytes.. 20894
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+ualberta-pandas/CMPUT301F26pandas ..has type.. Source Repository
+..uri.. https://github.com/ualberta-pandas/CMPUT301F26pandas
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

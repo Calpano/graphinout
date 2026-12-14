@@ -1,0 +1,41 @@
+# 1201416-fluid-domainmodel.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. 1201416-fluid-domainmodel
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/1201416/Fluid/blob/b7298960512ada0963554100fcfe35b3a943c537/docs/Domain%20Model/DomainModel.puml
+..raw uri.. https://raw.githubusercontent.com/1201416/Fluid/b7298960512ada0963554100fcfe35b3a943c537/docs/Domain%20Model/DomainModel.puml
+..local path.. test-data/1201416-fluid-domainmodel.puml
+..diagram type.. uml:class
+..from repository.. 1201416/Fluid
+..path in repository.. docs/Domain Model/DomainModel.puml
+..commit.. b7298960512ada0963554100fcfe35b3a943c537
+..license.. MIT
+..copyright holder.. Filipe Santos
+..repository owner.. 1201416
+..retrieved.. 2026-12-14
+..sha256.. b093e22a40be28a54a8f13d8b86c033e8294fafdb966bbaa881234b3695bc1e1
+..size bytes.. 1396
+..uses feature.. cardinalities
+..uses feature.. entities
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+1201416/Fluid ..has type.. Source Repository
+..uri.. https://github.com/1201416/Fluid
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

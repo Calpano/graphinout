@@ -1,0 +1,36 @@
+# consensusj-consensusj-clientclasses.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. consensusj-consensusj-clientclasses
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/ConsensusJ/consensusj/blob/72378e0603361945adae29311fbf10df122d8b20/doc/puml/ClientClasses.puml
+..raw uri.. https://raw.githubusercontent.com/ConsensusJ/consensusj/72378e0603361945adae29311fbf10df122d8b20/doc/puml/ClientClasses.puml
+..local path.. test-data/consensusj-consensusj-clientclasses.puml
+..diagram type.. uml:class
+..from repository.. ConsensusJ/consensusj
+..path in repository.. doc/puml/ClientClasses.puml
+..commit.. 72378e0603361945adae29311fbf10df122d8b20
+..license.. Apache-2.0
+..repository owner.. ConsensusJ
+..retrieved.. 2026-12-14
+..sha256.. fef7bfa5aabe4e91c953a6abda01691e11c4021eaa4cea35eceed4ae7dbc84b9
+..size bytes.. 1376
+..uses feature.. abstract-classes
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+ConsensusJ/consensusj ..has type.. Source Repository
+..uri.. https://github.com/ConsensusJ/consensusj
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

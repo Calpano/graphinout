@@ -1,0 +1,36 @@
+# ma3u-minimumviablehealthdataspacev2-graph-schema.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. ma3u-minimumviablehealthdataspacev2-graph-schema
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/aed8370f61a959c9b13d71f48a7ad9f88b67b97c/docs/architecture/diagrams/graph-schema.puml
+..raw uri.. https://raw.githubusercontent.com/ma3u/MinimumViableHealthDataspacev2/aed8370f61a959c9b13d71f48a7ad9f88b67b97c/docs/architecture/diagrams/graph-schema.puml
+..local path.. test-data/ma3u-minimumviablehealthdataspacev2-graph-schema.puml
+..diagram type.. uml:class
+..from repository.. ma3u/MinimumViableHealthDataspacev2
+..path in repository.. docs/architecture/diagrams/graph-schema.puml
+..commit.. aed8370f61a959c9b13d71f48a7ad9f88b67b97c
+..license.. Apache-2.0
+..repository owner.. ma3u
+..retrieved.. 2026-12-14
+..sha256.. 4f0258b50dfad6aa2b732fd03115d234e8cf51a3c6ff1026f57eb147efae32b3
+..size bytes.. 2583
+..uses feature.. entities
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. skinparam
+..uses feature.. title
+
+ma3u/MinimumViableHealthDataspacev2 ..has type.. Source Repository
+..uri.. https://github.com/ma3u/MinimumViableHealthDataspacev2
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

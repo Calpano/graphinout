@@ -1,0 +1,41 @@
+# ararobo-gn10-can-class_simplified.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. ararobo-gn10-can-class_simplified
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/ararobo/gn10-can/blob/54367e581b1704e83e00bcf79249b42c37ea4c92/uml/class_simplified.pu
+..raw uri.. https://raw.githubusercontent.com/ararobo/gn10-can/54367e581b1704e83e00bcf79249b42c37ea4c92/uml/class_simplified.pu
+..local path.. test-data/ararobo-gn10-can-class_simplified.puml
+..diagram type.. uml:class
+..from repository.. ararobo/gn10-can
+..path in repository.. uml/class_simplified.pu
+..commit.. 54367e581b1704e83e00bcf79249b42c37ea4c92
+..license.. Apache-2.0
+..repository owner.. ararobo
+..retrieved.. 2026-12-14
+..sha256.. 61ef985646edcba59a4e8a36b7cfe14271c860de84c1c7533bb5d391448177c0
+..size bytes.. 2553
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. stereotypes
+..uses feature.. structs
+..uses feature.. title
+
+ararobo/gn10-can ..has type.. Source Repository
+..uri.. https://github.com/ararobo/gn10-can
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

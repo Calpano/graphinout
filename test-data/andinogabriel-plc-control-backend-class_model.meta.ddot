@@ -1,0 +1,39 @@
+# andinogabriel-plc-control-backend-class_model.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. andinogabriel-plc-control-backend-class_model
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/andinogabriel/plc-control-backend/blob/074f3b3399fc95f6d88c9d444cf45a91c8c9ad21/docs/uml/class_model.puml
+..raw uri.. https://raw.githubusercontent.com/andinogabriel/plc-control-backend/074f3b3399fc95f6d88c9d444cf45a91c8c9ad21/docs/uml/class_model.puml
+..local path.. test-data/andinogabriel-plc-control-backend-class_model.puml
+..diagram type.. uml:class
+..from repository.. andinogabriel/plc-control-backend
+..path in repository.. docs/uml/class_model.puml
+..commit.. 074f3b3399fc95f6d88c9d444cf45a91c8c9ad21
+..license.. MIT
+..copyright holder.. Gabriel Andino
+..repository owner.. andinogabriel
+..retrieved.. 2026-12-14
+..sha256.. 9419dad7bc339ceb4682a620818da99eff5cd604a8214188b488adb48e937c86
+..size bytes.. 2120
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+andinogabriel/plc-control-backend ..has type.. Source Repository
+..uri.. https://github.com/andinogabriel/plc-control-backend
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

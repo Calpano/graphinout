@@ -1,0 +1,103 @@
+= PlantUML Class Diagram Test Data
+:toc:
+
+195 real-world PlantUML class diagrams, collected from 195 public GitHub repositories, as test inputs for the PlantUML reader (`reader-plantuml`).
+
+[[contents]]
+== What is in here
+
+.Files
+`<owner>-<repo>-<basename>.puml`:: The PlantUML source, byte-for-byte as fetched from GitHub.
+  Lowercased, with unsafe characters replaced by `-`.
+  The original extension (`.puml`, `.plantuml`, `.pu`, `.uml`, `.wsd`, `.txt`, ...) is replaced by `.puml`.
+`<owner>-<repo>-<basename>.meta.ddot`:: Provenance and licence of that file, in link:https://ddot.it/[ddot.it] syntax.
+  It holds the permanent commit-pinned URL (`uri`, a `blob/<sha>` URL, plus `raw uri`), the repository, the path in the repository, the commit, the repository's licence as an SPDX id, the copyright holder (when the repository's licence file names one), the repository owner, the retrieval date, the SHA-256 of the content, and the features the diagram uses.
+  The format follows the per-file manifests of the buml PlantUML corpus (`buml/corpus/files/dNNNN.ddot`).
+
+These files are third-party content.
+Each stays under the licence of the repository it came from, as recorded in its `.meta.ddot`; nothing here is re-licensed.
+
+[[collection]]
+== How it was collected
+
+Fetched on 2026-12-14.
+
+.Steps
+. GitHub code search (`gh api search/code`, 66 queries, 96 result pages of up to 100 hits) found 6,224 candidate files in 4,390 repositories.
+. Files already in the buml corpora (`buml/corpus/index.jsonl`, `buml/corpus-github*/`) were excluded by repository and path.
+. Each repository's licence was read with GitHub's licence detection (GraphQL `licenseInfo`).
+  Repositories with no detected licence (2,581) or an unrecognised one (`NOASSERTION`, 207) were skipped.
+. Up to 4 candidates per licensed repository were downloaded from the commit-pinned raw URL (2,086 files).
+. Each file was parsed with PlantUML itself (`plantuml-mit` 1.2026.10, `PLANTUML_SECURITY_PROFILE=SANDBOX`), via `SourceStringReader.getBlocks()` / `getDiagram()`.
+  A file qualified when at least one `@startuml` block parsed to `net.sourceforge.plantuml.classdiagram.ClassDiagram`.
+. Duplicates (by SHA-256 and by whitespace-insensitive hash, also against the buml corpora) were removed.
+. 200 files were then chosen greedily: at most one file per repository and two repositories per owner, an even spread over four size bands, rare features weighted up, permissive licences preferred.
+. The 5 files under a GPL-family licence (`GPL-3.0`, `LGPL-2.1`, `AGPL-3.0`) were then removed again, leaving 195.
+
+.Search queries (all with `per_page=100`)
+* `"@startuml" class extension:puml`, split by `size:` into `<600`, `600..1000`, `1000..1500`, `<1500`, `1500..5000`, `2500..4000`, `4000..7000`, `>5000`, `7000..15000`, `>15000`
+* `class "@startuml"` with `extension:plantuml`, `extension:pu`, `extension:iuml`, `extension:wsd`, `extension:txt`
+* `"abstract class"` with `extension:puml`, `extension:pu`, `extension:plantuml`, `extension:iuml`
+* `interface implements`, `enum class`, `"@startuml" enum`, `package class`, `namespace class`, `class extends`, `struct class`, `exception class`, `protocol class`, `diamond class`, `dataclass`, `metaclass` (each with `extension:puml`)
+* `"namespaceSeparator"`, `"hide empty members"`, `"hide circle"`, `"hide members"`, `"show methods"`, `"note on link"`
+* `"class" "<<Entity>>"`, `"note" "class" "end note"`, `"object" "@startuml"`, `object map "@startuml"`, `entity "@startuml" "}|"`, `"annotation" class`, `"association" class`, `"List<" class`, `"\"1\"" "\"*\"" class`, `"()-" class`
+* `"skinparam class"`, `"<style>" class`, `"!theme" class`, `"linetype ortho" class`, `"left to right direction" class`, `"together {"`, `"{static}"`, `"{abstract}"`
+* `package "<<Frame>>"`, `package "<<Rectangle>>" class`, `"class diagram"`, `"title Class Diagram"`, `"domain model" class`
+
+[[dropped]]
+== What was left out
+
+.Of the 2,086 downloaded candidates
+* 356 parse to another diagram type (sequence, component, use case, ...).
+* 114 use `!include` or `!import`.
+* 67 are rejected by PlantUML: the whole file (56) or one of its blocks (11) is a `PSystemError`.
+* 102 duplicate another candidate; 3 duplicate a file in the buml corpora.
+* 70 are not plain PlantUML files (Markdown, AsciiDoc or reStructuredText with an embedded diagram).
+* 44 have fewer than two elements.
+* 2 made PlantUML throw.
+* 1,128 valid class diagrams were not needed: repository cap, or their features were already well covered.
+
+[[licences]]
+== Licences
+
+[cols="2,>1",options="header"]
+|===
+| SPDX id | Files
+
+| `MIT` | 134
+| `Apache-2.0` | 42
+| `BSD-3-Clause` | 6
+| `BSD-2-Clause` | 3
+| `BSL-1.0` | 2
+| `EPL-2.0` | 2
+| `MPL-2.0` | 2
+| `Unlicense` | 1
+| `CC0-1.0` | 1
+| `Zlib` | 1
+| `0BSD` | 1
+|===
+
+No file is under a GPL-family licence.
+`EPL-2.0` and `MPL-2.0` are weak, file-level copyleft: the files may be redistributed unchanged, under their licence.
+
+The licence is GitHub's detection for the repository's root licence file, a starting point for a licence review and not a legal opinion.
+148 of the 195 manifests name a copyright holder taken from that licence file; the others record only the repository owner.
+
+[[features]]
+== Coverage
+
+.Sizes
+* 201 bytes to 72 KB, median 2.5 KB.
+* Four size bands with about 49 files each: under 800 bytes, 800 to 2,500, 2,500 to 8,000, and over 8,000.
+* Up to 198 elements in one diagram, median 14.
+* All files are class diagrams only.
+* 9 files hold several diagrams.
+
+.Features (files using it), from the PlantUML model plus a few source patterns
+* members 171, packages 136 (nested 70, `namespace` 25, dotted names 26, `set separator` 16, links to packages 32)
+* link labels 123, cardinalities 91, association classes 12, association diamonds 5
+* interfaces 97, abstract classes 81, enums 70, entities 22, structs 14, annotations 11, protocols 4, exceptions 3, metaclasses 5, dataclasses 2, records 2
+* stereotypes 93 (declared with `stereotype` 3), generics 38, `{static}`/`{abstract}` modifiers 65
+* notes 64, objects 18, maps 4, JSON 1, circles 6, lollipops 4
+* `skinparam` 106, `!theme` 26, `<style>` 9, `hide`/`show`/`remove` 68, `together` 15, `left to right direction` 28, `title` 83
+* preprocessor variables or `!define`/`!function` 13, comments 114

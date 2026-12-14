@@ -1,0 +1,36 @@
+# kenba-via-ellipsoid-cpp-ellipsoid_class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. kenba-via-ellipsoid-cpp-ellipsoid_class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/kenba/via-ellipsoid-cpp/blob/1df311edd681d4d9a83ce76c2341a24344f37660/docs/uml/ellipsoid_class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/kenba/via-ellipsoid-cpp/1df311edd681d4d9a83ce76c2341a24344f37660/docs/uml/ellipsoid_class_diagram.puml
+..local path.. test-data/kenba-via-ellipsoid-cpp-ellipsoid_class_diagram.puml
+..diagram type.. uml:class
+..from repository.. kenba/via-ellipsoid-cpp
+..path in repository.. docs/uml/ellipsoid_class_diagram.puml
+..commit.. 1df311edd681d4d9a83ce76c2341a24344f37660
+..license.. MIT
+..copyright holder.. Ken Barker
+..repository owner.. kenba
+..retrieved.. 2026-12-14
+..sha256.. f04ba3d135e3bdd076b03fb27d4bc3ab6e530837a810cabba13203a6949f1ab9
+..size bytes.. 1482
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. separator
+
+kenba/via-ellipsoid-cpp ..has type.. Source Repository
+..uri.. https://github.com/kenba/via-ellipsoid-cpp
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

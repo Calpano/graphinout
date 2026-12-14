@@ -1,0 +1,38 @@
+# amoschangh-unipotato-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. amoschangh-unipotato-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/amoschanGH/unipotato/blob/a466c80446a868b5ea9cae6f34ff6114a9be648d/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/amoschanGH/unipotato/a466c80446a868b5ea9cae6f34ff6114a9be648d/class-diagram.puml
+..local path.. test-data/amoschangh-unipotato-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. amoschanGH/unipotato
+..path in repository.. class-diagram.puml
+..commit.. a466c80446a868b5ea9cae6f34ff6114a9be648d
+..license.. Apache-2.0
+..repository owner.. amoschanGH
+..retrieved.. 2026-12-14
+..sha256.. ab4ff0d71efcec2b8a346fb321110f424fb403171cac9a90113e779e8e822a4f
+..size bytes.. 4992
+..uses feature.. comments
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+amoschanGH/unipotato ..has type.. Source Repository
+..uri.. https://github.com/amoschanGH/unipotato
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

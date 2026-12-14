@@ -1,0 +1,33 @@
+# data-niklas-maerklin-can-http-service-abstractmfxmessage.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. data-niklas-maerklin-can-http-service-abstractmfxmessage
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/data-niklas/maerklin-can-http-service/blob/33e8ec48f814c8423a65a4c30eedc72ee2fd3bf8/doc/gen/out/AbstractMfxMessage.puml
+..raw uri.. https://raw.githubusercontent.com/data-niklas/maerklin-can-http-service/33e8ec48f814c8423a65a4c30eedc72ee2fd3bf8/doc/gen/out/AbstractMfxMessage.puml
+..local path.. test-data/data-niklas-maerklin-can-http-service-abstractmfxmessage.puml
+..diagram type.. uml:class
+..from repository.. data-niklas/maerklin-can-http-service
+..path in repository.. doc/gen/out/AbstractMfxMessage.puml
+..commit.. 33e8ec48f814c8423a65a4c30eedc72ee2fd3bf8
+..license.. MIT
+..copyright holder.. data-niklas
+..repository owner.. data-niklas
+..retrieved.. 2026-12-14
+..sha256.. 620ed671eb97155a94ee0db93fec2b603eb2457e614f051496c1b827430b768e
+..size bytes.. 738
+..uses feature.. abstract-classes
+..uses feature.. members
+..uses feature.. skinparam
+..uses feature.. style
+
+data-niklas/maerklin-can-http-service ..has type.. Source Repository
+..uri.. https://github.com/data-niklas/maerklin-can-http-service
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

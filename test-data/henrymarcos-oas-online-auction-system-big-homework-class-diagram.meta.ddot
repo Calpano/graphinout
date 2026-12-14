@@ -1,0 +1,43 @@
+# henrymarcos-oas-online-auction-system-big-homework-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. henrymarcos-oas-online-auction-system-big-homework-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/HenryMarcos/OAS-Online-Auction-System-Big-Homework/blob/20ab13d81e73454c13e7025736dffdb38a533204/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/HenryMarcos/OAS-Online-Auction-System-Big-Homework/20ab13d81e73454c13e7025736dffdb38a533204/docs/class-diagram.puml
+..local path.. test-data/henrymarcos-oas-online-auction-system-big-homework-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. HenryMarcos/OAS-Online-Auction-System-Big-Homework
+..path in repository.. docs/class-diagram.puml
+..commit.. 20ab13d81e73454c13e7025736dffdb38a533204
+..license.. MIT
+..copyright holder.. HenryMarcos
+..repository owner.. HenryMarcos
+..retrieved.. 2026-12-14
+..sha256.. 3bd8a39d549872b513f3807eb74a8c0735f4182d8e1164f0d830b5d4563068ee
+..size bytes.. 9131
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. title
+..uses feature.. together
+
+HenryMarcos/OAS-Online-Auction-System-Big-Homework ..has type.. Source Repository
+..uri.. https://github.com/HenryMarcos/OAS-Online-Auction-System-Big-Homework
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html
