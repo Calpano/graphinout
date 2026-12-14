@@ -152,7 +152,7 @@ class PlantUmlReaderTest {
         assertThat(prop(node(doc, "infra").jsonValue(), PlantUmlReader.PROP_STEREOTYPE)).isEqualTo("Layer");
 
         String out = roundtrip(puml);
-        assertThat(out).contains("package \"Domain Model\" as dom <<Frame>> {");
+        assertThat(out).contains("frame \"Domain Model\" as dom {");
         assertThat(out).contains("package infra <<Layer>> {");
         assertThat(out).contains("App --> dom");
         assertThat(tree(read(out))).isEqualTo(tree(doc));
@@ -286,9 +286,9 @@ class PlantUmlReaderTest {
         assertThat(edges).containsExactly(
                 "association[Course, Enrollment:association-class, Student]",
                 "association[Course, Grade:association-class, Student]");
-        // CJ endpoints are unordered: the ends come back sorted
+        // CJ endpoints are unordered: the order written is kept as data
         String out = roundtrip(puml);
-        assertThat(out).contains("(Course, Student) .. Enrollment");
+        assertThat(out).contains("(Student, Course) .. Enrollment");
     }
 
     /** Each edge as {@code type src[:port] -> tgt (style)}, sorted. */

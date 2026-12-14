@@ -92,10 +92,18 @@ public class PlantUmlReader implements GioReader {
     public static final String PROP_CARD_TO = "card-to";
 
     /** A generic node-data member line: {@code key = value} (the encoding {@link PlantUmlWriter} uses for CJ data). */
-    private static final Pattern DATA_MEMBER = Pattern.compile("^([A-Za-z_][\\w:.-]*)\\s*=\\s*(.*)$");
+    private static final Pattern DATA_MEMBER = Pattern.compile("^([A-Za-z_][\\w:.-]*) = (.*)$");
 
     /** A relationship stereotype label {@code «type»} carrying an arbitrary CJ edge type. */
     private static final Pattern STEREOTYPE = Pattern.compile("^[«<]{1,2}(.*?)[»>]{1,2}$");
+
+    /** The end decorations a UML relationship name stands for. */
+    private static final Set<String> PLAIN_DECORS = Set.of("NONE", "ARROW", "EXTENDS", "COMPOSITION", "AGGREGATION",
+            "CROWFOOT", "PLUS", "NOT_NAVIGABLE", "PARENTHESIS");
+
+    /** The UML relationship names, as edge types. */
+    private static final Set<String> UML_NAMES = Set.of("association", "dependency", "generalization", "realization",
+            "composition", "aggregation", "crowfoot", "nested", "not-navigable");
 
     /** Entities that are no nodes of their own. */
     private static final Set<String> NOT_NODES = Set.of(PumlEntity.LOLLIPOP, PumlEntity.ASSOCIATION_POINT,
@@ -186,7 +194,9 @@ public class PlantUmlReader implements GioReader {
         /** The ports of each node: the parts links start or end at. */
         private final Map<PumlEntity, Set<String>> ports = new IdentityHashMap<>();
         /** Notes on members ({@code note left of A::m}), by the entity they note. */
-        private final Map<PumlEntity, Map<String, String>> memberNotes = new IdentityHashMap<>();
+        private final Map<PumlEntity, List<PumlMember>> memberNotes = new IdentityHashMap<>();
+        /** The notes on members written at the top, while their class is in a package. */
+        private final Set<PumlMember> topNotes = Collections.newSetFromMap(new IdentityHashMap<>());
 
         DiagramEmitter(ICjStream cjStream, PumlDiagram d) {
             this.cjStream = cjStream;
@@ -225,16 +235,18 @@ public class PlantUmlReader implements GioReader {
                 if (tips != null) {
                     PumlEntity owner = tips == link.end1.entity ? link.end2.entity : link.end1.entity;
                     for (PumlMember tip : tips.members) {
-                        memberNotes.computeIfAbsent(owner, k -> new LinkedHashMap<>()).put(tip.name, tip.text);
+                        memberNotes.computeIfAbsent(owner, k -> new ArrayList<>()).add(tip);
+                        if (tips.parent() == null && owner.parent() != null) {
+                            topNotes.add(tip);
+                        }
                     }
                 }
             }
 
             // the edges
             List<Runnable> edges = new ArrayList<>();
-            // `(A, B) .. C`: a point with solid links to A and B and a dashed one to C
-            Map<PumlEntity, List<PumlEntity>> associationEnds = new LinkedHashMap<>();
-            Map<PumlEntity, List<PumlEntity>> associationClasses = new LinkedHashMap<>();
+            // `(A, B) .. C`: a point with links to A and B (the halves of the link A-B) and one to C
+            Map<PumlEntity, Map<String, PumlLink>> associations = new LinkedHashMap<>();
             for (PumlLink link : d.links) {
                 PumlEntity e1 = link.end1.entity;
                 PumlEntity e2 = link.end2.entity;
@@ -250,9 +262,10 @@ public class PlantUmlReader implements GioReader {
                         continue; // two association classes on one association: only layout
                     }
                     PumlEntity point = isPoint(e1) ? e1 : e2;
-                    PumlEntity other = point == e1 ? e2 : e1;
-                    boolean dashed = "DASHED".equals(link.line);
-                    (dashed ? associationClasses : associationEnds).computeIfAbsent(point, k -> new ArrayList<>()).add(other);
+                    String part = link.data.get(PumlLink.PART);
+                    if (part != null) {
+                        associations.computeIfAbsent(point, k -> new LinkedHashMap<>()).put(part, link);
+                    }
                     continue;
                 }
                 if (!ids.containsKey(e1) || !ids.containsKey(e2)) {
@@ -269,11 +282,13 @@ public class PlantUmlReader implements GioReader {
             for (Runnable edge : edges) {
                 edge.run();
             }
-            associationEnds.forEach((point, ends) -> {
-                List<PumlEntity> classes = associationClasses.getOrDefault(point, List.of());
-                if (ends.size() == 2 && classes.size() == 1 && ids.containsKey(ends.get(0)) && ids.containsKey(ends.get(1))
-                        && ids.containsKey(classes.getFirst())) {
-                    emitAssociationClass(ids.get(ends.get(0)), ids.get(ends.get(1)), ids.get(classes.getFirst()));
+            associations.forEach((point, parts) -> {
+                PumlLink end1 = parts.get("end1");
+                PumlLink end2 = parts.get("end2");
+                PumlLink cls = parts.get("class");
+                if (end1 != null && end2 != null && cls != null && ids.containsKey(end1.end1.entity)
+                        && ids.containsKey(end2.end2.entity) && ids.containsKey(isPoint(cls.end1.entity) ? cls.end2.entity : cls.end1.entity)) {
+                    emitAssociationClass(end1, end2, cls);
                 } else {
                     reportWarn("Skipping an association class without two ends and one class");
                 }
@@ -371,13 +386,21 @@ public class PlantUmlReader implements GioReader {
                 if (e.json != null) {
                     node.addProperty("plantuml:json", e.json);
                 }
-                Map<String, String> notes = memberNotes.get(e);
+                List<PumlMember> notes = memberNotes.get(e);
                 if (notes != null) {
-                    node.dataMutable(data -> {
+                    // `note left of A::m`: each as {side, member, text}
+                    IJsonArrayMutable list = IJsonFactory.INSTANCE.createArrayMutable();
+                    for (PumlMember tip : notes) {
                         IJsonObjectMutable o = IJsonFactory.INSTANCE.createObjectMutable();
-                        notes.forEach(o::add);
-                        data.add("plantuml:member-notes", o);
-                    });
+                        o.add("side", tip.type == null ? "right" : tip.type);
+                        o.add("member", tip.name);
+                        o.add("text", tip.text);
+                        if (topNotes.contains(tip)) {
+                            o.add("top", true); // written at the top, not in the class's package
+                        }
+                        list.add(o);
+                    }
+                    node.dataMutable(data -> data.add("plantuml:member-notes", list));
                 }
             }
             cjStream.nodeStart(node);
@@ -396,7 +419,8 @@ public class PlantUmlReader implements GioReader {
                 if (PumlMember.TIP.equals(m.kind)) {
                     continue;
                 }
-                if (PumlMember.FIELD.equals(m.kind) && m.visibility == null && !m.isStatic && !m.isAbstract) {
+                if (PumlMember.FIELD.equals(m.kind) && m.visibility == null && !m.isStatic && !m.isAbstract
+                        && !"ENUM".equals(e.kind)) {
                     Matcher dm = DATA_MEMBER.matcher(m.text.strip());
                     if (dm.matches()) {
                         node.addProperty(dm.group(1), dm.group(2));
@@ -503,15 +527,54 @@ public class PlantUmlReader implements GioReader {
             return byShortName != null ? byShortName : name;
         }
 
-        /** {@code (a, b) .. c}: one undirected association a, b, whose third endpoint c is typed {@value #ASSOCIATION_CLASS}. */
-        private void emitAssociationClass(String a, String b, String c) {
+        /**
+         * {@code (a, b) .. c}: one undirected association a, b, whose third endpoint c is typed
+         * {@value #ASSOCIATION_CLASS}. What the link a-b had (cardinalities, end shapes, label, dashes) is
+         * {@code plantuml:couple-*} data; the link to c, if other than {@code ..}, {@code plantuml:class-*} data.
+         */
+        private void emitAssociationClass(PumlLink end1, PumlLink end2, PumlLink cls) {
+            String a = ids.get(end1.end1.entity);
+            String b = ids.get(end2.end2.entity);
+            boolean classSecond = isPoint(cls.end1.entity); // `(a, b) .. c`, else `c .. (a, b)`
+            PumlLink.End classEnd = classSecond ? cls.end2 : cls.end1;
+            PumlLink.End pointEnd = classSecond ? cls.end1 : cls.end2;
+            String c = ids.get(classEnd.entity);
             var edge = cjStream.createEdgeChunk();
             edge.addEndpoint(ep -> ep.node(a).direction(CjDirection.UNDIR));
             edge.addEndpoint(ep -> ep.node(b).direction(CjDirection.UNDIR));
             edge.addEndpoint(ep -> ep.node(c).direction(CjDirection.UNDIR).type(ASSOCIATION_CLASS));
             edge.edgeType(ICjElementType.of("association"));
+            edge.addProperty("plantuml:couple-a", a); // the order written: CJ keeps none
+            edge.addProperty("plantuml:couple-b", b);
+            put(edge, "plantuml:couple-card-a", blankToNull(end1.end1.label));
+            put(edge, "plantuml:couple-card-b", blankToNull(end2.end2.label));
+            putDecor(edge, "plantuml:couple-decor-a", end1.end1.decoration);
+            putDecor(edge, "plantuml:couple-decor-b", end2.end2.decoration);
+            put(edge, "plantuml:couple-label", displayText(end1.label));
+            if (!"SOLID".equals(end1.line)) {
+                edge.addProperty("plantuml:couple-line", end1.line);
+            }
+            boolean plainClassLink = "NONE".equals(pointEnd.decoration) && "NONE".equals(classEnd.decoration)
+                    && classEnd.label == null && cls.label == null;
+            if (!classSecond && !plainClassLink) {
+                // which way round only matters with ends: PlantUML turns a plain one around at a second association
+                edge.addProperty("plantuml:class-first", "true");
+            }
+            putDecor(edge, "plantuml:class-decor-point", pointEnd.decoration);
+            putDecor(edge, "plantuml:class-decor-class", classEnd.decoration);
+            put(edge, "plantuml:class-card", blankToNull(classEnd.label));
+            put(edge, "plantuml:class-label", displayText(cls.label));
+            if (!"DASHED".equals(cls.line)) {
+                edge.addProperty("plantuml:class-line", cls.line);
+            }
             cjStream.edgeStart(edge);
             cjStream.edgeEnd();
+        }
+
+        private void putDecor(ICjHasDataMutable edge, String key, String decoration) {
+            if (!"NONE".equals(decoration)) {
+                edge.addProperty(key, decoration);
+            }
         }
 
         /**
@@ -597,8 +660,15 @@ public class PlantUmlReader implements GioReader {
                     nav = "undirected";
                 }
             }
+            if (undirected && endKey(target).compareTo(endKey(source)) < 0) {
+                // CJ keeps no order between the ends of an undirected edge: they come back sorted. So they go out
+                // sorted, and what is written at an end (cardinality, role, qualifier) stays at that end
+                PumlLink.End swap = source;
+                source = target;
+                target = swap;
+            }
             String predicate = name != null ? name : type;
-            String line = name != null && !"association".equals(type) ? type : null;
+            String line = name != null && (!"association".equals(type) || UML_NAMES.contains(name)) ? type : null;
 
             PumlLink.End from = source;
             PumlLink.End to = target;
@@ -625,12 +695,28 @@ public class PlantUmlReader implements GioReader {
             if (link.hidden) {
                 edge.addProperty("plantuml:hidden", "true"); // only for the layout
             }
-            if (from == link.end2) {
+            if (!PLAIN_DECORS.contains(from.decoration)) {
+                edge.addProperty("plantuml:decor-from", from.decoration); // an end PlantUML draws, UML has no name for
+            }
+            if (!PLAIN_DECORS.contains(to.decoration)) {
+                edge.addProperty("plantuml:decor-to", to.decoration);
+            }
+            if (dashed && !"dependency".equals(type) && !"realization".equals(type)) {
+                edge.addProperty("plantuml:dashed", "true"); // a dashed composition, aggregation, ...
+            }
+            if (stereotypeType != null && !stereotypeType.isEmpty()) {
+                edge.addProperty("plantuml:label-stereotype", "true"); // the type was written as `: <<type>>`
+            }
+            if (from == link.end2 && !undirected) {
                 edge.addProperty("plantuml:reversed", "true"); // written from the target to the source
             }
             linkPresentation(edge, link);
             cjStream.edgeStart(edge);
             cjStream.edgeEnd();
+        }
+
+        private String endKey(PumlLink.End end) {
+            return ids.get(end.entity) + (end.port == null ? "" : "\u0000" + end.port.strip());
         }
 
         /** The arrow's layout and look: direction, length, line options, color, url, label direction, note. */

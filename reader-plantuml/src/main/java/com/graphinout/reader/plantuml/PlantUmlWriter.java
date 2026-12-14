@@ -60,6 +60,11 @@ public class PlantUmlWriter implements GioWriter {
     private static final java.util.Set<String> DECORATED = java.util.Set.of(
             "generalization", "realization", "composition", "aggregation", "crowfoot", "nested", "not-navigable");
 
+    /** The package shapes PlantUML has a keyword for: {@code frame X { ... }}. */
+    private static final java.util.Set<String> SHAPE_KEYWORDS = java.util.Set.of("action", "actor", "agent",
+            "artifact", "boundary", "card", "cloud", "collections", "component", "control", "database", "file",
+            "folder", "frame", "hexagon", "node", "person", "process", "queue", "rectangle", "stack", "storage");
+
     /** Data keys that the writer/reader handle specially and must not be re-emitted as generic members. */
     private static final java.util.Set<String> RESERVED_KEYS = java.util.Set.of("uml:kind", "uml:members",
             PlantUmlReader.PROP_STEREOTYPE, PlantUmlReader.PROP_GENERIC);
@@ -74,7 +79,8 @@ public class PlantUmlWriter implements GioWriter {
      * What rendering one diagram needs beyond a node itself: the linked rows of each map, and the plain alias of each
      * node whose id PlantUML cannot write where it is needed, and the classes declared late (see renderTopGraph).
      */
-    private record Names(Map<String, List<String>> mapRowLinks, Map<String, String> aliases, java.util.Set<String> late) {
+    private record Names(Map<String, List<String>> mapRowLinks, Map<String, String> aliases, java.util.Set<String> late,
+                         Map<String, String> local) {
 
         /** How the node is referred to: by its alias, else by its id (quoted when not plain). */
         String ref(String id) {
@@ -88,11 +94,13 @@ public class PlantUmlWriter implements GioWriter {
             if (alias != null) {
                 return quoted(escapeNewlines(label != null ? label : id)) + " as " + alias;
             }
-            if (label != null && !label.equals(lastSegment(id)) && isPlain(id)) {
-                return quoted(escapeNewlines(label)) + " as " + id;
+            // where the dots of names are package paths, a node is declared by its name in its block
+            String name = local.getOrDefault(id, id);
+            if (label != null && !label.equals(lastSegment(id)) && isPlain(name)) {
+                return quoted(escapeNewlines(label)) + " as " + name;
             }
             // PlantUML drops one pair of enclosing brackets of a declared name (`class "[X]"` is X): write one more
-            return id.matches("^[\\[(].*[\\])]$") ? quoted("[" + id + "]") : PlantUmlWriter.ref(id);
+            return name.matches("^[\\[(].*[\\])]$") ? quoted("[" + name + "]") : PlantUmlWriter.ref(name);
         }
     }
 
@@ -131,7 +139,13 @@ public class PlantUmlWriter implements GioWriter {
         // Collect and sort so output is deterministic (PlantUML's parse order is not stable across regenerations).
         // A map's linked row `UK *-> London` is an edge from the map's port UK: it is written inside the map
         Map<String, List<String>> mapRowLinks = new java.util.HashMap<>();
-        Names names = new Names(mapRowLinks, aliases(graph), new java.util.HashSet<>());
+        Map<String, String> aliases = aliases(graph);
+        // A dot in a name is a package path to PlantUML. Where every dot in an id is one of the packages it is in
+        // (as read from PlantUML), each node is declared by its name in its block, as in the source; else
+        // `set separator none` makes a dot part of the name, and each node is declared by its whole id.
+        Map<String, String> local = new java.util.HashMap<>();
+        boolean paths = localNames(graph, "", "", local) && aliases.values().stream().noneMatch(a -> a.indexOf('.') >= 0);
+        Names names = new Names(mapRowLinks, aliases, new java.util.HashSet<>(), paths ? local : Map.of());
         java.util.Set<ICjEdge> asRows = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         Map<String, ICjNode> nodes = new java.util.HashMap<>();
         graph.nodesAll().forEach(n -> nodes.putIfAbsent(n.id(), n));
@@ -163,6 +177,7 @@ public class PlantUmlWriter implements GioWriter {
         }));
         List<String> nodeLines = new ArrayList<>(renderGraph(graph, names));
         nodeLines.sort(DECLARATION_ORDER);
+        nodeLines.addAll(topMemberNotes(graph, names));
 
         // each link with what must be declared before it (classes it names) and after it (classes its ports look like)
         List<LateLink> links = new ArrayList<>();
@@ -186,8 +201,10 @@ public class PlantUmlWriter implements GioWriter {
 
         StringBuilder sb = new StringBuilder();
         sb.append("@startuml\n");
-        // Nesting is written out as blocks, so a dot in a name is part of the name, never a package path
-        sb.append("set separator none\n");
+        if (!paths) {
+            // Nesting is written out as blocks, so a dot in a name is part of the name, never a package path
+            sb.append("set separator none\n");
+        }
         // what the diagram as a whole says
         IJsonValue data = graph.jsonValue();
         if ("true".equals(stringProperty(data, "plantuml:allowmixing"))) {
@@ -214,6 +231,31 @@ public class PlantUmlWriter implements GioWriter {
         links.stream().filter(l -> !written.contains(l)).forEach(l -> sb.append(l.line()).append('\n')); // a cycle
         sb.append("@enduml\n");
         return sb.toString();
+    }
+
+    /**
+     * The name each node of {@code graph} is declared by in its block: its id without the path of the packages it is
+     * in ({@code path}); an inner class with its outer class ({@code prefix}). {@code false} if a name keeps a dot.
+     */
+    private static boolean localNames(ICjGraph graph, String path, String prefix, Map<String, String> local) {
+        if (graph.graphs().findAny().isPresent()) {
+            return false;
+        }
+        boolean ok = true;
+        for (ICjNode n : graph.nodes().toList()) {
+            String id = n.id();
+            String name = !path.isEmpty() && id.startsWith(path + ".") ? id.substring(path.length() + 1) : id;
+            if (name.isEmpty() || name.indexOf('.') >= 0) {
+                ok = false;
+            }
+            local.put(id, prefix + name);
+            String inner = path.isEmpty() ? name : path + "." + name;
+            boolean isClass = stringProperty(n.jsonValue(), "uml:kind") != null;
+            for (ICjGraph content : n.graphs().toList()) {
+                ok &= localNames(content, inner, isClass ? prefix + name + "." : "", local);
+            }
+        }
+        return ok;
     }
 
     /** A link line, with the late classes to declare before it and after it. */
@@ -301,9 +343,7 @@ public class PlantUmlWriter implements GioWriter {
             if (ends.size() == 2) {
                 String associationClass = endpoints.stream()
                         .filter(ep -> PlantUmlReader.ASSOCIATION_CLASS.equals(ep.type())).findFirst().orElseThrow().node();
-                // PlantUML has no quoted form inside `( , )`: such an end has a plain alias (see aliases())
-                return "(" + names.ref(ends.get(0).node()) + ", " + names.ref(ends.get(1).node()) + ") .. "
-                        + names.ref(associationClass);
+                return associationClass(e, ends.get(0).node(), ends.get(1).node(), associationClass, names);
             }
         }
         String[] st = sourceTarget(endpoints);
@@ -317,7 +357,7 @@ public class PlantUmlWriter implements GioWriter {
         // the type is the relation name (the colon label). Unknown ⇒ default association.
         String kind;
         String colon;
-        if (type != null && REL_PARTS.containsKey(type)) {
+        if (type != null && REL_PARTS.containsKey(type) && lineProp(e) == null) {
             kind = type;
             colon = null;
         } else {
@@ -331,6 +371,8 @@ public class PlantUmlWriter implements GioWriter {
         String arrow = PlantUmlReader.STYLE_LOLLIPOP.equals(style) ? "-()"  // provided interface
                 : PlantUmlReader.STYLE_SOCKET.equals(style) ? "-("           // required interface
                 : arrowFor(kind, navProp(e), style, directed);
+        arrow = decorated(arrow, edgeProperty(e, "plantuml:decor-from"), edgeProperty(e, "plantuml:decor-to"),
+                "true".equals(edgeProperty(e, "plantuml:dashed")));
         if ("true".equals(edgeProperty(e, "plantuml:hidden"))) {
             arrow = hidden(arrow); // only for the layout
         }
@@ -346,9 +388,131 @@ public class PlantUmlWriter implements GioWriter {
         }
         out.append(endpointRef(endpoints, st[1], false, names));
         if (colon != null && !colon.isEmpty()) {
-            out.append(" : ").append(escapeNewlines(colon));
+            boolean asStereotype = "true".equals(edgeProperty(e, "plantuml:label-stereotype"));
+            out.append(" : ").append(asStereotype ? "<<" + escapeNewlines(colon) + ">>" : escapeNewlines(colon));
         }
         return out.toString();
+    }
+
+    /** The glyphs of the end decorations, at the first end and at the second (PlantUML's {@code LinkDecor}). */
+    private static final Map<String, String[]> DECOR_GLYPHS = Map.ofEntries(
+            Map.entry("CIRCLE_CROWFOOT", new String[]{"}o", "o{"}), Map.entry("CIRCLE_LINE", new String[]{"|o", "o|"}),
+            Map.entry("DOUBLE_LINE", new String[]{"||", "||"}), Map.entry("LINE_CROWFOOT", new String[]{"}|", "|{"}),
+            Map.entry("ARROW_TRIANGLE", new String[]{"<<", ">>"}), Map.entry("CIRCLE_CONNECT", new String[]{"0)", "(0"}),
+            Map.entry("CIRCLE", new String[]{"0", "0"}), Map.entry("CIRCLE_FILL", new String[]{"@", "@"}),
+            Map.entry("SQUARE", new String[]{"#", "#"}), Map.entry("REDEFINES", new String[]{"<||", "||>"}),
+            Map.entry("DEFINEDBY", new String[]{"<|:", ":|>"}), Map.entry("HALF_ARROW_UP", new String[]{"\\\\", "\\\\"}),
+            Map.entry("HALF_ARROW_DOWN", new String[]{"//", "//"}), Map.entry("EXTENDS", new String[]{"<|", "|>"}),
+            Map.entry("COMPOSITION", new String[]{"*", "*"}), Map.entry("AGGREGATION", new String[]{"o", "o"}),
+            Map.entry("ARROW", new String[]{"<", ">"}), Map.entry("CROWFOOT", new String[]{"}", "{"}),
+            Map.entry("PLUS", new String[]{"+", "+"}), Map.entry("NOT_NAVIGABLE", new String[]{"x", "x"}),
+            Map.entry("PARENTHESIS", new String[]{")", "("}));
+
+    /**
+     * The arrow with the end decorations UML has no name for ({@code ||--o{}), and dashed where its kind is solid.
+     */
+    private static String decorated(String arrow, @Nullable String from, @Nullable String to, boolean dashed) {
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < arrow.length(); i++) {
+            char c = arrow.charAt(i);
+            if (c == '-' || c == '.') {
+                if (first < 0) {
+                    first = i;
+                }
+                last = i;
+            }
+        }
+        if (first < 0) {
+            return arrow;
+        }
+        String left = arrow.substring(0, first);
+        String line = arrow.substring(first, last + 1);
+        String right = arrow.substring(last + 1);
+        String[] fromGlyphs = from == null ? null : DECOR_GLYPHS.get(from);
+        String[] toGlyphs = to == null ? null : DECOR_GLYPHS.get(to);
+        if (fromGlyphs != null) {
+            left = fromGlyphs[0];
+        }
+        if (toGlyphs != null) {
+            right = toGlyphs[1];
+        }
+        if (dashed && line.charAt(0) == '-') {
+            line = "." + line.substring(1, line.length() - 1) + (line.length() > 1 ? "." : "");
+        }
+        return left + line + right;
+    }
+
+    /**
+     * {@code (a, b) .. c}, after the link {@code a -- b} where it had cardinalities, end shapes, a label or another
+     * line: PlantUML moves an existing link between a and b into the association.
+     */
+    private static String associationClass(ICjEdge e, String end1, String end2, String c, Names names) {
+        String a = edgeProperty(e, "plantuml:couple-a");
+        String b = edgeProperty(e, "plantuml:couple-b");
+        if (a == null || b == null || !(a.equals(end1) && b.equals(end2) || a.equals(end2) && b.equals(end1))) {
+            a = end1; // CJ endpoints are unordered: they come sorted
+            b = end2;
+        }
+        // PlantUML has no quoted form inside `( , )`: such an end has a plain alias (see aliases())
+        String couple = "(" + names.ref(a) + ", " + names.ref(b) + ")";
+        StringBuilder out = new StringBuilder();
+        String cardA = edgeProperty(e, "plantuml:couple-card-a");
+        String cardB = edgeProperty(e, "plantuml:couple-card-b");
+        String decorA = edgeProperty(e, "plantuml:couple-decor-a");
+        String decorB = edgeProperty(e, "plantuml:couple-decor-b");
+        String coupleLabel = edgeProperty(e, "plantuml:couple-label");
+        String coupleLine = edgeProperty(e, "plantuml:couple-line");
+        if (cardA != null || cardB != null || decorA != null || decorB != null || coupleLabel != null || coupleLine != null) {
+            out.append(names.ref(a)).append(' ');
+            if (cardA != null) {
+                out.append('"').append(cardA).append("\" ");
+            }
+            out.append(glyph(decorA, 0)).append(lineGlyph(coupleLine, "--")).append(glyph(decorB, 1)).append(' ');
+            if (cardB != null) {
+                out.append('"').append(cardB).append("\" ");
+            }
+            out.append(names.ref(b));
+            if (coupleLabel != null) {
+                out.append(" : ").append(escapeNewlines(coupleLabel));
+            }
+            out.append('\n');
+        }
+        String line = lineGlyph(edgeProperty(e, "plantuml:class-line"), "..");
+        String atPoint = edgeProperty(e, "plantuml:class-decor-point");
+        String atClass = edgeProperty(e, "plantuml:class-decor-class");
+        String card = edgeProperty(e, "plantuml:class-card");
+        String cardText = card == null ? "" : "\"" + card + "\" ";
+        if ("true".equals(edgeProperty(e, "plantuml:class-first"))) {
+            out.append(names.ref(c)).append(' ').append(cardText).append(glyph(atClass, 0)).append(line)
+                    .append(glyph(atPoint, 1)).append(' ').append(couple);
+        } else {
+            out.append(couple).append(' ').append(glyph(atPoint, 0)).append(line).append(glyph(atClass, 1)).append(' ')
+                    .append(cardText).append(names.ref(c));
+        }
+        String label = edgeProperty(e, "plantuml:class-label");
+        if (label != null) {
+            out.append(" : ").append(escapeNewlines(label));
+        }
+        return out.toString();
+    }
+
+    /** The glyph of an end decoration at the first end ({@code 0}) or the second ({@code 1}); empty for none. */
+    private static String glyph(@Nullable String decoration, int end) {
+        String[] glyphs = decoration == null ? null : DECOR_GLYPHS.get(decoration);
+        return glyphs == null ? "" : glyphs[end];
+    }
+
+    private static String lineGlyph(@Nullable String line, String otherwise) {
+        if (line == null) {
+            return otherwise;
+        }
+        return switch (line) {
+            case "DASHED" -> "..";
+            case "DOTTED" -> "-[dotted]-";
+            case "BOLD" -> "==";
+            default -> "--";
+        };
     }
 
     /** The arrow with the line option {@code hidden}: {@code --> } is {@code -[hidden]->}. */
@@ -417,8 +581,17 @@ public class PlantUmlWriter implements GioWriter {
         String id = n.id();
         String label = firstLabel(n.labelEntries());
         String style = stringProperty(n.jsonValue(), PlantUmlReader.PROP_PACKAGE_STYLE);
-        // as a stereotype, `<<Component>>` and `<<Actor>>` are no shape: these go by their keyword
-        boolean keyword = "component".equals(style) || "actor".equals(style);
+        if ("package".equals(style)) {
+            // the package shape (a folder): `package X <<s>> as X` is how PlantUML reads it with a stereotype too
+            String alias = names.aliases().get(id);
+            String name = alias != null ? alias : names.local().getOrDefault(id, id);
+            if (isPlain(name)) {
+                String display = label == null ? name : isPlain(label) ? label : quoted(escapeNewlines(label));
+                return "package " + display + stereotypesOf(n) + " as " + name;
+            }
+        }
+        // a shape goes by its keyword (`frame X {`): as a stereotype beside another it would be one more stereotype
+        boolean keyword = style != null && SHAPE_KEYWORDS.contains(style);
         StringBuilder head = new StringBuilder(keyword ? style + " " : "package ");
         head.append(names.decl(id, label));
         if (style != null && !style.isEmpty() && !keyword) {
@@ -504,14 +677,27 @@ public class PlantUmlWriter implements GioWriter {
                 }
             });
         }
-        if (bodyLines.isEmpty()) {
-            return head.toString();
+        StringBuilder block = new StringBuilder(head);
+        if (!bodyLines.isEmpty()) {
+            block.append(" {\n");
+            for (String line : bodyLines) {
+                block.append(line).append('\n');
+            }
+            block.append('}');
         }
-        StringBuilder block = new StringBuilder(head).append(" {\n");
-        for (String line : bodyLines) {
-            block.append(line).append('\n');
+        // `note left of A::m`, beside its class: where PlantUML puts a note is where it is written
+        IJsonValue notes = json != null && json.isObject() ? json.asObject().get("plantuml:member-notes") : null;
+        if (notes != null && notes.isArray()) {
+            String owner = names.aliases().getOrDefault(id, names.local().getOrDefault(id, id));
+            notes.asArray().forEach(note -> {
+                if (!isTrue(note, "top")) {
+                    String memberNote = memberNote(note, owner);
+                    if (memberNote != null) {
+                        block.append('\n').append(memberNote);
+                    }
+                }
+            });
         }
-        block.append('}');
         return block.toString();
     }
 
@@ -570,6 +756,38 @@ public class PlantUmlWriter implements GioWriter {
             b.append(" [[").append(url).append("]]");
         }
         return b.toString();
+    }
+
+    /** {@code note left of A::m}, with the text, or {@code null}. */
+    private static @Nullable String memberNote(IJsonValue note, String owner) {
+        String side = stringProperty(note, "side");
+        String member = stringProperty(note, "member");
+        String text = stringProperty(note, "text");
+        if (member == null || text == null) {
+            return null;
+        }
+        return "note " + ("left".equals(side) ? "left" : "right") + " of " + (owner.indexOf(' ') >= 0 ? quoted(owner) : owner)
+                + "::" + (member.indexOf(' ') >= 0 ? quoted(member) : member) + "\n" + text + "\nend note";
+    }
+
+    /** The notes on members written at the top, while their class is in a package. */
+    private static List<String> topMemberNotes(ICjGraph graph, Names names) {
+        List<String> lines = new ArrayList<>();
+        graph.nodesAll().forEach(n -> {
+            IJsonValue json = n.jsonValue();
+            IJsonValue notes = json != null && json.isObject() ? json.asObject().get("plantuml:member-notes") : null;
+            if (notes != null && notes.isArray()) {
+                notes.asArray().forEach(note -> {
+                    if (isTrue(note, "top")) {
+                        String line = memberNote(note, names.aliases().getOrDefault(n.id(), n.id()));
+                        if (line != null) {
+                            lines.add(line);
+                        }
+                    }
+                });
+            }
+        });
+        return lines;
     }
 
     private static boolean isTrue(IJsonValue object, String key) {

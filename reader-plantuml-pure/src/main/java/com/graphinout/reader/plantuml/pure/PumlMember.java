@@ -15,7 +15,10 @@ public final class PumlMember {
     public static final String FIELD = "field";
     public static final String METHOD = "method";
     public static final String SEPARATOR = "separator";
-    /** A note on a member ({@code note left of A::m}): {@link #name} is the member, {@link #text} the note. */
+    /**
+     * A note on a member ({@code note left of A::m}): {@link #name} is the member, {@link #text} the note,
+     * {@link #type} the side as written ({@code left} or {@code right}).
+     */
     public static final String TIP = "tip";
 
     /** {@link #FIELD}, {@link #METHOD}, {@link #SEPARATOR} or {@link #TIP}. */
@@ -56,8 +59,8 @@ public final class PumlMember {
     }
 
     /** A note on the member {@code member}. */
-    static PumlMember tip(String member, String text) {
-        return new PumlMember(TIP, null, false, false, text, member, null, null, null, null, text);
+    static PumlMember tip(String member, String text, String side) {
+        return new PumlMember(TIP, null, false, false, text, member, side, null, null, null, text);
     }
 
     /**

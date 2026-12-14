@@ -36,6 +36,12 @@ public final class PumlLink {
         }
     }
 
+    /**
+     * Data {@value}: the part a link plays at an association point ({@code (A, B) .. C}): {@code end1} and
+     * {@code end2}, the halves of the link between A and B, and {@code class}, the link to C.
+     */
+    public static final String PART = "plantuml:association-part";
+
     public final End end1;
     public final End end2;
     /** {@code SOLID} ({@code -}), {@code DASHED} ({@code .}) or {@code BOLD} ({@code =}), from the arrow's body. */

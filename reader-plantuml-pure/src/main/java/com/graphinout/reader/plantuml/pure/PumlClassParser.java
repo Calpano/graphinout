@@ -1615,7 +1615,7 @@ public final class PumlClassParser {
                 link.length = 1;
                 d.links.add(link);
             }
-            tips.members.add(PumlMember.tip(Texts.unquote(m.get("MEMBER")), noteBody(body)));
+            tips.members.add(PumlMember.tip(Texts.unquote(m.get("MEMBER")), noteBody(body), Texts.lowerAscii(m.get("POS"))));
             return true;
         }
 
@@ -1968,6 +1968,11 @@ public final class PumlClassParser {
             return new PumlLink[]{toPoint, fromPoint};
         }
 
+        private void mark(PumlLink[] halves) {
+            halves[0].data.put(PumlLink.PART, "end1");
+            halves[1].data.put(PumlLink.PART, "end2");
+        }
+
         /** {@code link} as written, with its couple end(s) now at association points. */
         private PumlLink withEnds(PumlLink written, PumlEntity e1, PumlEntity e2, int length) {
             PumlLink l = new PumlLink(new PumlLink.End(e1), new PumlLink.End(e2));
@@ -2024,12 +2029,14 @@ public final class PumlClassParser {
                 }
                 PumlLink[] halves = split(existing, a.point, existing.length, existing.length);
                 halves[1].end1.label = null;
+                mark(halves);
                 a.entity1ToPoint = halves[0];
                 a.pointToEntity2 = halves[1];
                 d.links.add(halves[0]);
                 d.links.add(halves[1]);
                 a.pointToAssocied = mode1 ? withEnds(written, a.point, associed, length)
                         : withEnds(written, associed, a.point, length);
+                a.pointToAssocied.data.put(PumlLink.PART, "class");
                 d.links.add(a.pointToAssocied);
             } else {
                 Association other = same.get(0);
@@ -2045,6 +2052,7 @@ public final class PumlClassParser {
                     d.links.remove(existing);
                 }
                 PumlLink[] halves = split(existing, a.point, 2, 2);
+                mark(halves);
                 a.entity1ToPoint = halves[0];
                 a.pointToEntity2 = halves[1];
                 d.links.add(halves[0]);
@@ -2052,11 +2060,13 @@ public final class PumlClassParser {
                 if (other.pointToAssocied.end1.entity.kind.equals(PumlEntity.ASSOCIATION_POINT)) {
                     int at = d.links.indexOf(other.pointToAssocied);
                     PumlLink inv = inverse(other.pointToAssocied);
+                    inv.data.put(PumlLink.PART, "class");
                     d.links.remove(at);
                     d.links.add(inv);
                     other.pointToAssocied = inv;
                 }
                 a.pointToAssocied = withEnds(written, a.point, associed, 1);
+                a.pointToAssocied.data.put(PumlLink.PART, "class");
                 d.links.add(a.pointToAssocied);
                 PumlLink between = plainLink(other.point, a.point);
                 between.length = 1;
