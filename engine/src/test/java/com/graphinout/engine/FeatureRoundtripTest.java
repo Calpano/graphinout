@@ -111,11 +111,12 @@ class FeatureRoundtripTest {
             // A package is a node holding a graph of its content (a relationship can point at a package), so
             // nested-graphs-in-nodes is full; a CJ graph in a graph is written as a package too and so comes back as
             // a node holding that graph: nested-graphs-in-graphs is partial (the nesting survives, one level deeper).
+            // An association class `(A, B) .. C` is the one three-ended relation: hyperedges is partial.
             new Claims("plantuml", of(
                     "nodes", "undirected-edges", "directed-edges", "mixed-directionality-edges",
                     "multiple-graphs-per-document", "nested-graphs-in-nodes", "node-labels",
                     "attributes-on-nodes", "typed-edges"),
-                    of("attributes-on-edges", "edge-labels", "nested-graphs-in-graphs")),
+                    of("attributes-on-edges", "edge-labels", "nested-graphs-in-graphs", "hyperedges")),
             // mermaid-flowchart
             new Claims("mermaid", of(
                     "nodes", "undirected-edges", "directed-edges", "mixed-directionality-edges",
