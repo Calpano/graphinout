@@ -92,6 +92,9 @@ public class PlantUmlReader implements GioReader {
     /** The ports of each entity of the diagram being read: the parts links start or end at. */
     private Map<Entity, java.util.Set<String>> ports = Map.of();
 
+    /** The value PlantUML gives a map's linked row ({@code k *-> X}) in place of data. */
+    private static final String LINKED_ROW = "\0";
+
     /** The nodes of each package, and the inner classes of each class, of the diagram being read. */
     private Map<Entity, List<Entity>> leafsByGroup = Map.of();
 
@@ -422,8 +425,12 @@ public class PlantUmlReader implements GioReader {
     }
 
     /**
-     * A map's rows, in order. PlantUML keeps them in a private field of its {@link BodierMap} and offers no accessor;
-     * if a later PlantUML renames that field, the rows are left out and a warning says so.
+     * A map's data rows {@code k => v}, in order. PlantUML keeps a map's rows only in the private field {@code map} of
+     * its {@link BodierMap}: no accessor, no raw body, and its display methods throw. So it is read by reflection; if a
+     * later PlantUML renames that field, the rows are left out and a warning says so.
+     *
+     * <p>PlantUML stores a linked row {@code k *-> X} with the value {@code "\0"}. It is no data: it is a link from
+     * port k, which PlantUML also makes, and which becomes an edge and the port.
      */
     private Map<String, String> mapRows(Entity map) {
         if (!(map.getBodier() instanceof BodierMap bodier)) {
@@ -433,7 +440,11 @@ public class PlantUmlReader implements GioReader {
             java.lang.reflect.Field field = BodierMap.class.getDeclaredField("map");
             field.setAccessible(true);
             Map<String, String> rows = new LinkedHashMap<>();
-            ((Map<?, ?>) field.get(bodier)).forEach((k, v) -> rows.put(String.valueOf(k).trim(), v == null ? "" : String.valueOf(v).trim()));
+            ((Map<?, ?>) field.get(bodier)).forEach((key, value) -> {
+                if (!LINKED_ROW.equals(value)) {
+                    rows.put(String.valueOf(key), value == null ? "" : String.valueOf(value));
+                }
+            });
             return rows;
         } catch (ReflectiveOperationException | RuntimeException e) {
             reportWarn("Cannot read the rows of map '" + map.getName() + "': " + e);
@@ -490,11 +501,7 @@ public class PlantUmlReader implements GioReader {
             if (kind == LeafType.MAP) {
                 // `map M { k => v }`: a row is node data k: v. A row that links (`k *-> Obj`, `M::k --> Obj`) is also
                 // port k, added below
-                mapRows(entity).forEach((key, value) -> {
-                    if (!value.isEmpty()) {
-                        node.addProperty(key, value);
-                    }
-                });
+                mapRows(entity).forEach(node::addProperty);
             }
             for (String port : ports.getOrDefault(entity, java.util.Set.of())) {
                 node.addPort(p -> p.id(port));

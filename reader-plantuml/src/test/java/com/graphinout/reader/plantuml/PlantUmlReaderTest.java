@@ -385,6 +385,7 @@ class PlantUmlReaderTest {
                 map Queue {
                   0 => first_path
                   1 => second_path
+                  empty =>
                 }
                 class Foo {
                   bar : int
@@ -396,6 +397,7 @@ class PlantUmlReaderTest {
                 """;
         ICjDocument doc = read(puml);
         assertThat(prop(node(doc, "Queue").jsonValue(), "0")).isEqualTo("first_path");
+        assertThat(prop(node(doc, "Queue").jsonValue(), "empty")).isEqualTo(""); // an empty row is data too
         assertThat(node(doc, "Queue").ports().map(port -> port.id()).sorted().toList()).containsExactly("0", "1");
         assertThat(node(doc, "Foo").ports().map(port -> port.id()).toList()).containsExactly("bar");
         String out = roundtrip(puml);
