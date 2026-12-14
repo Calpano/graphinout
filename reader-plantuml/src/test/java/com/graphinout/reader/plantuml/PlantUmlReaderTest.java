@@ -51,7 +51,7 @@ class PlantUmlReaderTest {
 
     static @Nullable String prop(@Nullable IJsonValue json, String key) {
         if (json == null || !json.isObject()) return null;
-        IJsonValue v = json.resolve(key);
+        IJsonValue v = json.asObject().get(key);
         return (v != null && v.isString()) ? v.asString() : null;
     }
 
@@ -289,6 +289,120 @@ class PlantUmlReaderTest {
         // CJ endpoints are unordered: the ends come back sorted
         String out = roundtrip(puml);
         assertThat(out).contains("(Course, Student) .. Enrollment");
+    }
+
+    /** Each edge as {@code type src[:port] -> tgt (style)}, sorted. */
+    static List<String> edges(ICjDocument doc) {
+        return doc.edgesAll().map(e -> {
+            var from = e.endpoints().filter(ep -> ep.direction() == com.graphinout.base.cj.document.CjDirection.IN).findFirst().orElseThrow();
+            var to = e.endpoints().filter(ep -> ep.direction() == com.graphinout.base.cj.document.CjDirection.OUT).findFirst().orElseThrow();
+            return e.edgeType().type() + " " + from.node() + (from.port() == null ? "" : ":" + from.port()) + " -> " + to.node()
+                    + " (" + prop(e.data().jsonValue(), "style") + ", line=" + prop(e.data().jsonValue(), "line") + ")";
+        }).sorted().toList();
+    }
+
+    @Test
+    @DisplayName("a lollipop is a realization to the interface it names, joined to a declared interface of that name")
+    void lollipops() throws IOException {
+        String puml = """
+                @startuml
+                class Foo
+                class Baz
+                interface Bar
+                Foo -() Bar
+                Bar ()-- Baz
+                Foo --() Qux : provides
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertThat(nodeIds(doc)).containsExactly("Bar", "Baz", "Foo"); // Qux is only named: an implied node
+        assertThat(edges(doc)).containsExactly(
+                "provides Foo -> Qux (lollipop, line=realization)",
+                "realization Baz -> Bar (lollipop, line=null)",
+                "realization Foo -> Bar (lollipop, line=null)");
+
+        String out = roundtrip(puml);
+        assertThat(out).contains("Foo -() Bar");
+        assertThat(out).contains("Baz -() Bar");
+        assertThat(out).contains("Foo -() Qux : provides");
+        assertThat(out).doesNotContain("class Qux");
+        assertThat(edges(read(out))).isEqualTo(edges(doc));
+    }
+
+    @Test
+    @DisplayName("a socket is a dependency on the interface it requires")
+    void sockets() throws IOException {
+        String puml = """
+                @startuml
+                class Baz
+                class Quux
+                Baz -( Bar
+                Bar )- Quux
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertThat(nodeIds(doc)).containsExactly("Bar", "Baz", "Quux");
+        assertThat(edges(doc)).containsExactly(
+                "dependency Baz -> Bar (socket, line=null)",
+                "dependency Quux -> Bar (socket, line=null)");
+        String out = roundtrip(puml);
+        assertThat(out).contains("Baz -( Bar");
+        assertThat(out).contains("Quux -( Bar");
+    }
+
+    @Test
+    @DisplayName("a map's rows are node data, and a linked row is an edge from the map's port of that name")
+    void mapRows() throws IOException {
+        String puml = """
+                @startuml
+                object London
+                map CapitalCity {
+                  UK *-> London
+                  USA => Washington
+                  Germany => Berlin
+                }
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        ICjNode map = node(doc, "CapitalCity");
+        assertThat(prop(map.jsonValue(), "USA")).isEqualTo("Washington");
+        assertThat(prop(map.jsonValue(), "Germany")).isEqualTo("Berlin");
+        assertThat(map.ports().map(port -> port.id()).toList()).containsExactly("UK");
+        assertThat(edges(doc)).containsExactly("association CapitalCity:UK -> London (null, line=null)");
+
+        String out = roundtrip(puml);
+        assertThat(out).contains("map CapitalCity {\nGermany => Berlin\nUSA => Washington\nUK *-> London\n}");
+        assertThat(edges(read(out))).isEqualTo(edges(doc));
+    }
+
+    @Test
+    @DisplayName("a link to or from a map row or a class member goes to that node's port")
+    void portLinks() throws IOException {
+        String puml = """
+                @startuml
+                object next
+                object add_new
+                map Queue {
+                  0 => first_path
+                  1 => second_path
+                }
+                class Foo {
+                  bar : int
+                }
+                Queue::0 --> next
+                add_new --> Queue::1
+                Foo::bar --> next
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertThat(prop(node(doc, "Queue").jsonValue(), "0")).isEqualTo("first_path");
+        assertThat(node(doc, "Queue").ports().map(port -> port.id()).sorted().toList()).containsExactly("0", "1");
+        assertThat(node(doc, "Foo").ports().map(port -> port.id()).toList()).containsExactly("bar");
+        String out = roundtrip(puml);
+        assertThat(out).contains("Queue::0 --> next"); // row 0 has a value: the link stays outside the map
+        assertThat(out).contains("add_new --> Queue::1");
+        assertThat(out).contains("Foo::bar --> next");
+        assertThat(prop(node(read(out), "Queue").jsonValue(), "0")).isEqualTo("first_path");
     }
 
     @Test

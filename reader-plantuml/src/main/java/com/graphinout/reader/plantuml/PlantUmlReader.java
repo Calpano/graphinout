@@ -17,6 +17,7 @@ import net.sourceforge.plantuml.abel.GroupType;
 import net.sourceforge.plantuml.abel.LeafType;
 import net.sourceforge.plantuml.abel.Link;
 import net.sourceforge.plantuml.classdiagram.ClassDiagram;
+import net.sourceforge.plantuml.cucadiagram.BodierMap;
 import net.sourceforge.plantuml.core.Diagram;
 import net.sourceforge.plantuml.decoration.LinkDecor;
 import net.sourceforge.plantuml.decoration.LinkType;
@@ -70,6 +71,12 @@ public class PlantUmlReader implements GioReader {
     public static final String ASSOCIATION_CLASS = "association-class";
     /** Package data: its drawing style {@code <<Frame>>}, {@code <<Folder>>}, … as {@code frame}, {@code folder}, … */
     public static final String PROP_PACKAGE_STYLE = "uml:package-style";
+    /** Edge data {@code style}: a provided interface drawn as a lollipop, {@code Foo -() Bar}; the edge is a
+     * realization Foo → Bar. */
+    public static final String STYLE_LOLLIPOP = "lollipop";
+    /** Edge data {@code style}: a required interface drawn as a socket, {@code Foo -( Bar}; the edge is a dependency
+     * Foo → Bar. */
+    public static final String STYLE_SOCKET = "socket";
     /** Edge data: the cardinality written at the source / target end, {@code A "1" --> "*" B}. */
     public static final String PROP_CARD_FROM = "card-from";
     public static final String PROP_CARD_TO = "card-to";
@@ -81,6 +88,9 @@ public class PlantUmlReader implements GioReader {
     private static final Pattern STEREOTYPE = Pattern.compile("^[«<]{1,2}(.*?)[»>]{1,2}$");
 
     private @Nullable Consumer<ContentError> errorHandler;
+
+    /** The ports of each entity of the diagram being read: the parts links start or end at. */
+    private Map<Entity, java.util.Set<String>> ports = Map.of();
 
     @Override
     public GioFileFormat fileFormat() {
@@ -226,6 +236,19 @@ public class PlantUmlReader implements GioReader {
         }
         Map<Entity, String> ids = ids(nodeLeafs, packages);
 
+        // `Map::row --> X`, `Foo::field --> X`: the part a link starts or ends at is a port of that node
+        ports = new java.util.HashMap<>();
+        for (Link link : cd.getLinks()) {
+            String p1 = blankToNull(link.getPortName1());
+            String p2 = blankToNull(link.getPortName2());
+            if (p1 != null && link.getEntity1() != null) {
+                ports.computeIfAbsent(link.getEntity1(), k -> new java.util.LinkedHashSet<>()).add(p1);
+            }
+            if (p2 != null && link.getEntity2() != null) {
+                ports.computeIfAbsent(link.getEntity2(), k -> new java.util.LinkedHashSet<>()).add(p2);
+            }
+        }
+
         // relationships (all emitted at the top graph; CJ edges reference node ids globally, across packages)
         List<String[]> edges = new ArrayList<>();
         // `(A, B) .. C`: PlantUML makes a point with solid links to A and B and a dashed one to C
@@ -237,6 +260,21 @@ public class PlantUmlReader implements GioReader {
             }
             Entity e1 = link.getEntity1();
             Entity e2 = link.getEntity2();
+            if (e1 != null && e2 != null && (isLollipop(e1) || isLollipop(e2))) {
+                // `Foo -() Bar`: PlantUML makes a nameless circle labelled Bar; we make it a realization Foo → Bar
+                Entity lollipop = isLollipop(e1) ? e1 : e2;
+                Entity type = lollipop == e1 ? e2 : e1;
+                String name = displayString(lollipop.getDisplay());
+                if (name != null && name.length() > 1 && name.startsWith("\"") && name.endsWith("\"")) {
+                    name = name.substring(1, name.length() - 1); // `Foo -() "Bar x"` keeps its quotes in the label
+                }
+                if (ids.containsKey(type) && name != null) {
+                    String label = displayString(link.getLabel());
+                    edges.add(new String[]{ids.get(type), interfaceId(name, ids), label != null ? label : "realization", null,
+                            "0", label != null ? "realization" : null, null, STYLE_LOLLIPOP, null, null, null, null});
+                }
+                continue;
+            }
             if (e1 != null && e2 != null && (isPoint(e1) || isPoint(e2))) {
                 if (isPoint(e1) && isPoint(e2)) {
                     continue; // two association classes on one association: only layout
@@ -274,6 +312,27 @@ public class PlantUmlReader implements GioReader {
             }
         });
         cjStream.graphEnd();
+    }
+
+    private static boolean isLollipop(Entity entity) {
+        return entity.getLeafType() == LeafType.LOLLIPOP_FULL;
+    }
+
+    /**
+     * The node a lollipop's name stands for. PlantUML keeps that name only as a label; we join it to a declared node of
+     * that name ({@code interface Bar}) where there is one, else it names an implied node.
+     */
+    private static String interfaceId(String name, Map<Entity, String> ids) {
+        String byShortName = null;
+        for (Map.Entry<Entity, String> e : ids.entrySet()) {
+            if (e.getValue().equals(name)) {
+                return name;
+            }
+            if (e.getKey().getName().equals(name) && !e.getKey().isGroup()) {
+                byShortName = byShortName == null ? e.getValue() : name; // ambiguous: keep the name as written
+            }
+        }
+        return byShortName != null ? byShortName : name;
     }
 
     private static boolean isPoint(Entity entity) {
@@ -348,6 +407,26 @@ public class PlantUmlReader implements GioReader {
         cjStream.nodeEnd();
     }
 
+    /**
+     * A map's rows, in order. PlantUML keeps them in a private field of its {@link BodierMap} and offers no accessor;
+     * if a later PlantUML renames that field, the rows are left out and a warning says so.
+     */
+    private Map<String, String> mapRows(Entity map) {
+        if (!(map.getBodier() instanceof BodierMap bodier)) {
+            return Map.of();
+        }
+        try {
+            java.lang.reflect.Field field = BodierMap.class.getDeclaredField("map");
+            field.setAccessible(true);
+            Map<String, String> rows = new LinkedHashMap<>();
+            ((Map<?, ?>) field.get(bodier)).forEach((k, v) -> rows.put(String.valueOf(k).trim(), v == null ? "" : String.valueOf(v).trim()));
+            return rows;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            reportWarn("Cannot read the rows of map '" + map.getName() + "': " + e);
+            return Map.of();
+        }
+    }
+
     private static void addStereotype(com.graphinout.base.cj.document.ICjNodeChunkMutable node, Entity entity) {
         Stereotype stereotype = entity.getStereotype();
         if (stereotype != null) {
@@ -392,6 +471,18 @@ public class PlantUmlReader implements GioReader {
                 node.addProperty(PROP_GENERIC, generic.trim());
             }
             addStereotype(node, entity);
+            if (kind == LeafType.MAP) {
+                // `map M { k => v }`: a row is node data k: v. A row that links (`k *-> Obj`, `M::k --> Obj`) is also
+                // port k, added below
+                mapRows(entity).forEach((key, value) -> {
+                    if (!value.isEmpty()) {
+                        node.addProperty(key, value);
+                    }
+                });
+            }
+            for (String port : ports.getOrDefault(entity, java.util.Set.of())) {
+                node.addPort(p -> p.id(port));
+            }
             List<CharSequence> body = entity.getBodier().getRawBody();
             if (body != null && !body.isEmpty()) {
                 List<String> umlMembers = new ArrayList<>();
@@ -425,14 +516,13 @@ public class PlantUmlReader implements GioReader {
         final String style = e[7];       // presentation styling: dotted|bold (UML has no such relation)
         final String cardFrom = e[8];    // cardinality at the source end
         final String cardTo = e[9];      // cardinality at the target end
+        final String portFrom = e[10];   // the port at the source end: a map's row, `UK *-> London`
+        final String portTo = e[11];
         var edge = cjStream.createEdgeChunk();
-        if (undirected) {
-            edge.addEndpoint(ep -> ep.node(src).direction(CjDirection.UNDIR));
-            edge.addEndpoint(ep -> ep.node(tgt).direction(CjDirection.UNDIR));
-        } else {
-            edge.addEndpoint(ep -> ep.node(src).direction(CjDirection.IN));
-            edge.addEndpoint(ep -> ep.node(tgt).direction(CjDirection.OUT));
-        }
+        CjDirection from = undirected ? CjDirection.UNDIR : CjDirection.IN;
+        CjDirection to = undirected ? CjDirection.UNDIR : CjDirection.OUT;
+        edge.addEndpoint(ep -> ep.node(src).direction(from).port(portFrom));
+        edge.addEndpoint(ep -> ep.node(tgt).direction(to).port(portTo));
         if (predicate != null && !predicate.isEmpty()) {
             edge.edgeType(ICjElementType.of(predicate));
         }
@@ -522,16 +612,21 @@ public class PlantUmlReader implements GioReader {
             Entity decorEnd = atEnd2 ? e2 : e1;
             Entity otherEnd = atEnd2 ? e1 : e2;
             type = umlTypeForShape(shape, dashed);
+            if ("socket".equals(shape)) {
+                style = STYLE_SOCKET; // `Foo -( Bar`: Foo requires Bar
+            }
             boolean decorAtTarget = !("diamond-filled".equals(shape) || "diamond-hollow".equals(shape));
             Entity source = decorAtTarget ? otherEnd : decorEnd;
             Entity target = decorAtTarget ? decorEnd : otherEnd;
             src = ids.get(source);
             tgt = ids.get(target);
-            reversed = source != e1;
+            // by end, not by entity: in a self-link `A *--> A` both ends are the same entity
+            boolean sourceIsEnd2 = decorAtTarget != atEnd2;
+            reversed = sourceIsEnd2;
             undirected = false;
             // Navigability open arrow(s) coexisting with the structural decoration.
-            boolean arrowAtTarget = (target == e2 ? atE2 : atE1) == LinkDecor.ARROW;
-            boolean arrowAtSource = (source == e2 ? atE2 : atE1) == LinkDecor.ARROW;
+            boolean arrowAtTarget = (sourceIsEnd2 ? atE1 : atE2) == LinkDecor.ARROW;
+            boolean arrowAtSource = (sourceIsEnd2 ? atE2 : atE1) == LinkDecor.ARROW;
             nav = (arrowAtTarget && arrowAtSource) ? "both" : arrowAtTarget ? "to" : arrowAtSource ? "from" : null;
         } else {
             // Plain link family: solid ⇒ association, dashed ⇒ dependency; direction from the open arrow side.
@@ -569,7 +664,11 @@ public class PlantUmlReader implements GioReader {
         String q2 = blankToNull(link.getQuantifier2());
         String cardFrom = reversed ? q2 : q1;
         String cardTo = reversed ? q1 : q2;
-        return new String[]{src, tgt, predicate, null, undirected ? "1" : "0", line, nav, style, cardFrom, cardTo};
+        // PlantUML's port names belong to the entities: a map row `UK *-> London` is port UK of the map
+        String p1 = blankToNull(link.getPortName1());
+        String p2 = blankToNull(link.getPortName2());
+        return new String[]{src, tgt, predicate, null, undirected ? "1" : "0", line, nav, style, cardFrom, cardTo,
+                reversed ? p2 : p1, reversed ? p1 : p2};
     }
 
     private static @Nullable String blankToNull(@Nullable String s) {
@@ -588,6 +687,7 @@ public class PlantUmlReader implements GioReader {
             case CROWFOOT, CIRCLE_CROWFOOT, LINE_CROWFOOT -> "crowfoot";
             case PLUS -> "plus";
             case NOT_NAVIGABLE -> "notnav";
+            case PARENTHESIS -> "socket";
             default -> null; // NONE, ARROW, or an exotic decoration ⇒ handled by the plain-link family
         };
     }
@@ -601,6 +701,7 @@ public class PlantUmlReader implements GioReader {
             case "crowfoot" -> "crowfoot";
             case "plus" -> "nested";
             case "notnav" -> "not-navigable";
+            case "socket" -> "dependency";
             default -> "association";
         };
     }
