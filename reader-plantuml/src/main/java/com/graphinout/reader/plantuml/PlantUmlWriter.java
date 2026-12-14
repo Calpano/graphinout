@@ -70,6 +70,32 @@ public class PlantUmlWriter implements GioWriter {
             .comparing((String line) -> line.startsWith("map ") && line.contains(" *-> "))
             .thenComparing(java.util.Comparator.naturalOrder());
 
+    /**
+     * What rendering one diagram needs beyond a node itself: the linked rows of each map, and the plain alias of each
+     * node whose id PlantUML cannot write where it is needed, and the classes declared late (see renderTopGraph).
+     */
+    private record Names(Map<String, List<String>> mapRowLinks, Map<String, String> aliases, java.util.Set<String> late) {
+
+        /** How the node is referred to: by its alias, else by its id (quoted when not plain). */
+        String ref(String id) {
+            String alias = aliases.get(id);
+            return alias != null ? alias : PlantUmlWriter.ref(id);
+        }
+
+        /** How the node is declared: {@code "Label" as Alias}, {@code "Label" as Id}, or its id alone. */
+        String decl(String id, @Nullable String label) {
+            String alias = aliases.get(id);
+            if (alias != null) {
+                return quoted(escapeNewlines(label != null ? label : id)) + " as " + alias;
+            }
+            if (label != null && !label.equals(lastSegment(id)) && isPlain(id)) {
+                return quoted(escapeNewlines(label)) + " as " + id;
+            }
+            // PlantUML drops one pair of enclosing brackets of a declared name (`class "[X]"` is X): write one more
+            return id.matches("^[\\[(].*[\\])]$") ? quoted("[" + id + "]") : PlantUmlWriter.ref(id);
+        }
+    }
+
     @Override
     public ICjStream createCjStream(OutputSink outputSink) {
         CjWriter2CjDocumentWriter cjWriter2CjDocumentWriter = new CjWriter2CjDocumentWriter(cjDoc -> {
@@ -105,6 +131,7 @@ public class PlantUmlWriter implements GioWriter {
         // Collect and sort so output is deterministic (PlantUML's parse order is not stable across regenerations).
         // A map's linked row `UK *-> London` is an edge from the map's port UK: it is written inside the map
         Map<String, List<String>> mapRowLinks = new java.util.HashMap<>();
+        Names names = new Names(mapRowLinks, aliases(graph), new java.util.HashSet<>());
         java.util.Set<ICjEdge> asRows = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         Map<String, ICjNode> nodes = new java.util.HashMap<>();
         graph.nodesAll().forEach(n -> nodes.putIfAbsent(n.id(), n));
@@ -117,31 +144,134 @@ public class PlantUmlWriter implements GioWriter {
             if (plainLink && from != null && from.port() != null && map != null
                     && "MAP".equals(stringProperty(map.jsonValue(), "uml:kind"))
                     && stringProperty(map.jsonValue(), from.port()) == null) {
-                mapRowLinks.computeIfAbsent(map.id(), k -> new ArrayList<>()).add(from.port() + " *-> " + ref(st[1]));
+                mapRowLinks.computeIfAbsent(map.id(), k -> new ArrayList<>()).add(from.port() + " *-> " + names.ref(st[1]));
                 asRows.add(e);
             }
         });
 
-        List<String> nodeLines = new ArrayList<>(renderGraph(graph, mapRowLinks));
+        // A link to port Device of node `input` is `input::Device`; while a class `input::Device` is declared, PlantUML
+        // reads that as the class, and as the port only before. As in such a source, the class is then declared later:
+        // after the other declarations, and after each link to the port. Only for a class at the top: one in a package
+        // is declared in its block.
+        java.util.Set<String> topLevel = graph.nodes().map(ICjNode::id).collect(java.util.stream.Collectors.toSet());
+        java.util.Set<String> late = names.late();
+        edgesRecursive(graph).forEach(e -> e.endpoints().forEach(ep -> {
+            String portRef = ep.port() == null ? null : names.ref(ep.node()) + "::" + ep.port();
+            if (portRef != null && isPlain(names.ref(ep.node())) && topLevel.contains(portRef)) {
+                late.add(portRef);
+            }
+        }));
+        List<String> nodeLines = new ArrayList<>(renderGraph(graph, names));
         nodeLines.sort(DECLARATION_ORDER);
 
-        List<String> edgeLines = new ArrayList<>();
+        // each link with what must be declared before it (classes it names) and after it (classes its ports look like)
+        List<LateLink> links = new ArrayList<>();
         edgesRecursive(graph).filter(e -> !asRows.contains(e)).forEach(e -> {
-            String line = renderEdge(e);
-            if (line != null) {
-                edgeLines.add(line);
+            String line = renderEdge(e, names);
+            if (line == null) {
+                return;
             }
+            java.util.Set<String> before = new java.util.TreeSet<>();
+            java.util.Set<String> after = new java.util.TreeSet<>();
+            e.endpoints().forEach(ep -> {
+                if (ep.port() == null && late.contains(ep.node())) {
+                    before.add(ep.node());
+                } else if (ep.port() != null && late.contains(names.ref(ep.node()) + "::" + ep.port())) {
+                    after.add(names.ref(ep.node()) + "::" + ep.port());
+                }
+            });
+            links.add(new LateLink(line, before, after));
         });
-        edgeLines.sort(String::compareTo);
+        links.sort(java.util.Comparator.comparing(LateLink::line));
 
         StringBuilder sb = new StringBuilder();
         sb.append("@startuml\n");
         // Nesting is written out as blocks, so a dot in a name is part of the name, never a package path
         sb.append("set separator none\n");
         nodeLines.forEach(l -> sb.append(l).append('\n'));
-        edgeLines.forEach(l -> sb.append(l).append('\n'));
+        Map<String, ICjNode> topNodes = new java.util.HashMap<>();
+        graph.nodes().forEach(n -> topNodes.putIfAbsent(n.id(), n));
+        java.util.Set<String> declared = new java.util.HashSet<>();
+        java.util.Set<LateLink> written = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (String id : lateOrder(late, links)) {
+            writeReadyLinks(sb, links, declared, written);
+            sb.append(nodeDecl(topNodes.get(id), names)).append('\n');
+            declared.add(id);
+        }
+        writeReadyLinks(sb, links, declared, written);
+        links.stream().filter(l -> !written.contains(l)).forEach(l -> sb.append(l.line()).append('\n')); // a cycle
         sb.append("@enduml\n");
         return sb.toString();
+    }
+
+    /** A link line, with the late classes to declare before it and after it. */
+    private record LateLink(String line, java.util.Set<String> before, java.util.Set<String> after) {}
+
+    /** Write the links not yet written whose classes are all declared, and whose look-alike classes are not yet. */
+    private static void writeReadyLinks(StringBuilder sb, List<LateLink> links, java.util.Set<String> declared,
+                                        java.util.Set<LateLink> written) {
+        for (LateLink link : links) {
+            if (!written.contains(link) && declared.containsAll(link.before())
+                    && link.after().stream().noneMatch(declared::contains)) {
+                sb.append(link.line()).append('\n');
+                written.add(link);
+            }
+        }
+    }
+
+    /**
+     * The late classes in an order that lets each link come after the classes it names and before those its ports
+     * look like (sorted where free). On a cycle, the rest follow sorted, and a link of it reads otherwise.
+     */
+    private static List<String> lateOrder(java.util.Set<String> late, List<LateLink> links) {
+        Map<String, java.util.Set<String>> mustFollow = new java.util.HashMap<>();
+        for (LateLink link : links) {
+            for (String after : link.after()) {
+                mustFollow.computeIfAbsent(after, k -> new java.util.HashSet<>()).addAll(link.before());
+            }
+        }
+        List<String> order = new ArrayList<>();
+        java.util.Set<String> left = new java.util.TreeSet<>(late);
+        while (!left.isEmpty()) {
+            String next = left.stream().filter(id -> order.containsAll(mustFollow.getOrDefault(id, java.util.Set.of())))
+                    .findFirst().orElse(left.iterator().next());
+            order.add(next);
+            left.remove(next);
+        }
+        return order;
+    }
+
+    /**
+     * A plain alias for each node whose id needs quotes where PlantUML takes none: one with a display name of its own
+     * ({@code class "Label" as Id} takes no quoted id), a note ({@code note as Id}), and an end or the class of an
+     * association class ({@code (A, B) .. C}). The node then reads back with the alias as its id.
+     */
+    private static Map<String, String> aliases(ICjGraph graph) {
+        java.util.Set<String> needQuotes = new java.util.TreeSet<>();
+        Map<String, ICjNode> nodes = new java.util.LinkedHashMap<>();
+        graph.nodesAll().forEach(n -> nodes.putIfAbsent(n.id(), n));
+        nodes.values().forEach(n -> {
+            String label = firstLabel(n.labelEntries());
+            boolean ownLabel = label != null && !label.equals(lastSegment(n.id())) && !escapeNewlines(label).equals(n.id());
+            boolean note = n.types().anyMatch(t -> PlantUmlReader.NOTE_TYPE.equals(t.type()));
+            if (!isPlain(n.id()) && (ownLabel || note)) {
+                needQuotes.add(n.id());
+            }
+        });
+        edgesRecursive(graph).filter(e -> e.endpoints().count() == 3).forEach(e -> e.endpoints()
+                .filter(ep -> !isPlain(ep.node())).forEach(ep -> needQuotes.add(ep.node())));
+        Map<String, String> aliases = new java.util.HashMap<>();
+        java.util.Set<String> taken = new java.util.HashSet<>(nodes.keySet());
+        for (String id : needQuotes) {
+            String base = id.replaceAll("[^\\p{L}\\p{N}_.$]", "_");
+            String alias = base;
+            for (int i = 2; taken.contains(alias); i++) {
+                alias = base + "_" + i;
+            }
+            taken.add(alias);
+            aliases.put(id, alias);
+        }
+        return aliases;
     }
 
     /** All edges of a graph including those inside its sub-graphs and packages (edges reference node ids globally). */
@@ -150,7 +280,7 @@ public class PlantUmlWriter implements GioWriter {
                 graph.graphsNestedNonRecursive().flatMap(PlantUmlWriter::edgesRecursive));
     }
 
-    private static @Nullable String renderEdge(ICjEdge e) {
+    private static @Nullable String renderEdge(ICjEdge e, Names names) {
         List<ICjEndpoint> endpoints = e.endpoints().toList();
         if (endpoints.size() == 3) {
             // `(A, B) .. C`: an association A, B with C as its association class
@@ -159,10 +289,9 @@ public class PlantUmlWriter implements GioWriter {
             if (ends.size() == 2) {
                 String associationClass = endpoints.stream()
                         .filter(ep -> PlantUmlReader.ASSOCIATION_CLASS.equals(ep.type())).findFirst().orElseThrow().node();
-                if (!isPlain(ends.get(0).node()) || !isPlain(ends.get(1).node()) || !isPlain(associationClass)) {
-                    return null; // PlantUML has no quoted form inside `( , )`: leave the association class out
-                }
-                return "(" + ends.get(0).node() + ", " + ends.get(1).node() + ") .. " + associationClass;
+                // PlantUML has no quoted form inside `( , )`: such an end has a plain alias (see aliases())
+                return "(" + names.ref(ends.get(0).node()) + ", " + names.ref(ends.get(1).node()) + ") .. "
+                        + names.ref(associationClass);
             }
         }
         String[] st = sourceTarget(endpoints);
@@ -192,7 +321,7 @@ public class PlantUmlWriter implements GioWriter {
                 : arrowFor(kind, navProp(e), style, directed);
         String cardFrom = edgeProperty(e, PlantUmlReader.PROP_CARD_FROM);
         String cardTo = edgeProperty(e, PlantUmlReader.PROP_CARD_TO);
-        StringBuilder out = new StringBuilder(endpointRef(endpoints, st[0], true)).append(' ');
+        StringBuilder out = new StringBuilder(endpointRef(endpoints, st[0], true, names)).append(' ');
         if (cardFrom != null) {
             out.append('"').append(cardFrom).append("\" ");
         }
@@ -200,7 +329,7 @@ public class PlantUmlWriter implements GioWriter {
         if (cardTo != null) {
             out.append('"').append(cardTo).append("\" ");
         }
-        out.append(endpointRef(endpoints, st[1], false));
+        out.append(endpointRef(endpoints, st[1], false, names));
         if (colon != null && !colon.isEmpty()) {
             out.append(" : ").append(escapeNewlines(colon));
         }
@@ -235,26 +364,30 @@ public class PlantUmlWriter implements GioWriter {
      * Render a graph's direct nodes as declarations, and as {@code package <id> { ... }} blocks both a node that holds
      * a graph (how the reader models a package) and a sub-graph (sorted).
      */
-    private static List<String> renderGraph(ICjGraph graph, Map<String, List<String>> mapRowLinks) {
+    private static List<String> renderGraph(ICjGraph graph, Names names) {
         List<String> lines = new ArrayList<>();
-        graph.nodes().forEach(n -> {
+        graph.nodes().filter(n -> !names.late().contains(n.id())).forEach(n -> {
             List<ICjGraph> content = n.graphs().toList();
             if (content.isEmpty()) {
-                lines.add(nodeDecl(n, mapRowLinks.getOrDefault(n.id(), List.of())));
+                lines.add(nodeDecl(n, names));
+            } else if (stringProperty(n.jsonValue(), "uml:kind") != null) {
+                // a class with inner classes: PlantUML declares no class inside a class, so they go beside it
+                lines.add(nodeDecl(n, names));
+                content.forEach(g -> lines.addAll(renderGraph(g, names)));
             } else {
-                lines.add(packageBlock(packageHead(n), content, mapRowLinks));
+                lines.add(packageBlock(packageHead(n, names), content, names));
             }
         });
-        graph.graphs().forEach(sub -> lines.add(packageBlock("package " + ref(sub.id()), List.of(sub), mapRowLinks)));
+        graph.graphs().forEach(sub -> lines.add(packageBlock("package " + names.decl(sub.id(), null), List.of(sub), names)));
         lines.sort(DECLARATION_ORDER);
         return lines;
     }
 
-    private static String packageHead(ICjNode n) {
+    private static String packageHead(ICjNode n, Names names) {
         String id = n.id();
         String label = firstLabel(n.labelEntries());
         StringBuilder head = new StringBuilder("package ");
-        head.append(nameWithAlias(id, label));
+        head.append(names.decl(id, label));
         String style = stringProperty(n.jsonValue(), PlantUmlReader.PROP_PACKAGE_STYLE);
         if (style != null && !style.isEmpty()) {
             head.append(" <<").append(Character.toUpperCase(style.charAt(0))).append(style.substring(1)).append(">>");
@@ -268,10 +401,10 @@ public class PlantUmlWriter implements GioWriter {
         return head.toString();
     }
 
-    private static String packageBlock(String head, List<ICjGraph> content, Map<String, List<String>> mapRowLinks) {
+    private static String packageBlock(String head, List<ICjGraph> content, Names names) {
         StringBuilder pkg = new StringBuilder(head).append(" {\n");
         List<String> inner = new ArrayList<>();
-        content.forEach(g -> inner.addAll(renderGraph(g, mapRowLinks)));
+        content.forEach(g -> inner.addAll(renderGraph(g, names)));
         inner.sort(DECLARATION_ORDER);
         for (String line : inner) {
             for (String part : line.split("\n")) {
@@ -281,18 +414,16 @@ public class PlantUmlWriter implements GioWriter {
         return pkg.append('}').toString();
     }
 
-    private static String nodeDecl(ICjNode n, List<String> mapRowLinks) {
+    private static String nodeDecl(ICjNode n, Names names) {
         String id = n.id();
         String label = firstLabel(n.labelEntries());
+        List<String> mapRowLinks = names.mapRowLinks().getOrDefault(id, List.of());
         if (n.types().anyMatch(t -> PlantUmlReader.NOTE_TYPE.equals(t.type()))) {
-            return "note as " + id + "\n" + (label == null ? "" : label + "\n") + "end note";
+            return "note as " + names.ref(id) + "\n" + (label == null ? "" : label + "\n") + "end note";
         }
         String kind = stringProperty(n.jsonValue(), "uml:kind");
         String keyword = kind != null ? KIND_KEYWORD.getOrDefault(kind, "class") : "class";
-        String name = (label != null && !label.equals(lastSegment(id)))
-                ? nameWithAlias(id, label)   // display name / alias
-                : ref(id);
-        StringBuilder head = new StringBuilder(keyword).append(' ').append(name);
+        StringBuilder head = new StringBuilder(keyword).append(' ').append(names.decl(id, label));
         String generic = stringProperty(n.jsonValue(), PlantUmlReader.PROP_GENERIC);
         if (generic != null) {
             head.append('<').append(generic).append('>');
@@ -342,12 +473,16 @@ public class PlantUmlWriter implements GioWriter {
     }
 
     /** The node an endpoint names, with its port as PlantUML writes it: {@code Map::row}. */
-    private static String endpointRef(List<ICjEndpoint> endpoints, String node, boolean source) {
+    private static String endpointRef(List<ICjEndpoint> endpoints, String node, boolean source, Names names) {
         ICjEndpoint ep = endpoints.stream()
                 .filter(x -> x.node().equals(node) && (source ? x.direction() != CjDirection.OUT : x.direction() != CjDirection.IN))
                 .findFirst().orElse(null);
-        // PlantUML has no port on a quoted name (`"a b"::p`): there the port is left out
-        return ref(node) + (ep != null && ep.port() != null && isPlain(node) ? "::" + ep.port() : "");
+        String ref = names.ref(node);
+        if (ep == null || ep.port() == null) {
+            return ref;
+        }
+        // on a quoted name, the port goes inside the quotes: `"a b::p"`
+        return ref.startsWith("\"") ? quoted(node + "::" + ep.port()) : ref + "::" + ep.port();
     }
 
     /** An id PlantUML takes as written; anything else (a space, a bracket, a dash, …) must be quoted. */
@@ -357,18 +492,12 @@ public class PlantUmlWriter implements GioWriter {
 
     /** An id as PlantUML reads it back: as written when plain, else in double quotes ({@code "Browse Page"}). */
     static String ref(String id) {
-        return isPlain(id) ? id : "\"" + id.replace('"', '\'') + "\"";
+        return isPlain(id) ? id : quoted(id);
     }
 
-    /**
-     * {@code "Display" as Id}, or just the id when the display name is the same. PlantUML allows no quoted id after
-     * {@code as}: an id that needs quotes is written alone, and the display name is lost.
-     */
-    private static String nameWithAlias(String id, @Nullable String label) {
-        if (label == null || label.equals(lastSegment(id)) || !isPlain(id)) {
-            return ref(id);
-        }
-        return "\"" + escapeNewlines(label) + "\" as " + id;
+    /** In double quotes, which PlantUML has no escape for: a double quote inside becomes a single one. */
+    private static String quoted(String s) {
+        return "\"" + s.replace('"', '\'') + "\"";
     }
 
     /** PlantUML writes a line break inside a label as the two characters {@code \\n}. */

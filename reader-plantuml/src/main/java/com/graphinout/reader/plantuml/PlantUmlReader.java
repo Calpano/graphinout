@@ -92,6 +92,9 @@ public class PlantUmlReader implements GioReader {
     /** The ports of each entity of the diagram being read: the parts links start or end at. */
     private Map<Entity, java.util.Set<String>> ports = Map.of();
 
+    /** The nodes of each package, and the inner classes of each class, of the diagram being read. */
+    private Map<Entity, List<Entity>> leafsByGroup = Map.of();
+
     @Override
     public GioFileFormat fileFormat() {
         return FORMAT;
@@ -232,8 +235,19 @@ public class PlantUmlReader implements GioReader {
                 continue;
             }
             nodeLeafs.add(leaf);
-            leafsByGroup.computeIfAbsent(containerOf(leaf, root), k -> new ArrayList<>()).add(leaf);
         }
+        // A leaf sits in its package, or in a class: `Outer.Inner` is an inner class, a node in a graph inside the
+        // node of its outer class. One whose outer class is no node (a skipped kind) goes to the outer class's place.
+        java.util.Set<Entity> nodeSet = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        nodeSet.addAll(nodeLeafs);
+        for (Entity leaf : nodeLeafs) {
+            Entity container = containerOf(leaf, root);
+            while (!container.isGroup() && !nodeSet.contains(container)) {
+                container = containerOf(container, root);
+            }
+            leafsByGroup.computeIfAbsent(container, k -> new ArrayList<>()).add(leaf);
+        }
+        this.leafsByGroup = leafsByGroup;
         Map<Entity, String> ids = ids(nodeLeafs, packages);
 
         // `Map::row --> X`, `Foo::field --> X`: the part a link starts or ends at is a port of that node
@@ -458,8 +472,10 @@ public class PlantUmlReader implements GioReader {
                 continue;
             }
             // A plain `class Foo` carries no information worth recording: dropping the default CLASS kind keeps a bare
-            // node bare (no mechanical `uml:kind = CLASS` triple). Non-default kinds (INTERFACE, ENUM, …) are kept.
-            if (kind != LeafType.CLASS) {
+            // node bare (no mechanical `uml:kind = CLASS` triple). Non-default kinds (INTERFACE, ENUM, …) are kept, and
+            // so is CLASS on a class with inner classes: it holds a graph, and so would otherwise read as a package.
+            List<Entity> inner = leafsByGroup.getOrDefault(entity, List.of());
+            if (kind != LeafType.CLASS || !inner.isEmpty()) {
                 node.addProperty("uml:kind", kind.name());
             }
             String display = displayString(entity.getDisplay());
@@ -501,6 +517,11 @@ public class PlantUmlReader implements GioReader {
                 }
             }
             cjStream.nodeStart(node);
+            if (!inner.isEmpty()) {
+                cjStream.graphStart(cjStream.createGraphChunk());
+                emitLeafNodes(cjStream, inner, ids);
+                cjStream.graphEnd();
+            }
             cjStream.nodeEnd();
         }
     }

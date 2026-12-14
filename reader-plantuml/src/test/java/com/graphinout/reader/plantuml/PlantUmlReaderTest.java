@@ -406,6 +406,92 @@ class PlantUmlReaderTest {
     }
 
     @Test
+    @DisplayName("an inner class is a node in a graph inside its outer class; written beside it")
+    void innerClasses() throws IOException {
+        String puml = """
+                @startuml
+                package p {
+                  class Outer
+                }
+                class X
+                X --> p.Outer.Inner
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertThat(tree(doc)).isEqualTo("X, p{Outer{Inner}}");
+        assertThat(prop(node(doc, "Outer").jsonValue(), "uml:kind")).isEqualTo("CLASS");
+        assertNoDanglingEdges(doc);
+        String out = roundtrip(puml);
+        assertThat(read(out).nodesAll().count()).isEqualTo(doc.nodesAll().count());
+        assertThat(read(out).edgesAll().count()).isEqualTo(doc.edgesAll().count());
+    }
+
+    @Test
+    @DisplayName("names in brackets or parentheses keep them; a port on a quoted name stays")
+    void awkwardNames() throws IOException {
+        String puml = """
+                @startuml
+                class Y
+                class "a b" {
+                  p : int
+                }
+                Y --> "[X]"
+                Y --> "(Z)"
+                "a b::p" --> Y
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertThat(nodeIds(doc)).containsExactly("Y", "a b", "[X]", "(Z)");
+        String out = roundtrip(puml);
+        assertThat(out).contains("class \"[[X]]\"");
+        assertThat(out).contains("\"a b::p\" --> Y");
+        assertThat(nodeIds(read(out))).containsExactly("Y", "a b", "[X]", "(Z)");
+    }
+
+    @Test
+    @DisplayName("a port whose `node::port` is also a class name is linked before that class is declared")
+    void portLikeClassName() throws IOException {
+        String puml = """
+                @startuml
+                Stream *-- input::Device
+                class input::Device {
+                  x : int
+                }
+                X --> input::Device
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertThat(edges(doc)).containsExactly("composition Stream -> input (null, line=null)",
+                "association X -> input::Device (null, line=null)");
+        String out = roundtrip(puml);
+        assertThat(out).contains("class input\nStream *-- input::Device\nclass \"input::Device\" {");
+        assertThat(edges(read(out))).isEqualTo(edges(doc));
+    }
+
+    @Test
+    @DisplayName("a quoted id with its own label, or at an association class, is written with a plain alias")
+    void aliases() throws IOException {
+        // as from another format: ids PlantUML must quote, where it takes no quotes
+        ICjDocument doc = com.graphinout.base.cj.document.CjDocuments.parseCjJsonString("test", """
+                {"graphs": [{
+                  "nodes": [{"id": "n 1", "label": {"entries": [{"value": "Node One"}]}}, {"id": "a b"}, {"id": "B"}, {"id": "C"},
+                            {"id": "my note", "types": ["note"], "label": {"entries": [{"value": "hello"}]}}],
+                  "edges": [{"type": "association", "endpoints": [{"node": "a b"}, {"node": "B"},
+                            {"node": "C", "type": "association-class"}]}]
+                }]}
+                """);
+        String out = PlantUmlWriter.toPlantUml(doc);
+        assertThat(out).contains("class \"Node One\" as n_1");
+        assertThat(out).contains("class \"a b\" as a_b");
+        assertThat(out).contains("(B, a_b) .. C"); // CJ endpoints are unordered: they come sorted
+        assertThat(out).contains("note as my_note\nhello\nend note");
+        ICjDocument back = read(out);
+        assertThat(nodeIds(back)).containsExactly("n_1", "a_b", "B", "C", "my_note");
+        assertThat(back.edgesAll().filter(e -> e.endpoints().count() == 3).count()).isEqualTo(1);
+        assertThat(PlantUmlWriter.toPlantUml(back)).isEqualTo(out);
+    }
+
+    @Test
     @DisplayName("a multi-line label keeps its line break")
     void multiLineLabel() throws IOException {
         String puml = "@startuml\nclass A\nclass B\nA --> B : line1\\nline2\nclass \"two\\nlines\" as C\n@enduml\n";

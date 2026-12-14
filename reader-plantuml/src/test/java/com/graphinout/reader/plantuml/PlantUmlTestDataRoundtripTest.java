@@ -22,9 +22,7 @@ class PlantUmlTestDataRoundtripTest {
     private static final Path TEST_DATA = Path.of("..", "test-data");
 
     /** Known to change on the way through, and why. */
-    private static final Map<String, String> KNOWN = Map.of(
-            "m-ld-m-ld-security-spec-key.class.puml",
-            "names in square brackets: PlantUML drops the brackets in a declaration (`class \"[X]\"`) but keeps them in a link");
+    private static final Map<String, String> KNOWN = Map.of();
 
     static Stream<String> files() throws IOException {
         try (Stream<Path> paths = Files.list(TEST_DATA)) {
