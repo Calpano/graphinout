@@ -1,0 +1,40 @@
+# asura-logger-class_spdlog.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. asura-logger-class_spdlog
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/asura/logger/blob/38caed6f91b5330f057e9830bf699d285196afb4/docs/design/class_spdlog.puml
+..raw uri.. https://raw.githubusercontent.com/asura/logger/38caed6f91b5330f057e9830bf699d285196afb4/docs/design/class_spdlog.puml
+..local path.. test-data/asura-logger-class_spdlog.puml
+..diagram type.. uml:class
+..from repository.. asura/logger
+..path in repository.. docs/design/class_spdlog.puml
+..commit.. 38caed6f91b5330f057e9830bf699d285196afb4
+..license.. MIT
+..copyright holder.. asura
+..repository owner.. asura
+..retrieved.. 2026-12-14
+..sha256.. 7c443a969e8b62bdd0dc1dcfdf4d6c252916f3598054e83dfec47d1490182f77
+..size bytes.. 1757
+..uses feature.. abstract-classes
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+asura/logger ..has type.. Source Repository
+..uri.. https://github.com/asura/logger
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,38 @@
+# funkygao-cp-ddd-framework-classes.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. funkygao-cp-ddd-framework-classes
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/funkygao/cp-ddd-framework/blob/e05b620ec4fc1aa636ee455e31001c5c9065403c/doc/classes.puml
+..raw uri.. https://raw.githubusercontent.com/funkygao/cp-ddd-framework/e05b620ec4fc1aa636ee455e31001c5c9065403c/doc/classes.puml
+..local path.. test-data/funkygao-cp-ddd-framework-classes.puml
+..diagram type.. uml:class
+..from repository.. funkygao/cp-ddd-framework
+..path in repository.. doc/classes.puml
+..commit.. e05b620ec4fc1aa636ee455e31001c5c9065403c
+..license.. Apache-2.0
+..repository owner.. funkygao
+..retrieved.. 2026-12-14
+..sha256.. e76690054a89bc3afc087e6343172ab1d61b0268624fa7cd2e1e2f5fb0328976
+..size bytes.. 1171
+..uses feature.. abstract-classes
+..uses feature.. annotations
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+
+funkygao/cp-ddd-framework ..has type.. Source Repository
+..uri.. https://github.com/funkygao/cp-ddd-framework
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

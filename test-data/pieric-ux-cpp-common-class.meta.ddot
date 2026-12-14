@@ -1,0 +1,45 @@
+# pieric-ux-cpp-common-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. pieric-ux-cpp-common-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/pieric-ux/Cpp-common/blob/89d7627eda566222a4a7afd3d28b8909a5cf230e/doc/puml/class.puml
+..raw uri.. https://raw.githubusercontent.com/pieric-ux/Cpp-common/89d7627eda566222a4a7afd3d28b8909a5cf230e/doc/puml/class.puml
+..local path.. test-data/pieric-ux-cpp-common-class.puml
+..diagram type.. uml:class
+..from repository.. pieric-ux/Cpp-common
+..path in repository.. doc/puml/class.puml
+..commit.. 89d7627eda566222a4a7afd3d28b8909a5cf230e
+..license.. MIT
+..copyright holder.. Demont Pieric, Lucken Bénédict
+..repository owner.. pieric-ux
+..retrieved.. 2026-12-14
+..sha256.. 84abbd4ab5d413d3ae847b94c772994ba12adc7f990185da432158be5c551e96
+..size bytes.. 9048
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. structs
+..uses feature.. theme
+..uses feature.. title
+
+pieric-ux/Cpp-common ..has type.. Source Repository
+..uri.. https://github.com/pieric-ux/Cpp-common
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

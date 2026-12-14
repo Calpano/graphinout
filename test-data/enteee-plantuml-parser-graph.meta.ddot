@@ -1,0 +1,35 @@
+# enteee-plantuml-parser-graph.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. enteee-plantuml-parser-graph
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Enteee/plantuml-parser/blob/966a72e89819df86925febe02d8df33a61b36990/src/formatters/graph.plantuml
+..raw uri.. https://raw.githubusercontent.com/Enteee/plantuml-parser/966a72e89819df86925febe02d8df33a61b36990/src/formatters/graph.plantuml
+..local path.. test-data/enteee-plantuml-parser-graph.puml
+..diagram type.. uml:class
+..from repository.. Enteee/plantuml-parser
+..path in repository.. src/formatters/graph.plantuml
+..commit.. 966a72e89819df86925febe02d8df33a61b36990
+..license.. Apache-2.0
+..copyright holder.. Yahoo! Inc
+..repository owner.. Enteee
+..retrieved.. 2026-12-14
+..sha256.. 243829fb91931933f3034d65ea3f7a7d64906c8afebc972536d9b67d82a5b159
+..size bytes.. 1315
+..uses feature.. abstract-classes
+..uses feature.. association-class
+..uses feature.. comments
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. stereotypes
+
+Enteee/plantuml-parser ..has type.. Source Repository
+..uri.. https://github.com/Enteee/plantuml-parser
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

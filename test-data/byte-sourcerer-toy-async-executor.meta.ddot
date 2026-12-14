@@ -1,0 +1,33 @@
+# byte-sourcerer-toy-async-executor.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. byte-sourcerer-toy-async-executor
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/byte-sourcerer/toy-async/blob/102fe7fb800dcf22a78cc7226e84a66110fbd937/design/executor.puml
+..raw uri.. https://raw.githubusercontent.com/byte-sourcerer/toy-async/102fe7fb800dcf22a78cc7226e84a66110fbd937/design/executor.puml
+..local path.. test-data/byte-sourcerer-toy-async-executor.puml
+..diagram type.. uml:class
+..from repository.. byte-sourcerer/toy-async
+..path in repository.. design/executor.puml
+..commit.. 102fe7fb800dcf22a78cc7226e84a66110fbd937
+..license.. MIT
+..copyright holder.. cjw
+..repository owner.. byte-sourcerer
+..retrieved.. 2026-12-14
+..sha256.. 960dd021954af3ec0ae641ca2f88b8941308fa04a441a87f31ccdba918f4a795
+..size bytes.. 614
+..uses feature.. comments
+..uses feature.. maps
+..uses feature.. members
+..uses feature.. objects
+
+byte-sourcerer/toy-async ..has type.. Source Repository
+..uri.. https://github.com/byte-sourcerer/toy-async
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

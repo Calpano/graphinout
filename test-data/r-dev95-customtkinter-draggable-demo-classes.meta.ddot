@@ -1,0 +1,35 @@
+# r-dev95-customtkinter-draggable-demo-classes.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. r-dev95-customtkinter-draggable-demo-classes
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/r-dev95/customtkinter-draggable-demo/blob/ff7b88d16747647bf066bc7621d22dfdb3cc2b26/docs/image/classes.plantuml
+..raw uri.. https://raw.githubusercontent.com/r-dev95/customtkinter-draggable-demo/ff7b88d16747647bf066bc7621d22dfdb3cc2b26/docs/image/classes.plantuml
+..local path.. test-data/r-dev95-customtkinter-draggable-demo-classes.puml
+..diagram type.. uml:class
+..from repository.. r-dev95/customtkinter-draggable-demo
+..path in repository.. docs/image/classes.plantuml
+..commit.. ff7b88d16747647bf066bc7621d22dfdb3cc2b26
+..license.. MIT
+..copyright holder.. r-dev95
+..repository owner.. r-dev95
+..retrieved.. 2026-12-14
+..sha256.. 72e3c125fadb8633a24e220b54c6da88083097c663eb4facbc95b2f1bc61eda4
+..size bytes.. 5502
+..uses feature.. dotted-names
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. preprocessor
+..uses feature.. separator
+
+r-dev95/customtkinter-draggable-demo ..has type.. Source Repository
+..uri.. https://github.com/r-dev95/customtkinter-draggable-demo
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

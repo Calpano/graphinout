@@ -1,0 +1,32 @@
+# completium-archetype-a2-model.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. completium-archetype-a2-model
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/completium/archetype-a2/blob/8765886d8c1b64b956a43ee32d7b8a1d38b34ae6/diagrams/model.puml
+..raw uri.. https://raw.githubusercontent.com/completium/archetype-a2/8765886d8c1b64b956a43ee32d7b8a1d38b34ae6/diagrams/model.puml
+..local path.. test-data/completium-archetype-a2-model.puml
+..diagram type.. uml:class
+..from repository.. completium/archetype-a2
+..path in repository.. diagrams/model.puml
+..commit.. 8765886d8c1b64b956a43ee32d7b8a1d38b34ae6
+..license.. MIT
+..copyright holder.. completium
+..repository owner.. completium
+..retrieved.. 2026-12-14
+..sha256.. dd61db5297bad7bc931ad0a76050d624dc221324e4a399c6be2416b25309aef4
+..size bytes.. 229
+..uses feature.. maps
+..uses feature.. members
+..uses feature.. objects
+
+completium/archetype-a2 ..has type.. Source Repository
+..uri.. https://github.com/completium/archetype-a2
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,35 @@
+# spiegel-im-spiegel-plantuml-sample-class-diagram-01.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. spiegel-im-spiegel-plantuml-sample-class-diagram-01
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/spiegel-im-spiegel/plantuml-sample/blob/fa36460ae49a865f6e44448dfdae61392eaf020a/class-diagram-01.puml
+..raw uri.. https://raw.githubusercontent.com/spiegel-im-spiegel/plantuml-sample/fa36460ae49a865f6e44448dfdae61392eaf020a/class-diagram-01.puml
+..local path.. test-data/spiegel-im-spiegel-plantuml-sample-class-diagram-01.puml
+..diagram type.. uml:class
+..from repository.. spiegel-im-spiegel/plantuml-sample
+..path in repository.. class-diagram-01.puml
+..commit.. fa36460ae49a865f6e44448dfdae61392eaf020a
+..license.. CC0-1.0
+..repository owner.. spiegel-im-spiegel
+..retrieved.. 2026-12-14
+..sha256.. bc4ff6a69d881af03231efda38bc2211d45bbd7dc7cd8ecc0d837e74ab7a6ba4
+..size bytes.. 208
+..uses feature.. abstract-classes
+..uses feature.. annotations
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. stereotypes
+
+spiegel-im-spiegel/plantuml-sample ..has type.. Source Repository
+..uri.. https://github.com/spiegel-im-spiegel/plantuml-sample
+..license.. CC0-1.0
+
+CC0-1.0 ..has type.. Licence
+..label.. Creative Commons Zero v1.0 Universal
+..uri.. https://spdx.org/licenses/CC0-1.0.html

@@ -1,0 +1,37 @@
+# hefeleal-a-conceptual-model-for-ethereum-blockchain-analytics-statement.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. hefeleal-a-conceptual-model-for-ethereum-blockchain-analytics-statement
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/hefeleal/A-Conceptual-Model-for-Ethereum-Blockchain-Analytics/blob/d445bfb7914a245861e4a3c66fac31ba82ac1a81/diagrams/statement.txt
+..raw uri.. https://raw.githubusercontent.com/hefeleal/A-Conceptual-Model-for-Ethereum-Blockchain-Analytics/d445bfb7914a245861e4a3c66fac31ba82ac1a81/diagrams/statement.txt
+..local path.. test-data/hefeleal-a-conceptual-model-for-ethereum-blockchain-analytics-statement.puml
+..diagram type.. uml:class
+..from repository.. hefeleal/A-Conceptual-Model-for-Ethereum-Blockchain-Analytics
+..path in repository.. diagrams/statement.txt
+..commit.. d445bfb7914a245861e4a3c66fac31ba82ac1a81
+..license.. MIT
+..copyright holder.. Alex
+..repository owner.. hefeleal
+..retrieved.. 2026-12-14
+..sha256.. 10dc782bccdc49a12921b4080834a8b611b3625342d70c3c076c85541a2dbc78
+..size bytes.. 642
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+hefeleal/A-Conceptual-Model-for-Ethereum-Blockchain-Analytics ..has type.. Source Repository
+..uri.. https://github.com/hefeleal/A-Conceptual-Model-for-Ethereum-Blockchain-Analytics
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

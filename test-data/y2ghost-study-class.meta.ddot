@@ -1,0 +1,44 @@
+# y2ghost-study-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. y2ghost-study-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/y2ghost/study/blob/9ecac8fbc46172a76db6d368545cc32c09ec4b80/plantuml/class.txt
+..raw uri.. https://raw.githubusercontent.com/y2ghost/study/9ecac8fbc46172a76db6d368545cc32c09ec4b80/plantuml/class.txt
+..local path.. test-data/y2ghost-study-class.puml
+..diagram type.. uml:class
+..from repository.. y2ghost/study
+..path in repository.. plantuml/class.txt
+..commit.. 9ecac8fbc46172a76db6d368545cc32c09ec4b80
+..license.. MIT
+..copyright holder.. y2ghost
+..repository owner.. y2ghost
+..retrieved.. 2026-12-14
+..sha256.. df3520c2b3e35b8f1987a11b8e8c08f6514563b2127cf3bac5cbd8fd71cc60f4
+..size bytes.. 566
+..uses feature.. abstract-classes
+..uses feature.. annotations
+..uses feature.. association-diamond
+..uses feature.. circles
+..uses feature.. entities
+..uses feature.. enums
+..uses feature.. exceptions
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. metaclasses
+..uses feature.. notes
+..uses feature.. protocols
+..uses feature.. stereotype-decl
+..uses feature.. stereotypes
+..uses feature.. structs
+
+y2ghost/study ..has type.. Source Repository
+..uri.. https://github.com/y2ghost/study
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,35 @@
+# mgn901-sbullasy-prototype-2-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. mgn901-sbullasy-prototype-2-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/mgn901/sbullasy-prototype-2/blob/2a5e8bb9ec099933a779993346647822625a7197/spec/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/mgn901/sbullasy-prototype-2/2a5e8bb9ec099933a779993346647822625a7197/spec/class_diagram.puml
+..local path.. test-data/mgn901-sbullasy-prototype-2-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. mgn901/sbullasy-prototype-2
+..path in repository.. spec/class_diagram.puml
+..commit.. 2a5e8bb9ec099933a779993346647822625a7197
+..license.. MIT
+..copyright holder.. mgn901
+..repository owner.. mgn901
+..retrieved.. 2026-12-14
+..sha256.. 3a388a133c432881d8df111aa80c7476ee65da46906ba31600145e91c9456b2b
+..size bytes.. 1773
+..uses feature.. association-class
+..uses feature.. cardinalities
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. packages
+..uses feature.. title
+
+mgn901/sbullasy-prototype-2 ..has type.. Source Repository
+..uri.. https://github.com/mgn901/sbullasy-prototype-2
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

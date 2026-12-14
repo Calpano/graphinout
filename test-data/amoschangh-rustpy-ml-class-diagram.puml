@@ -1,0 +1,142 @@
+@startuml Rustpy Class Diagram
+!theme plain
+
+title Rustpy: Type System and Trait Hierarchy
+
+package "Core Traits" {
+  interface IntoPython<T> {
+    + into_python(self, py: Python) : PyResult<PyObject>
+  }
+  
+  interface FromPython {
+    + from_python(obj: &PyAny) : PyResult<Self>
+  }
+}
+
+package "Error Types" {
+  enum RustpyError {
+    PythonError(PyErr)
+    RuntimeError(String)
+    ConversionError(String)
+    InitializationError(String)
+  }
+}
+
+package "Type Implementations" {
+  class "impl IntoPython for String" as StringIntoPython {
+    + into_python(self, py) : PyString
+  }
+  
+  class "impl IntoPython for i32" as I32IntoPython {
+    + into_python(self, py) : PyInt
+  }
+  
+  class "impl IntoPython for f64" as F64IntoPython {
+    + into_python(self, py) : PyFloat
+  }
+  
+  class "impl IntoPython for Vec<T>" as VecIntoPython {
+    + into_python(self, py) : PyList
+  }
+  
+  class "impl IntoPython for HashMap<K,V>" as HashMapIntoPython {
+    + into_python(self, py) : PyDict
+  }
+  
+  class "impl FromPython for String" as StringFromPython {
+    + from_python(obj) : String
+  }
+  
+  class "impl FromPython for i32" as I32FromPython {
+    + from_python(obj) : i32
+  }
+  
+  class "impl FromPython for f64" as F64FromPython {
+    + from_python(obj) : f64
+  }
+  
+  class "impl FromPython for Vec<T>" as VecFromPython {
+    + from_python(obj) : Vec<T>
+  }
+}
+
+package "Runtime Management" {
+  class RuntimeManager {
+    - python_instance: OnceCell<Mutex<Python>>
+    + get_python() : Result<Python>
+    + execute(code: &str) : Result<()>
+    + eval(expr: &str) : Result<PyObject>
+    + set_variable(name, value) : Result<()>
+    + get_variable(name) : Result<PyObject>
+  }
+  
+  class GlobalState {
+    {static} PYTHON: OnceCell<Mutex<Python>>
+    + initialize() : Result<()>
+    + get() : Option<&Mutex<Python>>
+  }
+}
+
+package "Macro System" {
+  class "python! { code }" as PythonMacro {
+    Expands to:
+    runtime::execute_python(code)
+  }
+  
+  class "py_exec! { code }" as ExecMacro {
+    Expands to:
+    runtime::execute_python(code)?
+  }
+  
+  class "py_eval! { expr }" as EvalMacro {
+    Expands to:
+    runtime::eval_python(expr)?
+  }
+  
+  class "py_locals! { dict }" as LocalsMacro {
+    Expands to:
+    create_locals_dict(dict)?
+  }
+}
+
+' Trait implementations
+IntoPython <|.. StringIntoPython
+IntoPython <|.. I32IntoPython
+IntoPython <|.. F64IntoPython
+IntoPython <|.. VecIntoPython
+IntoPython <|.. HashMapIntoPython
+
+FromPython <|.. StringFromPython
+FromPython <|.. I32FromPython
+FromPython <|.. F64FromPython
+FromPython <|.. VecFromPython
+
+' Runtime relationships
+RuntimeManager --> GlobalState : uses
+RuntimeManager --> IntoPython : converts with
+RuntimeManager --> FromPython : extracts with
+RuntimeManager ..> RustpyError : returns
+
+' Macro relationships
+PythonMacro --> RuntimeManager : calls
+ExecMacro --> RuntimeManager : calls
+EvalMacro --> RuntimeManager : calls
+LocalsMacro --> RuntimeManager : calls
+
+note right of IntoPython
+  Trait for converting
+  Rust types to Python
+end note
+
+note right of FromPython
+  Trait for converting
+  Python types to Rust
+end note
+
+note bottom of GlobalState
+  Thread-safe singleton
+  Ensures single Python
+  interpreter instance
+end note
+
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+Title "Classes in FEATS"
+
+hide empty members
+
+class dag_t{
+  vertices : vertex_t[]
+}
+
+class vertex_t{
+  dependencies : integer[]
+  task : task_t
+}
+
+dag_t *-down- vertex_t
+
+abstract class task_t{
+  {abstract} execute(arguments : payload_t[]) : payload_t
+}
+
+vertex_t *-down- task_t
+task_t -left-> payload_t : accepts
+
+class payload_t{
+  payload : integer[]
+}
+
+object mailbox{
+  payloads : payload_t[]
+}
+
+mailbox *-down- payload_t
+
+class runner{
+  run(dag : dag_t)
+}
+
+runner -down-> mailbox : uses
+runner -right-> dag_t : accepts
+
+@enduml

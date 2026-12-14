@@ -1,0 +1,35 @@
+# crazynayan-tpf1-p08_class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. crazynayan-tpf1-p08_class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/crazynayan/tpf1/blob/82e80abaf682ebcbe15035bfe608bc331c4a12c5/p5_v3/p08_class.puml
+..raw uri.. https://raw.githubusercontent.com/crazynayan/tpf1/82e80abaf682ebcbe15035bfe608bc331c4a12c5/p5_v3/p08_class.puml
+..local path.. test-data/crazynayan-tpf1-p08_class.puml
+..diagram type.. uml:class
+..from repository.. crazynayan/tpf1
+..path in repository.. p5_v3/p08_class.puml
+..commit.. 82e80abaf682ebcbe15035bfe608bc331c4a12c5
+..license.. MIT
+..copyright holder.. Crazy Ideas
+..repository owner.. crazynayan
+..retrieved.. 2026-12-14
+..sha256.. 4844eaf5dca0498d4c69bfc9ef80d6cc7c8d4b6017f5e9403294cd5fca719a87
+..size bytes.. 2173
+..uses feature.. abstract-classes
+..uses feature.. enums
+..uses feature.. link-labels
+..uses feature.. metaclasses
+..uses feature.. package-links
+..uses feature.. packages
+
+crazynayan/tpf1 ..has type.. Source Repository
+..uri.. https://github.com/crazynayan/tpf1
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,36 @@
+# rbello02-progetto_pcs_2024-uml.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. rbello02-progetto_pcs_2024-uml
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/RBello02/Progetto_PCS_2024/blob/7713add19684934ae1960c602175d89f27f46314/uml.txt
+..raw uri.. https://raw.githubusercontent.com/RBello02/Progetto_PCS_2024/7713add19684934ae1960c602175d89f27f46314/uml.txt
+..local path.. test-data/rbello02-progetto_pcs_2024-uml.puml
+..diagram type.. uml:class
+..from repository.. RBello02/Progetto_PCS_2024
+..path in repository.. uml.txt
+..commit.. 7713add19684934ae1960c602175d89f27f46314
+..license.. MIT
+..copyright holder.. Renato Bello
+..repository owner.. RBello02
+..retrieved.. 2026-12-14
+..sha256.. 9463b7d9830c99eddb081a5bdb52d8c14173edb33fdbb4a4c2e9618e159629b9
+..size bytes.. 2654
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. structs
+
+RBello02/Progetto_PCS_2024 ..has type.. Source Repository
+..uri.. https://github.com/RBello02/Progetto_PCS_2024
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

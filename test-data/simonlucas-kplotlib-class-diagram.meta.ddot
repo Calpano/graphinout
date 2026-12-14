@@ -1,0 +1,42 @@
+# simonlucas-kplotlib-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. simonlucas-kplotlib-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/SimonLucas/kplotlib/blob/d40f20391b9291a1ea4dea96f27533e08d7a42d4/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/SimonLucas/kplotlib/d40f20391b9291a1ea4dea96f27533e08d7a42d4/docs/class-diagram.puml
+..local path.. test-data/simonlucas-kplotlib-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. SimonLucas/kplotlib
+..path in repository.. docs/class-diagram.puml
+..commit.. d40f20391b9291a1ea4dea96f27533e08d7a42d4
+..license.. MIT
+..copyright holder.. Simon Lucas
+..repository owner.. SimonLucas
+..retrieved.. 2026-12-14
+..sha256.. 775f50901e7537e0896d04bd866d52994a7bb83af72af4dcaee9c157653baa1d
+..size bytes.. 6387
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. objects
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+
+SimonLucas/kplotlib ..has type.. Source Repository
+..uri.. https://github.com/SimonLucas/kplotlib
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

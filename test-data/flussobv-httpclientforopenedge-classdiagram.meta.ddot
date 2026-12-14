@@ -1,0 +1,36 @@
+# flussobv-httpclientforopenedge-classdiagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. flussobv-httpclientforopenedge-classdiagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/FlussoBV/HttpClientForOpenEdge/blob/a5baa97944d1fd6b157a695f7d39fdafba66c6ee/doc/ClassDiagram.puml
+..raw uri.. https://raw.githubusercontent.com/FlussoBV/HttpClientForOpenEdge/a5baa97944d1fd6b157a695f7d39fdafba66c6ee/doc/ClassDiagram.puml
+..local path.. test-data/flussobv-httpclientforopenedge-classdiagram.puml
+..diagram type.. uml:class
+..from repository.. FlussoBV/HttpClientForOpenEdge
+..path in repository.. doc/ClassDiagram.puml
+..commit.. a5baa97944d1fd6b157a695f7d39fdafba66c6ee
+..license.. MIT
+..copyright holder.. Flusso B.V
+..repository owner.. FlussoBV
+..retrieved.. 2026-12-14
+..sha256.. e31d7db7e0b730de2f38821573b007041b4da45ce21b57e79c9a5909e19cbb9e
+..size bytes.. 1530
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. structs
+
+FlussoBV/HttpClientForOpenEdge ..has type.. Source Repository
+..uri.. https://github.com/FlussoBV/HttpClientForOpenEdge
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

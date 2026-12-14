@@ -1,0 +1,52 @@
+@startuml
+set separator ::
+
+enum in::KeyState {
+	Released
+	Pressed
+	JustReleased
+	JustPressed
+}
+hide KeyState methods
+
+enum in::KeyName {
+	Quit
+	Restart
+	Pause
+	Fullscreen
+	MazeRollDecrease
+	MazeRollIncrease
+	MazeYawDecrease
+	MazeYawIncrease
+}
+hide KeyName methods
+
+class in::Input {
+	{static} +KeyboardValues
+	..
+	+getKey()
+	+getMouseL()
+	+getMouseR()
+	..
+	+setKey()
+	+setMouseL()
+	+setMouseR()
+	..
+	+getMousePos()
+	+getDeltaMousePos()
+	+setMousePos()
+	..
+	+getScroll()
+	+setScroll()
+	--
+	-keyboard
+	-mouseLR
+	-mousePos
+	-lastMousePos
+	-scroll
+}
+
+Input <-left- KeyState
+Input <-right- KeyName
+
+@enduml

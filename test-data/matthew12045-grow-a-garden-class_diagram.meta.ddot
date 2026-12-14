@@ -1,0 +1,40 @@
+# matthew12045-grow-a-garden-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. matthew12045-grow-a-garden-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Matthew12045/grow-a-garden/blob/dd9cc2da5f10cffee4557fcbed76940426744f22/docs/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/Matthew12045/grow-a-garden/dd9cc2da5f10cffee4557fcbed76940426744f22/docs/class_diagram.puml
+..local path.. test-data/matthew12045-grow-a-garden-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. Matthew12045/grow-a-garden
+..path in repository.. docs/class_diagram.puml
+..commit.. dd9cc2da5f10cffee4557fcbed76940426744f22
+..license.. MIT
+..copyright holder.. Matthew12045
+..repository owner.. Matthew12045
+..retrieved.. 2026-12-14
+..sha256.. ecb505ea9690f6cf8dbbedca8e2e102307fbca159fa13c28139454491cf4c2c0
+..size bytes.. 8338
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. structs
+..uses feature.. title
+
+Matthew12045/grow-a-garden ..has type.. Source Repository
+..uri.. https://github.com/Matthew12045/grow-a-garden
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

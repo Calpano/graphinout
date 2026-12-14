@@ -1,0 +1,38 @@
+# tpo-2024-2025-kronoterm-costs-analyzer-rd.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. tpo-2024-2025-kronoterm-costs-analyzer-rd
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/TPO-2024-2025/kronoterm-costs-analyzer/blob/34110a8c986421b2e847e5968368ca41cee942b1/docs/gradivo/plantuml/RD.puml
+..raw uri.. https://raw.githubusercontent.com/TPO-2024-2025/kronoterm-costs-analyzer/34110a8c986421b2e847e5968368ca41cee942b1/docs/gradivo/plantuml/RD.puml
+..local path.. test-data/tpo-2024-2025-kronoterm-costs-analyzer-rd.puml
+..diagram type.. uml:class
+..from repository.. TPO-2024-2025/kronoterm-costs-analyzer
+..path in repository.. docs/gradivo/plantuml/RD.puml
+..commit.. 34110a8c986421b2e847e5968368ca41cee942b1
+..license.. Apache-2.0
+..repository owner.. TPO-2024-2025
+..retrieved.. 2026-12-14
+..sha256.. cd375a8d852712165e085c288951faf8a6b4d57909102bc86fac7106e13986ef
+..size bytes.. 7765
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. metaclasses
+..uses feature.. modifiers
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. skinparam
+
+TPO-2024-2025/kronoterm-costs-analyzer ..has type.. Source Repository
+..uri.. https://github.com/TPO-2024-2025/kronoterm-costs-analyzer
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

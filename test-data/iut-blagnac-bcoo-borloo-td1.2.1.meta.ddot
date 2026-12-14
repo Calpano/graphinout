@@ -1,0 +1,33 @@
+# iut-blagnac-bcoo-borloo-td1.2.1.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. iut-blagnac-bcoo-borloo-td1.2.1
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/IUT-Blagnac/bcoo-Borloo/blob/a8312e6dbfae5d06235fe2bd90eaabfa91e0dab2/TD1.2.1
+..raw uri.. https://raw.githubusercontent.com/IUT-Blagnac/bcoo-Borloo/a8312e6dbfae5d06235fe2bd90eaabfa91e0dab2/TD1.2.1
+..local path.. test-data/iut-blagnac-bcoo-borloo-td1.2.1.puml
+..diagram type.. uml:class
+..from repository.. IUT-Blagnac/bcoo-Borloo
+..path in repository.. TD1.2.1
+..commit.. a8312e6dbfae5d06235fe2bd90eaabfa91e0dab2
+..license.. MIT
+..copyright holder.. GitHub Repository for IUT de Blagnac students
+..repository owner.. IUT-Blagnac
+..retrieved.. 2026-12-14
+..sha256.. 4dcab6dac3a09d7fca46dbeae1ddbdb2145fa930a67cd89174499ce6bcef6a1c
+..size bytes.. 416
+..uses feature.. association-class
+..uses feature.. cardinalities
+..uses feature.. hide-show
+..uses feature.. members
+
+IUT-Blagnac/bcoo-Borloo ..has type.. Source Repository
+..uri.. https://github.com/IUT-Blagnac/bcoo-Borloo
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

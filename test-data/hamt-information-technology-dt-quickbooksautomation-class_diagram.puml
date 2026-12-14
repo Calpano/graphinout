@@ -1,0 +1,901 @@
+@startuml QBAutomation_Class_Diagram
+
+'================================================================================
+' QUICKBOOKS AUTOMATION PROJECT - CLASS DIAGRAM
+' Version: 1.0
+' Created: January 14, 2026
+' Based on: Business, Functional, Non-Functional, HLR, LLR Requirements
+'================================================================================
+
+title QuickBooks Automation System - Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam roundcorner 10
+skinparam linetype ortho
+
+skinparam class {
+    BackgroundColor<<abstract>> LightYellow
+    BackgroundColor<<model>> LightBlue
+    BackgroundColor<<service>> LightGreen
+    BackgroundColor<<controller>> LightCoral
+    BackgroundColor<<repository>> Lavender
+    BackgroundColor<<enum>> LightGray
+    BackgroundColor<<exception>> Pink
+    BorderColor Black
+    ArrowColor DarkSlateGray
+}
+
+'================================================================================
+' ENUMERATIONS
+'================================================================================
+
+package "Enumerations" <<Rectangle>> {
+    
+    enum FileType <<enum>> {
+        PDF
+        JPG
+        JPEG
+        PNG
+        XLSX
+        XLS
+        CSV
+        --
+        + get_mime_type(): str
+        + get_extension(): str
+    }
+    
+    enum DocumentStatus <<enum>> {
+        UPLOADED
+        PROCESSING
+        PROCESSED
+        FAILED
+        DELETED
+    }
+    
+    enum InvoiceStatus <<enum>> {
+        DRAFT
+        VALIDATED
+        SUBMITTED
+        FAILED
+        CANCELLED
+    }
+    
+    enum NotificationType <<enum>> {
+        SUCCESS
+        ERROR
+        WARNING
+        INFO
+    }
+    
+    enum ConnectionStatus <<enum>> {
+        CONNECTED
+        DISCONNECTED
+        EXPIRED
+        REFRESHING
+    }
+    
+    enum LogLevel <<enum>> {
+        DEBUG
+        INFO
+        WARNING
+        ERROR
+        CRITICAL
+    }
+}
+
+'================================================================================
+' ABSTRACT BASE CLASSES
+'================================================================================
+
+package "Base Classes" <<Rectangle>> {
+    
+    abstract class BaseModel <<abstract>> {
+        # id: str {UUID}
+        # created_at: datetime
+        # updated_at: datetime
+        --
+        + to_dict(): dict
+        + to_json(): str
+        + from_dict(data: dict): BaseModel
+        + validate(): bool
+        + __eq__(other): bool
+        + __hash__(): int
+    }
+    
+    abstract class BaseService <<abstract>> {
+        # logger: LoggerService
+        # config: ConfigManager
+        --
+        + execute(): Any
+        + handle_error(exception: Exception): None
+        # log_info(message: str): None
+        # log_error(message: str, exc: Exception): None
+        # get_config(key: str): Any
+    }
+    
+    abstract class BaseValidator <<abstract>> {
+        # errors: List[ValidationError]
+        --
+        + validate(): ValidationResult
+        + get_errors(): List[ValidationError]
+        + is_valid(): bool
+        + add_error(error: ValidationError): None
+        + clear_errors(): None
+    }
+    
+    abstract class BaseRepository <<abstract>> {
+        # db_session: Session
+        # model_class: Type[BaseModel]
+        --
+        + create(entity: T): T
+        + read(id: str): Optional[T]
+        + update(entity: T): T
+        + delete(id: str): bool
+        + find_all(): List[T]
+        + find_by(criteria: dict): List[T]
+        + count(): int
+        + exists(id: str): bool
+    }
+    
+    abstract class BaseController <<abstract>> {
+        # service: BaseService
+        --
+        + handle_request(request: Request): Response
+        + validate_request(request: Request): bool
+        # create_response(data: Any, status: int): Response
+        # create_error_response(errors: List, status: int): Response
+    }
+}
+
+'================================================================================
+' MODEL CLASSES
+'================================================================================
+
+package "Models" <<Rectangle>> {
+    
+    class Document <<model>> {
+        + id: str
+        + filename: str
+        + stored_filename: str
+        + file_type: FileType
+        + file_path: str
+        + file_size: int
+        + mime_type: str
+        + status: DocumentStatus
+        + uploaded_at: datetime
+        + processed_at: datetime
+        --
+        + get_extension(): str
+        + is_spreadsheet(): bool
+        + is_image(): bool
+        + get_size_mb(): float
+        + mark_processed(): None
+        + mark_failed(reason: str): None
+    }
+    
+    class Invoice <<model>> {
+        + id: str
+        + document_id: str
+        + invoice_number: str
+        + customer_name: str
+        + customer_ref: str
+        + invoice_date: date
+        + due_date: date
+        + line_items: List[LineItem]
+        + subtotal: Decimal
+        + tax_amount: Decimal
+        + total_amount: Decimal
+        + currency: str
+        + notes: str
+        + status: InvoiceStatus
+        + qb_invoice_id: str
+        + validation_errors: List[str]
+        --
+        + calculate_subtotal(): Decimal
+        + calculate_total(): Decimal
+        + add_line_item(item: LineItem): None
+        + remove_line_item(item_id: str): bool
+        + to_quickbooks_format(): dict
+        + mark_submitted(qb_id: str): None
+        + mark_failed(error: str): None
+    }
+    
+    class LineItem <<model>> {
+        + id: str
+        + invoice_id: str
+        + description: str
+        + quantity: Decimal
+        + unit_price: Decimal
+        + amount: Decimal
+        + account_ref: str
+        + item_ref: str
+        --
+        + calculate_amount(): Decimal
+        + to_quickbooks_format(): dict
+        + validate(): ValidationResult
+    }
+    
+    class Bill <<model>> {
+        + id: str
+        + document_id: str
+        + bill_number: str
+        + vendor_name: str
+        + vendor_ref: str
+        + bill_date: date
+        + due_date: date
+        + line_items: List[LineItem]
+        + total_amount: Decimal
+        + status: InvoiceStatus
+        + qb_bill_id: str
+        --
+        + to_quickbooks_format(): dict
+    }
+    
+    class CreditNote <<model>> {
+        + id: str
+        + document_id: str
+        + credit_number: str
+        + customer_name: str
+        + customer_ref: str
+        + credit_date: date
+        + line_items: List[LineItem]
+        + total_amount: Decimal
+        + status: InvoiceStatus
+        + qb_credit_id: str
+        --
+        + to_quickbooks_format(): dict
+    }
+    
+    class AuthToken <<model>> {
+        + id: int
+        + access_token: str
+        + refresh_token: str
+        + token_type: str
+        + expires_at: datetime
+        + realm_id: str
+        --
+        + is_expired(): bool
+        + time_until_expiry(): timedelta
+        + needs_refresh(): bool
+        + get_authorization_header(): str
+    }
+    
+    class Notification <<model>> {
+        + id: str
+        + type: NotificationType
+        + title: str
+        + message: str
+        + data: dict
+        + is_read: bool
+        + read_at: datetime
+        --
+        + mark_as_read(): None
+        + to_display_format(): dict
+    }
+    
+    class APIResponse <<model>> {
+        + success: bool
+        + message: str
+        + data: Any
+        + errors: List[APIError]
+        + meta: ResponseMeta
+        --
+        + {static} success_response(data, msg): APIResponse
+        + {static} error_response(errors, msg): APIResponse
+        + to_json(): str
+    }
+    
+    class APIError <<model>> {
+        + code: str
+        + field: str
+        + message: str
+        + suggestion: str
+        --
+        + to_dict(): dict
+    }
+    
+    class ResponseMeta <<model>> {
+        + timestamp: datetime
+        + request_id: str
+        + version: str
+        --
+        + to_dict(): dict
+    }
+    
+    class ValidationResult <<model>> {
+        + is_valid: bool
+        + errors: List[ValidationError]
+        + warnings: List[str]
+        --
+        + add_error(error: ValidationError): None
+        + add_warning(warning: str): None
+        + merge(other: ValidationResult): None
+    }
+    
+    class ValidationError <<model>> {
+        + field: str
+        + message: str
+        + code: str
+        --
+        + to_dict(): dict
+    }
+    
+    class ExtractionResult <<model>> {
+        + document_id: str
+        + invoices: List[Invoice]
+        + warnings: List[str]
+        + unmapped_columns: List[str]
+        + confidence_scores: dict
+        --
+        + get_invoice_count(): int
+        + has_warnings(): bool
+    }
+    
+    class BatchResult <<model>> {
+        + successful: List[Any]
+        + failed: List[dict]
+        + total_count: int
+        --
+        + get_success_count(): int
+        + get_failure_count(): int
+        + get_success_rate(): float
+    }
+    
+    class PaginationMeta <<model>> {
+        + page: int
+        + limit: int
+        + total_items: int
+        + total_pages: int
+        + has_next: bool
+        + has_prev: bool
+        --
+        + to_dict(): dict
+    }
+    
+    class APILog <<model>> {
+        + id: int
+        + request_id: str
+        + endpoint: str
+        + method: str
+        + request_body: str
+        + response_code: int
+        + response_body: str
+        + duration_ms: int
+        --
+        + is_error(): bool
+        + get_sanitized_request(): str
+    }
+    
+    class Configuration <<model>> {
+        + id: int
+        + key: str
+        + value: str
+        + description: str
+        + is_encrypted: bool
+        --
+        + get_value(): Any
+        + set_value(value: Any): None
+    }
+}
+
+'================================================================================
+' SERVICE CLASSES
+'================================================================================
+
+package "Services" <<Rectangle>> {
+    
+    class FileHandlerService <<service>> {
+        - validator: ValidatorService
+        - temp_storage_path: str
+        - max_file_size: int
+        - allowed_types: List[str]
+        --
+        + upload_file(file: File): Document
+        + upload_batch(files: List[File]): BatchResult
+        + get_file(document_id: str): Document
+        + delete_file(document_id: str): bool
+        + validate_file_type(file: File): bool
+        + validate_file_size(file: File): bool
+        + get_temp_storage_path(): str
+        - generate_stored_filename(filename: str): str
+        - save_to_temp_storage(file: File, path: str): str
+        - cleanup_expired_files(): None
+    }
+    
+    class DataExtractorService <<service>> {
+        - validator: ValidatorService
+        - column_mappings: dict
+        --
+        + extract_from_spreadsheet(document: Document): ExtractionResult
+        + extract_from_pdf(document: Document): ExtractionResult
+        + extract_from_image(document: Document): ExtractionResult
+        + batch_extract(document_ids: List[str]): List[ExtractionResult]
+        + preview_extraction(document: Document): ExtractionResult
+        + update_extracted_data(document_id: str, invoice: Invoice): Invoice
+        - parse_excel_file(file_path: str): DataFrame
+        - parse_csv_file(file_path: str): DataFrame
+        - map_columns(df: DataFrame): List[Invoice]
+        - identify_columns(df: DataFrame): dict
+        - validate_extracted_data(invoices: List[Invoice]): ValidationResult
+    }
+    
+    class QuickBooksService <<service>> {
+        - auth_service: AuthService
+        - base_url: str
+        - realm_id: str
+        --
+        + create_invoice(invoice: Invoice): APIResponse
+        + create_bill(bill: Bill): APIResponse
+        + create_credit_note(credit: CreditNote): APIResponse
+        + batch_create_invoices(invoices: List[Invoice]): BatchResult
+        + get_company_info(): dict
+        + validate_connection(): bool
+        + get_customer_ref(name: str): str
+        + get_vendor_ref(name: str): str
+        + get_item_ref(name: str): str
+        - transform_to_qb_format(entity: BaseModel): dict
+        - send_api_request(endpoint: str, method: str, data: dict): APIResponse
+        - handle_api_error(response: dict): APIError
+    }
+    
+    class AuthService <<service>> {
+        - client_id: str
+        - client_secret: str
+        - redirect_uri: str
+        - token_repository: AuthTokenRepository
+        - encryption_key: str
+        --
+        + get_authorization_url(): str
+        + exchange_code_for_token(code: str, realm_id: str): AuthToken
+        + refresh_access_token(refresh_token: str): AuthToken
+        + revoke_token(token: str): bool
+        + is_token_valid(token: AuthToken): bool
+        + get_current_token(): AuthToken
+        + get_connection_status(): ConnectionStatus
+        - encrypt_token(token: str): str
+        - decrypt_token(encrypted: str): str
+        - store_token(token: AuthToken): None
+        - validate_state(state: str): bool
+    }
+    
+    class ValidatorService <<service>> {
+        - validators: dict
+        --
+        + validate_file_type(file: File): ValidationResult
+        + validate_file_size(file: File): ValidationResult
+        + validate_invoice(invoice: Invoice): ValidationResult
+        + validate_line_items(items: List[LineItem]): ValidationResult
+        + validate_bill(bill: Bill): ValidationResult
+        + validate_credit_note(credit: CreditNote): ValidationResult
+        + validate_batch(invoices: List[Invoice]): List[ValidationResult]
+        - validate_required_fields(entity: BaseModel, fields: List[str]): ValidationResult
+        - validate_date_format(date_str: str): bool
+        - validate_numeric_field(value: Any): bool
+    }
+    
+    class NotificationService <<service>> {
+        - notification_repository: NotificationRepository
+        --
+        + notify_success(message: str, data: dict): Notification
+        + notify_failure(message: str, errors: List): Notification
+        + notify_warning(message: str, data: dict): Notification
+        + notify_progress(percentage: int, message: str): None
+        + get_notifications(filters: dict): List[Notification]
+        + get_notification(id: str): Notification
+        + mark_as_read(id: str): Notification
+        + delete_notification(id: str): bool
+        + get_unread_count(): int
+        - create_notification(type: NotificationType, title: str, message: str, data: dict): Notification
+    }
+    
+    class LoggerService <<service>> {
+        - log_file_path: str
+        - log_level: LogLevel
+        - api_log_repository: APILogRepository
+        --
+        + log_info(message: str, context: dict): None
+        + log_error(message: str, exception: Exception, context: dict): None
+        + log_warning(message: str, context: dict): None
+        + log_debug(message: str, context: dict): None
+        + log_api_request(request: Request, response: Response, duration: int): None
+        + get_logs(filter_params: dict): List[APILog]
+        + get_error_summary(): dict
+        + export_logs(format: str): bytes
+        - format_log_message(level: LogLevel, message: str, context: dict): str
+        - sanitize_sensitive_data(data: dict): dict
+        - rotate_log_files(): None
+    }
+    
+    class ConfigManager <<service>> {
+        - config_repository: ConfigRepository
+        - cache: dict
+        --
+        + get(key: str, default: Any): Any
+        + set(key: str, value: Any): None
+        + get_all(): dict
+        + reload(): None
+        + get_max_file_size(): int
+        + get_allowed_file_types(): List[str]
+        + get_temp_retention_hours(): int
+        + get_batch_size_limit(): int
+        - load_from_env(): None
+        - load_from_db(): None
+        - encrypt_value(value: str): str
+        - decrypt_value(encrypted: str): str
+    }
+}
+
+'================================================================================
+' CONTROLLER CLASSES
+'================================================================================
+
+package "Controllers" <<Rectangle>> {
+    
+    class UploadController <<controller>> {
+        - file_handler_service: FileHandlerService
+        - logger: LoggerService
+        --
+        + upload_single(request: Request): Response
+        + upload_batch(request: Request): Response
+        + get_document(document_id: str): Response
+        + delete_document(document_id: str): Response
+        + list_documents(params: dict): Response
+        + get_upload_progress(upload_id: str): Response
+        - validate_upload_request(request: Request): ValidationResult
+    }
+    note right of UploadController
+        **API Endpoints:**
+        POST /api/v1/upload/single
+        POST /api/v1/upload/batch
+        GET /api/v1/upload/{id}
+        DELETE /api/v1/upload/{id}
+        GET /api/v1/upload/list
+    end note
+    
+    class ExtractionController <<controller>> {
+        - extractor_service: DataExtractorService
+        - logger: LoggerService
+        --
+        + extract_data(document_id: str): Response
+        + batch_extract(request: Request): Response
+        + preview_extraction(document_id: str): Response
+        + update_extracted_data(document_id: str, request: Request): Response
+        + get_extraction_status(job_id: str): Response
+        - validate_extraction_request(request: Request): ValidationResult
+    }
+    note right of ExtractionController
+        **API Endpoints:**
+        POST /api/v1/extract/{document_id}
+        POST /api/v1/extract/batch
+        GET /api/v1/extract/preview/{document_id}
+        PUT /api/v1/extract/{document_id}
+    end note
+    
+    class QuickBooksController <<controller>> {
+        - quickbooks_service: QuickBooksService
+        - auth_service: AuthService
+        - logger: LoggerService
+        --
+        + get_auth_url(): Response
+        + handle_callback(request: Request): Response
+        + refresh_token(request: Request): Response
+        + get_connection_status(): Response
+        + create_invoice(request: Request): Response
+        + batch_create_invoices(request: Request): Response
+        + create_bill(request: Request): Response
+        + create_credit_note(request: Request): Response
+        - validate_qb_request(request: Request): ValidationResult
+    }
+    note right of QuickBooksController
+        **API Endpoints:**
+        GET /api/v1/quickbooks/auth/url
+        GET /api/v1/quickbooks/auth/callback
+        POST /api/v1/quickbooks/auth/refresh
+        GET /api/v1/quickbooks/connection/status
+        POST /api/v1/quickbooks/invoice
+        POST /api/v1/quickbooks/invoice/batch
+        POST /api/v1/quickbooks/bill
+        POST /api/v1/quickbooks/credit-note
+    end note
+    
+    class NotificationController <<controller>> {
+        - notification_service: NotificationService
+        - logger: LoggerService
+        --
+        + get_notifications(params: dict): Response
+        + get_notification(notification_id: str): Response
+        + mark_as_read(notification_id: str): Response
+        + delete_notification(notification_id: str): Response
+        + get_unread_count(): Response
+    }
+    note right of NotificationController
+        **API Endpoints:**
+        GET /api/v1/notifications
+        GET /api/v1/notifications/{id}
+        PUT /api/v1/notifications/{id}/read
+        DELETE /api/v1/notifications/{id}
+    end note
+    
+    class LogController <<controller>> {
+        - logger_service: LoggerService
+        --
+        + get_logs(params: dict): Response
+        + get_error_summary(): Response
+        + export_logs(format: str): Response
+    }
+    note right of LogController
+        **API Endpoints:**
+        GET /api/v1/logs
+        GET /api/v1/logs/errors/summary
+        GET /api/v1/logs/export
+    end note
+}
+
+'================================================================================
+' REPOSITORY CLASSES
+'================================================================================
+
+package "Repositories" <<Rectangle>> {
+    
+    class DocumentRepository <<repository>> {
+        --
+        + find_by_status(status: DocumentStatus): List[Document]
+        + find_by_type(file_type: FileType): List[Document]
+        + find_expired(hours: int): List[Document]
+        + update_status(id: str, status: DocumentStatus): Document
+    }
+    
+    class AuthTokenRepository <<repository>> {
+        --
+        + find_by_realm_id(realm_id: str): AuthToken
+        + find_active(): AuthToken
+        + find_expiring(minutes: int): List[AuthToken]
+        + update_tokens(id: int, access: str, refresh: str, expires: datetime): AuthToken
+    }
+    
+    class NotificationRepository <<repository>> {
+        --
+        + find_by_type(type: NotificationType): List[Notification]
+        + find_unread(): List[Notification]
+        + mark_all_read(): int
+        + delete_old(days: int): int
+    }
+    
+    class APILogRepository <<repository>> {
+        --
+        + find_by_endpoint(endpoint: str): List[APILog]
+        + find_by_status_code(code: int): List[APILog]
+        + find_errors(): List[APILog]
+        + find_by_date_range(start: datetime, end: datetime): List[APILog]
+        + get_statistics(): dict
+    }
+    
+    class ConfigRepository <<repository>> {
+        --
+        + find_by_key(key: str): Configuration
+        + find_all_active(): List[Configuration]
+        + update_value(key: str, value: str): Configuration
+    }
+}
+
+'================================================================================
+' CUSTOM EXCEPTION CLASSES
+'================================================================================
+
+package "Exceptions" <<Rectangle>> {
+    
+    class QBAutomationException <<exception>> {
+        + message: str
+        + code: str
+        + details: dict
+        --
+        + to_api_error(): APIError
+    }
+    
+    class InvalidFileTypeError <<exception>> {
+        + allowed_types: List[str]
+        + received_type: str
+    }
+    
+    class FileSizeExceededError <<exception>> {
+        + max_size: int
+        + actual_size: int
+    }
+    
+    class ExtractionError <<exception>> {
+        + document_id: str
+        + reason: str
+    }
+    
+    class ValidationError <<exception>> {
+        + field: str
+        + constraint: str
+    }
+    
+    class QuickBooksAPIError <<exception>> {
+        + endpoint: str
+        + status_code: int
+        + qb_error_code: str
+    }
+    
+    class AuthenticationError <<exception>> {
+        + auth_step: str
+    }
+    
+    class TokenExpiredError <<exception>> {
+        + expired_at: datetime
+    }
+}
+
+'================================================================================
+' INHERITANCE RELATIONSHIPS
+'================================================================================
+
+BaseModel <|-- Document
+BaseModel <|-- Invoice
+BaseModel <|-- LineItem
+BaseModel <|-- Bill
+BaseModel <|-- CreditNote
+BaseModel <|-- AuthToken
+BaseModel <|-- Notification
+BaseModel <|-- APIResponse
+BaseModel <|-- APIError
+BaseModel <|-- ResponseMeta
+BaseModel <|-- ValidationResult
+BaseModel <|-- ValidationError
+BaseModel <|-- ExtractionResult
+BaseModel <|-- BatchResult
+BaseModel <|-- PaginationMeta
+BaseModel <|-- APILog
+BaseModel <|-- Configuration
+
+BaseService <|-- FileHandlerService
+BaseService <|-- DataExtractorService
+BaseService <|-- QuickBooksService
+BaseService <|-- AuthService
+BaseService <|-- ValidatorService
+BaseService <|-- NotificationService
+BaseService <|-- LoggerService
+BaseService <|-- ConfigManager
+
+BaseController <|-- UploadController
+BaseController <|-- ExtractionController
+BaseController <|-- QuickBooksController
+BaseController <|-- NotificationController
+BaseController <|-- LogController
+
+BaseRepository <|-- DocumentRepository
+BaseRepository <|-- AuthTokenRepository
+BaseRepository <|-- NotificationRepository
+BaseRepository <|-- APILogRepository
+BaseRepository <|-- ConfigRepository
+
+QBAutomationException <|-- InvalidFileTypeError
+QBAutomationException <|-- FileSizeExceededError
+QBAutomationException <|-- ExtractionError
+QBAutomationException <|-- ValidationError
+QBAutomationException <|-- QuickBooksAPIError
+QBAutomationException <|-- AuthenticationError
+QBAutomationException <|-- TokenExpiredError
+
+'================================================================================
+' COMPOSITION RELATIONSHIPS
+'================================================================================
+
+Invoice "1" *-- "1..*" LineItem : contains >
+Bill "1" *-- "1..*" LineItem : contains >
+CreditNote "1" *-- "1..*" LineItem : contains >
+APIResponse "1" *-- "0..*" APIError : contains >
+APIResponse "1" *-- "1" ResponseMeta : contains >
+ValidationResult "1" *-- "0..*" ValidationError : contains >
+ExtractionResult "1" *-- "0..*" Invoice : contains >
+BatchResult "1" *-- "0..*" Document : successful >
+
+'================================================================================
+' ASSOCIATION RELATIONSHIPS
+'================================================================================
+
+Document "1" -- "0..*" Invoice : extracts to >
+Document "1" -- "0..*" Bill : extracts to >
+Document "1" -- "0..*" CreditNote : extracts to >
+Document "1" -- "1" FileType : has >
+Document "1" -- "1" DocumentStatus : has >
+Invoice "1" -- "1" InvoiceStatus : has >
+Notification "1" -- "1" NotificationType : has >
+
+'================================================================================
+' DEPENDENCY RELATIONSHIPS (Services)
+'================================================================================
+
+FileHandlerService ..> ValidatorService : uses >
+FileHandlerService ..> Document : creates >
+FileHandlerService ..> BatchResult : returns >
+
+DataExtractorService ..> ValidatorService : uses >
+DataExtractorService ..> Document : reads >
+DataExtractorService ..> Invoice : creates >
+DataExtractorService ..> ExtractionResult : returns >
+
+QuickBooksService ..> AuthService : uses >
+QuickBooksService ..> Invoice : submits >
+QuickBooksService ..> Bill : submits >
+QuickBooksService ..> CreditNote : submits >
+QuickBooksService ..> APIResponse : returns >
+
+AuthService ..> AuthToken : manages >
+AuthService ..> AuthTokenRepository : uses >
+
+NotificationService ..> Notification : creates >
+NotificationService ..> NotificationRepository : uses >
+
+LoggerService ..> APILog : creates >
+LoggerService ..> APILogRepository : uses >
+
+ConfigManager ..> Configuration : manages >
+ConfigManager ..> ConfigRepository : uses >
+
+'================================================================================
+' DEPENDENCY RELATIONSHIPS (Controllers)
+'================================================================================
+
+UploadController ..> FileHandlerService : uses >
+UploadController ..> LoggerService : uses >
+
+ExtractionController ..> DataExtractorService : uses >
+ExtractionController ..> LoggerService : uses >
+
+QuickBooksController ..> QuickBooksService : uses >
+QuickBooksController ..> AuthService : uses >
+QuickBooksController ..> LoggerService : uses >
+
+NotificationController ..> NotificationService : uses >
+NotificationController ..> LoggerService : uses >
+
+LogController ..> LoggerService : uses >
+
+'================================================================================
+' NOTES
+'================================================================================
+
+note "Implements FR-001 to FR-007\nLLR-001 to LLR-006" as N1
+Document .. N1
+
+note "Implements FR-008 to FR-013\nLLR-007 to LLR-012" as N2
+DataExtractorService .. N2
+
+note "Implements FR-014 to FR-019\nLLR-013 to LLR-017" as N3
+AuthService .. N3
+
+note "Implements FR-020 to FR-025\nLLR-018 to LLR-022" as N4
+QuickBooksService .. N4
+
+note "Implements FR-026 to FR-029\nLLR-023 to LLR-026" as N5
+NotificationService .. N5
+
+note "Implements FR-030 to FR-033\nLLR-027 to LLR-029" as N6
+LoggerService .. N6
+
+'================================================================================
+' LEGEND
+'================================================================================
+
+legend right
+  |= Color |= Type |
+  | <#LightYellow> | Abstract Base Class |
+  | <#LightBlue> | Model/Entity Class |
+  | <#LightGreen> | Service Class |
+  | <#LightCoral> | Controller Class |
+  | <#Lavender> | Repository Class |
+  | <#LightGray> | Enumeration |
+  | <#Pink> | Exception Class |
+  
+  **Relationships:**
+  --|> Inheritance
+  --* Composition
+  --> Association
+  ..> Dependency
+endlegend
+
+footer QBAutomation Class Diagram v1.0 | Created: January 14, 2026 | Based on FR, NFR, HLR, LLR Requirements
+
+@enduml

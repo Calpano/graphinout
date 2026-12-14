@@ -1,0 +1,39 @@
+# cs-si-orekit-osc2mean-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. cs-si-orekit-osc2mean-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/CS-SI/Orekit/blob/456fa3608379ef47a5b0fd3ca374c3d8c0531a70/src/design/osc2mean-class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/CS-SI/Orekit/456fa3608379ef47a5b0fd3ca374c3d8c0531a70/src/design/osc2mean-class-diagram.puml
+..local path.. test-data/cs-si-orekit-osc2mean-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. CS-SI/Orekit
+..path in repository.. src/design/osc2mean-class-diagram.puml
+..commit.. 456fa3608379ef47a5b0fd3ca374c3d8c0531a70
+..license.. Apache-2.0
+..repository owner.. CS-SI
+..retrieved.. 2026-12-14
+..sha256.. fc9534af663837b76caa9fccd623bcde513976a34279a40a2c2ade23348426b6
+..size bytes.. 3443
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. together
+
+CS-SI/Orekit ..has type.. Source Repository
+..uri.. https://github.com/CS-SI/Orekit
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

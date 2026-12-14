@@ -1,0 +1,35 @@
+# fsprojects-fsharpplus-abstractions.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. fsprojects-fsharpplus-abstractions
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/fsprojects/FSharpPlus/blob/f295f01fc927ded6af6c0a1b54be8b2b17fab8b0/docsrc/tools/templates/abstractions.plantuml
+..raw uri.. https://raw.githubusercontent.com/fsprojects/FSharpPlus/f295f01fc927ded6af6c0a1b54be8b2b17fab8b0/docsrc/tools/templates/abstractions.plantuml
+..local path.. test-data/fsprojects-fsharpplus-abstractions.puml
+..diagram type.. uml:class
+..from repository.. fsprojects/FSharpPlus
+..path in repository.. docsrc/tools/templates/abstractions.plantuml
+..commit.. f295f01fc927ded6af6c0a1b54be8b2b17fab8b0
+..license.. Apache-2.0
+..copyright holder.. Gustavo P. Leon (and contributors https://github.com/gusty/FSharpPlus/graphs/contributors)
+..repository owner.. fsprojects
+..retrieved.. 2026-12-14
+..sha256.. cb56e6c1b5448c2658db276d06eab21f2adc8baadc1c175dc05b1f278fdf6eb6
+..size bytes.. 3211
+..uses feature.. abstract-classes
+..uses feature.. association-class
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. skinparam
+..uses feature.. together
+
+fsprojects/FSharpPlus ..has type.. Source Repository
+..uri.. https://github.com/fsprojects/FSharpPlus
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

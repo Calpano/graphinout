@@ -1,0 +1,40 @@
+# aspiers-impactevaluators-erd.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. aspiers-impactevaluators-erd
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/aspiers/ImpactEvaluators/blob/ee726fba0be878883e95e49f9acca78b193313cc/diagrams/ERD.puml
+..raw uri.. https://raw.githubusercontent.com/aspiers/ImpactEvaluators/ee726fba0be878883e95e49f9acca78b193313cc/diagrams/ERD.puml
+..local path.. test-data/aspiers-impactevaluators-erd.puml
+..diagram type.. uml:class
+..from repository.. aspiers/ImpactEvaluators
+..path in repository.. diagrams/ERD.puml
+..commit.. ee726fba0be878883e95e49f9acca78b193313cc
+..license.. MIT
+..copyright holder.. Michael Rose
+..repository owner.. aspiers
+..retrieved.. 2026-12-14
+..sha256.. 3e96a4e3fac4d0eebc4a22eb37fb92063e4aefc8b8d6096c62bdc300c17671cd
+..size bytes.. 10559
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. dataclasses
+..uses feature.. entities
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. preprocessor
+..uses feature.. style
+..uses feature.. title
+
+aspiers/ImpactEvaluators ..has type.. Source Repository
+..uri.. https://github.com/aspiers/ImpactEvaluators
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

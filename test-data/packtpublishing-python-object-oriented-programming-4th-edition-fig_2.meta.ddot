@@ -1,0 +1,35 @@
+# packtpublishing-python-object-oriented-programming-4th-edition-fig_2.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. packtpublishing-python-object-oriented-programming-4th-edition-fig_2
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/PacktPublishing/Python-Object-Oriented-Programming---4th-edition/blob/6ab7187058ffba8b30b9c1480f435fff98f750a4/ch_01/docs/fig_2.uml
+..raw uri.. https://raw.githubusercontent.com/PacktPublishing/Python-Object-Oriented-Programming---4th-edition/6ab7187058ffba8b30b9c1480f435fff98f750a4/ch_01/docs/fig_2.uml
+..local path.. test-data/packtpublishing-python-object-oriented-programming-4th-edition-fig_2.puml
+..diagram type.. uml:class
+..from repository.. PacktPublishing/Python-Object-Oriented-Programming---4th-edition
+..path in repository.. ch_01/docs/fig_2.uml
+..commit.. 6ab7187058ffba8b30b9c1480f435fff98f750a4
+..license.. MIT
+..copyright holder.. Packt
+..repository owner.. PacktPublishing
+..retrieved.. 2026-12-14
+..sha256.. ea3c00f97e3b180f20a80f6754216504e7a9d3b13ba3cce4da1d86eb8cd0324f
+..size bytes.. 309
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. skinparam
+
+PacktPublishing/Python-Object-Oriented-Programming---4th-edition ..has type.. Source Repository
+..uri.. https://github.com/PacktPublishing/Python-Object-Oriented-Programming---4th-edition
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

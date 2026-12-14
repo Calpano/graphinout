@@ -1,0 +1,41 @@
+# humanstewie-dungeon-and-chess-uml_class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. humanstewie-dungeon-and-chess-uml_class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/HumanStewie/dungeon-and-chess/blob/2ee2a17570faf6492c407268e8370636678f1f2c/uml_class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/HumanStewie/dungeon-and-chess/2ee2a17570faf6492c407268e8370636678f1f2c/uml_class_diagram.puml
+..local path.. test-data/humanstewie-dungeon-and-chess-uml_class_diagram.puml
+..diagram type.. uml:class
+..from repository.. HumanStewie/dungeon-and-chess
+..path in repository.. uml_class_diagram.puml
+..commit.. 2ee2a17570faf6492c407268e8370636678f1f2c
+..license.. MIT
+..copyright holder.. Team 18 - OOP and DSA - COMP1020 - Spring 2026 - Cohort 6
+..repository owner.. HumanStewie
+..retrieved.. 2026-12-14
+..sha256.. 4d8533239b05e4865f090179de6726339bf1b21a71c8bf3e29fa9bc9b046e1fe
+..size bytes.. 5014
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+HumanStewie/dungeon-and-chess ..has type.. Source Repository
+..uri.. https://github.com/HumanStewie/dungeon-and-chess
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

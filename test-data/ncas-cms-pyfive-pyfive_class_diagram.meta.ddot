@@ -1,0 +1,38 @@
+# ncas-cms-pyfive-pyfive_class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. ncas-cms-pyfive-pyfive_class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/NCAS-CMS/pyfive/blob/6500401e0c15e8c27b6145017cf20fcbddc08f85/doc/pyfive_class_diagram.pu
+..raw uri.. https://raw.githubusercontent.com/NCAS-CMS/pyfive/6500401e0c15e8c27b6145017cf20fcbddc08f85/doc/pyfive_class_diagram.pu
+..local path.. test-data/ncas-cms-pyfive-pyfive_class_diagram.puml
+..diagram type.. uml:class
+..from repository.. NCAS-CMS/pyfive
+..path in repository.. doc/pyfive_class_diagram.pu
+..commit.. 6500401e0c15e8c27b6145017cf20fcbddc08f85
+..license.. BSD-3-Clause
+..copyright holder.. Jonathan J. Helmus
+..repository owner.. NCAS-CMS
+..retrieved.. 2026-12-14
+..sha256.. faeb8b7e86e7bf1c340fc143042bde291ad63fe838fb1c293f9b74cbc36d1420
+..size bytes.. 4366
+..uses feature.. comments
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. preprocessor
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+NCAS-CMS/pyfive ..has type.. Source Repository
+..uri.. https://github.com/NCAS-CMS/pyfive
+..license.. BSD-3-Clause
+
+BSD-3-Clause ..has type.. Licence
+..label.. BSD 3-Clause "New" or "Revised" License
+..uri.. https://spdx.org/licenses/BSD-3-Clause.html

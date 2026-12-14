@@ -1,0 +1,36 @@
+# godiecl-proveedores-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. godiecl-proveedores-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/godiecl/proveedores/blob/4441f23602b57f76cef137a1f08f3503aa50f23e/class.puml
+..raw uri.. https://raw.githubusercontent.com/godiecl/proveedores/4441f23602b57f76cef137a1f08f3503aa50f23e/class.puml
+..local path.. test-data/godiecl-proveedores-class.puml
+..diagram type.. uml:class
+..from repository.. godiecl/proveedores
+..path in repository.. class.puml
+..commit.. 4441f23602b57f76cef137a1f08f3503aa50f23e
+..license.. MIT
+..copyright holder.. Diego Urrutia-Astorga
+..repository owner.. godiecl
+..retrieved.. 2026-12-14
+..sha256.. a3bd12dcc0c1a76c643ff49eaf52e0d2c214fd7e8ef551155ef9e0d635f1a49d
+..size bytes.. 355
+..uses feature.. hide-show
+..uses feature.. left-to-right
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. stereotypes
+
+godiecl/proveedores ..has type.. Source Repository
+..uri.. https://github.com/godiecl/proveedores
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

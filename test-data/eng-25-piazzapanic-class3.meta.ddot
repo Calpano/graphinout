@@ -1,0 +1,42 @@
+# eng-25-piazzapanic-class3.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. eng-25-piazzapanic-class3
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/eng-25/PiazzaPanic/blob/368a674a0a960344c0a4f2780f9c24e64f23afb5/UMLs/class3.puml
+..raw uri.. https://raw.githubusercontent.com/eng-25/PiazzaPanic/368a674a0a960344c0a4f2780f9c24e64f23afb5/UMLs/class3.puml
+..local path.. test-data/eng-25-piazzapanic-class3.puml
+..diagram type.. uml:class
+..from repository.. eng-25/PiazzaPanic
+..path in repository.. UMLs/class3.puml
+..commit.. 368a674a0a960344c0a4f2780f9c24e64f23afb5
+..license.. MIT
+..copyright holder.. Enginers
+..repository owner.. eng-25
+..retrieved.. 2026-12-14
+..sha256.. 5372f455abb93a8b9c97d44ea6d64bcdf1a544cdca0242a251deabbcee529b6c
+..size bytes.. 7431
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. title
+
+eng-25/PiazzaPanic ..has type.. Source Repository
+..uri.. https://github.com/eng-25/PiazzaPanic
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

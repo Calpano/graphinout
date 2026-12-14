@@ -1,0 +1,42 @@
+# dashersw-stack-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. dashersw-stack-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/dashersw/stack/blob/a5b7a78a1598d6a3e4793207e6c90ca7361bb7ce/architecture/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/dashersw/stack/a5b7a78a1598d6a3e4793207e6c90ca7361bb7ce/architecture/class-diagram.puml
+..local path.. test-data/dashersw-stack-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. dashersw/stack
+..path in repository.. architecture/class-diagram.puml
+..commit.. a5b7a78a1598d6a3e4793207e6c90ca7361bb7ce
+..license.. MIT
+..copyright holder.. Armagan Amcalar
+..repository owner.. dashersw
+..retrieved.. 2026-12-14
+..sha256.. 27db2fdc0b024d05f3cf80120cfd99e21e9159f3db66b811e79d22a8ebcabc9f
+..size bytes.. 483
+..uses feature.. abstract-classes
+..uses feature.. annotations
+..uses feature.. association-diamond
+..uses feature.. circles
+..uses feature.. entities
+..uses feature.. enums
+..uses feature.. exceptions
+..uses feature.. interfaces
+..uses feature.. metaclasses
+..uses feature.. protocols
+..uses feature.. stereotype-decl
+..uses feature.. stereotypes
+..uses feature.. structs
+
+dashersw/stack ..has type.. Source Repository
+..uri.. https://github.com/dashersw/stack
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

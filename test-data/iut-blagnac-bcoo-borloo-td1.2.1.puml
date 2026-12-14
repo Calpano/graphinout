@@ -1,0 +1,47 @@
+@startuml
+
+hide circle
+hide empty attributes
+hide empty methods
+
+class Examen {
+    Date
+    Coefficient
+}
+
+class E as "Etudiant" {
+    INE
+    Nom
+    Prenom
+    DTN
+}
+
+class Cours {
+    Titre
+    CodeModule
+}
+
+class Note {
+
+}
+
+class Enseignant {
+    Nom
+    Prenom
+}
+
+class hh {
+    
+}
+
+(E, Examen) . Note
+
+E "1..*" --- "0..*" Cours
+
+Examen "?" --- "1" Cours
+
+Note "1" --- "1" E
+
+Cours --- "1" Enseignant
+
+@enduml

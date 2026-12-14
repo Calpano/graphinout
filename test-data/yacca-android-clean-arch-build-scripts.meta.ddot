@@ -1,0 +1,30 @@
+# yacca-android-clean-arch-build-scripts.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. yacca-android-clean-arch-build-scripts
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/yacca/android-clean-arch/blob/12c7367d72b99080347002a245c8edbbd63f7699/doc/build-scripts.puml
+..raw uri.. https://raw.githubusercontent.com/yacca/android-clean-arch/12c7367d72b99080347002a245c8edbbd63f7699/doc/build-scripts.puml
+..local path.. test-data/yacca-android-clean-arch-build-scripts.puml
+..diagram type.. uml:class
+..from repository.. yacca/android-clean-arch
+..path in repository.. doc/build-scripts.puml
+..commit.. 12c7367d72b99080347002a245c8edbbd63f7699
+..license.. Apache-2.0
+..repository owner.. yacca
+..retrieved.. 2026-12-14
+..sha256.. b7048d1ab3dcc0dc14c555a7dc947c6a2242f2d864618f2480ae8b20b4af94d0
+..size bytes.. 1208
+..uses feature.. maps
+..uses feature.. objects
+
+yacca/android-clean-arch ..has type.. Source Repository
+..uri.. https://github.com/yacca/android-clean-arch
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

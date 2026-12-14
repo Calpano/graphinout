@@ -1,0 +1,43 @@
+# brainspark-upc-backpulsereport-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. brainspark-upc-backpulsereport-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/BrainSpark-upc/BackPulseReport/blob/d68c86e16538f881a376f7faf516c7f8d5a8783a/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/BrainSpark-upc/BackPulseReport/d68c86e16538f881a376f7faf516c7f8d5a8783a/docs/class-diagram.puml
+..local path.. test-data/brainspark-upc-backpulsereport-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. BrainSpark-upc/BackPulseReport
+..path in repository.. docs/class-diagram.puml
+..commit.. d68c86e16538f881a376f7faf516c7f8d5a8783a
+..license.. MIT
+..copyright holder.. BrainSpark Development Team
+..repository owner.. BrainSpark-upc
+..retrieved.. 2026-12-14
+..sha256.. 4f3f8fb5da606249a8ee9e12019b9f5cab3a4db79768ab2240825e091ed7a72e
+..size bytes.. 21269
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+BrainSpark-upc/BackPulseReport ..has type.. Source Repository
+..uri.. https://github.com/BrainSpark-upc/BackPulseReport
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

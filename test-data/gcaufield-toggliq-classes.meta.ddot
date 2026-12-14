@@ -1,0 +1,37 @@
+# gcaufield-toggliq-classes.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. gcaufield-toggliq-classes
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/gcaufield/TogglIQ/blob/72460e7770f411928bf87a0f376bbd1ff53a8ca2/doc/classes.puml
+..raw uri.. https://raw.githubusercontent.com/gcaufield/TogglIQ/72460e7770f411928bf87a0f376bbd1ff53a8ca2/doc/classes.puml
+..local path.. test-data/gcaufield-toggliq-classes.puml
+..diagram type.. uml:class
+..from repository.. gcaufield/TogglIQ
+..path in repository.. doc/classes.puml
+..commit.. 72460e7770f411928bf87a0f376bbd1ff53a8ca2
+..license.. MIT
+..copyright holder.. Greg Caufield
+..repository owner.. gcaufield
+..retrieved.. 2026-12-14
+..sha256.. 4611e98e6e2e0653efaf405eb2acb5283ce5cbd62577a173f922da0ce2eacd6e
+..size bytes.. 2000
+..uses feature.. dotted-names
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. stereotypes
+..uses feature.. title
+
+gcaufield/TogglIQ ..has type.. Source Repository
+..uri.. https://github.com/gcaufield/TogglIQ
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

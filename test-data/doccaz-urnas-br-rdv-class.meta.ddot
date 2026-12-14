@@ -1,0 +1,39 @@
+# doccaz-urnas-br-rdv-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. doccaz-urnas-br-rdv-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/doccaz/urnas-br/blob/b83651a3ac2c7e8316eb7efb7cd76327f16c9f13/doc/diagramas/rdv-class.puml
+..raw uri.. https://raw.githubusercontent.com/doccaz/urnas-br/b83651a3ac2c7e8316eb7efb7cd76327f16c9f13/doc/diagramas/rdv-class.puml
+..local path.. test-data/doccaz-urnas-br-rdv-class.puml
+..diagram type.. uml:class
+..from repository.. doccaz/urnas-br
+..path in repository.. doc/diagramas/rdv-class.puml
+..commit.. b83651a3ac2c7e8316eb7efb7cd76327f16c9f13
+..license.. MIT
+..copyright holder.. Erico Mendonca
+..repository owner.. doccaz
+..retrieved.. 2026-12-14
+..sha256.. a0219ef56cd46760537a448fbcde4608f7a1265c5c27f965a00ab0fce5d2768c
+..size bytes.. 9558
+..uses feature.. association-diamond
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. packages
+..uses feature.. preprocessor
+..uses feature.. stereotypes
+
+doccaz/urnas-br ..has type.. Source Repository
+..uri.. https://github.com/doccaz/urnas-br
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

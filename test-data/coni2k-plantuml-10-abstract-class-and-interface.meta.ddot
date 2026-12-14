@@ -1,0 +1,34 @@
+# coni2k-plantuml-10-abstract-class-and-interface.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. coni2k-plantuml-10-abstract-class-and-interface
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/coni2k/PlantUML/blob/fd586b9d8bcba42fa286e7e6d72dd95b775ebf47/3%20Class%20Diagram/10%20Abstract%20class%20and%20interface.puml
+..raw uri.. https://raw.githubusercontent.com/coni2k/PlantUML/fd586b9d8bcba42fa286e7e6d72dd95b775ebf47/3%20Class%20Diagram/10%20Abstract%20class%20and%20interface.puml
+..local path.. test-data/coni2k-plantuml-10-abstract-class-and-interface.puml
+..diagram type.. uml:class
+..from repository.. coni2k/PlantUML
+..path in repository.. 3 Class Diagram/10 Abstract class and interface.puml
+..commit.. fd586b9d8bcba42fa286e7e6d72dd95b775ebf47
+..license.. MIT
+..copyright holder.. Serkan Holat
+..repository owner.. coni2k
+..retrieved.. 2026-12-14
+..sha256.. e04756c807be3f5a8135359fee9cf4030bbaea8c6b835e0e7272d956416d8d77
+..size bytes.. 390
+..uses feature.. abstract-classes
+..uses feature.. annotations
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. members
+
+coni2k/PlantUML ..has type.. Source Repository
+..uri.. https://github.com/coni2k/PlantUML
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

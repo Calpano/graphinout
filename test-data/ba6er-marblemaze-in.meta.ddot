@@ -1,0 +1,35 @@
+# ba6er-marblemaze-in.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. ba6er-marblemaze-in
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/ba6er/marblemaze/blob/217ca1ef5687c3902ac1c8afccd690d174335880/design/uml/in.puml
+..raw uri.. https://raw.githubusercontent.com/ba6er/marblemaze/217ca1ef5687c3902ac1c8afccd690d174335880/design/uml/in.puml
+..local path.. test-data/ba6er-marblemaze-in.puml
+..diagram type.. uml:class
+..from repository.. ba6er/marblemaze
+..path in repository.. design/uml/in.puml
+..commit.. 217ca1ef5687c3902ac1c8afccd690d174335880
+..license.. Zlib
+..copyright holder.. ba6er
+..repository owner.. ba6er
+..retrieved.. 2026-12-14
+..sha256.. cecb0213008c982e18e3efcc57f0abd3385c911a2b52f893128d032a0f2a24bf
+..size bytes.. 603
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. packages
+..uses feature.. separator
+
+ba6er/marblemaze ..has type.. Source Repository
+..uri.. https://github.com/ba6er/marblemaze
+..license.. Zlib
+
+Zlib ..has type.. Licence
+..label.. zlib License
+..uri.. https://spdx.org/licenses/Zlib.html

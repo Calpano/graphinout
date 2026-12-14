@@ -1,0 +1,33 @@
+# xmldom-xmldom-specs.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. xmldom-xmldom-specs
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/xmldom/xmldom/blob/325fa28b53c8bf7dddc967ace0cd6020047a2313/docs/specs.puml
+..raw uri.. https://raw.githubusercontent.com/xmldom/xmldom/325fa28b53c8bf7dddc967ace0cd6020047a2313/docs/specs.puml
+..local path.. test-data/xmldom-xmldom-specs.puml
+..diagram type.. uml:class
+..from repository.. xmldom/xmldom
+..path in repository.. docs/specs.puml
+..commit.. 325fa28b53c8bf7dddc967ace0cd6020047a2313
+..license.. MIT
+..copyright holder.. Christopher J. Brody and other contributors, as listed in: https://github.com/xmldom/xmldom/graphs/contributors
+..repository owner.. xmldom
+..retrieved.. 2026-12-14
+..sha256.. 4b6e9e6f104af05e90f574336693c6f62afa54044f08818cddd68f3e00634b46
+..size bytes.. 3198
+..uses feature.. comments
+..uses feature.. maps
+..uses feature.. notes
+..uses feature.. title
+
+xmldom/xmldom ..has type.. Source Repository
+..uri.. https://github.com/xmldom/xmldom
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

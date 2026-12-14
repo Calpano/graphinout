@@ -1,0 +1,38 @@
+# do2523-colorstack-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. do2523-colorstack-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/do2523/ColorStack/blob/8c970728cda071e0180c949a6f95815c1257c9de/docs/uml/class.puml
+..raw uri.. https://raw.githubusercontent.com/do2523/ColorStack/8c970728cda071e0180c949a6f95815c1257c9de/docs/uml/class.puml
+..local path.. test-data/do2523-colorstack-class.puml
+..diagram type.. uml:class
+..from repository.. do2523/ColorStack
+..path in repository.. docs/uml/class.puml
+..commit.. 8c970728cda071e0180c949a6f95815c1257c9de
+..license.. MIT
+..copyright holder.. Daniel Ocampo
+..repository owner.. do2523
+..retrieved.. 2026-12-14
+..sha256.. 2f88abe1caab8d14948d681a1d36fb4a45221fdeae5510d3bd2e486368e2b403
+..size bytes.. 1295
+..uses feature.. cardinalities
+..uses feature.. dotted-names
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+do2523/ColorStack ..has type.. Source Repository
+..uri.. https://github.com/do2523/ColorStack
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

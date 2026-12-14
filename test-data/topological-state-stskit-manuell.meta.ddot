@@ -1,0 +1,35 @@
+# topological-state-stskit-manuell.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. topological-state-stskit-manuell
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/topological-state/stskit/blob/03e605ad4067fac51abb670d4c4975d52ebb1570/docs/manuell.puml
+..raw uri.. https://raw.githubusercontent.com/topological-state/stskit/03e605ad4067fac51abb670d4c4975d52ebb1570/docs/manuell.puml
+..local path.. test-data/topological-state-stskit-manuell.puml
+..diagram type.. uml:class
+..from repository.. topological-state/stskit
+..path in repository.. docs/manuell.puml
+..commit.. 03e605ad4067fac51abb670d4c4975d52ebb1570
+..license.. MIT
+..copyright holder.. Matthias Muntwiler and contributors
+..repository owner.. topological-state
+..retrieved.. 2026-12-14
+..sha256.. 3c5b6d5ad633e0c546e74a279c7c41beca06ce0a05cc246e043fe9e7e7dcbfc6
+..size bytes.. 233
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. objects
+
+topological-state/stskit ..has type.. Source Repository
+..uri.. https://github.com/topological-state/stskit
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,34 @@
+# llxxbb-nature-biz-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. llxxbb-nature-biz-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/llxxbb/Nature/blob/7fe4521d6b3098178f00aea1e6b65f2d9feb186a/doc/ZH/uml/biz-class.puml
+..raw uri.. https://raw.githubusercontent.com/llxxbb/Nature/7fe4521d6b3098178f00aea1e6b65f2d9feb186a/doc/ZH/uml/biz-class.puml
+..local path.. test-data/llxxbb-nature-biz-class.puml
+..diagram type.. uml:class
+..from repository.. llxxbb/Nature
+..path in repository.. doc/ZH/uml/biz-class.puml
+..commit.. 7fe4521d6b3098178f00aea1e6b65f2d9feb186a
+..license.. MIT
+..copyright holder.. XueBin Li
+..repository owner.. llxxbb
+..retrieved.. 2026-12-14
+..sha256.. 15fba86f2af203537591c877db19e7b0105681a7f6ffcf573fb5746345e42c39
+..size bytes.. 335
+..uses feature.. comments
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+
+llxxbb/Nature ..has type.. Source Repository
+..uri.. https://github.com/llxxbb/Nature
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

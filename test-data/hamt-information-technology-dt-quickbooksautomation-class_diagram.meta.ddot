@@ -1,0 +1,41 @@
+# hamt-information-technology-dt-quickbooksautomation-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. hamt-information-technology-dt-quickbooksautomation-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/HAMT-Information-Technology/DT-QuickbooksAutomation/blob/bdbb3b9539dd4699106d060a071e0ed0c03e08ce/design/uml/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/HAMT-Information-Technology/DT-QuickbooksAutomation/bdbb3b9539dd4699106d060a071e0ed0c03e08ce/design/uml/class_diagram.puml
+..local path.. test-data/hamt-information-technology-dt-quickbooksautomation-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. HAMT-Information-Technology/DT-QuickbooksAutomation
+..path in repository.. design/uml/class_diagram.puml
+..commit.. bdbb3b9539dd4699106d060a071e0ed0c03e08ce
+..license.. MIT
+..copyright holder.. QBAutomation
+..repository owner.. HAMT-Information-Technology
+..retrieved.. 2026-12-14
+..sha256.. d2f3ef352d7ea4173f770ce0e48fefed75661d6158e9fc69479ec0d0905db369
+..size bytes.. 28294
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+HAMT-Information-Technology/DT-QuickbooksAutomation ..has type.. Source Repository
+..uri.. https://github.com/HAMT-Information-Technology/DT-QuickbooksAutomation
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

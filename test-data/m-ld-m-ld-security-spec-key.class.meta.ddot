@@ -1,0 +1,36 @@
+# m-ld-m-ld-security-spec-key.class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. m-ld-m-ld-security-spec-key.class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/m-ld/m-ld-security-spec/blob/a36ddc96ddb7b91186816bad5282b7e28b77b1fd/design/key.class.puml
+..raw uri.. https://raw.githubusercontent.com/m-ld/m-ld-security-spec/a36ddc96ddb7b91186816bad5282b7e28b77b1fd/design/key.class.puml
+..local path.. test-data/m-ld-m-ld-security-spec-key.class.puml
+..diagram type.. uml:class
+..from repository.. m-ld/m-ld-security-spec
+..path in repository.. design/key.class.puml
+..commit.. a36ddc96ddb7b91186816bad5282b7e28b77b1fd
+..license.. MIT
+..copyright holder.. m-ld.org
+..repository owner.. m-ld
+..retrieved.. 2026-12-14
+..sha256.. a41ada311e07035ef873d3216b9bf17b4a97ff38ad0c2bf8650914f6d2a5a472
+..size bytes.. 777
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. objects
+..uses feature.. packages
+..uses feature.. skinparam
+
+m-ld/m-ld-security-spec ..has type.. Source Repository
+..uri.. https://github.com/m-ld/m-ld-security-spec
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

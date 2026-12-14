@@ -1,0 +1,37 @@
+# geos-dev-shiva-shivainterface.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. geos-dev-shiva-shivainterface
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/GEOS-DEV/Shiva/blob/44eb71e1259b8558d7e80fc295c682ef99999e78/docs/ShivaInterface.plantuml
+..raw uri.. https://raw.githubusercontent.com/GEOS-DEV/Shiva/44eb71e1259b8558d7e80fc295c682ef99999e78/docs/ShivaInterface.plantuml
+..local path.. test-data/geos-dev-shiva-shivainterface.puml
+..diagram type.. uml:class
+..from repository.. GEOS-DEV/Shiva
+..path in repository.. docs/ShivaInterface.plantuml
+..commit.. 44eb71e1259b8558d7e80fc295c682ef99999e78
+..license.. BSD-3-Clause
+..repository owner.. GEOS-DEV
+..retrieved.. 2026-12-14
+..sha256.. 09d179635280e87ccd4ee169e26403cd7717338e143b87316e785fb0d812c30c
+..size bytes.. 6779
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. separator
+
+GEOS-DEV/Shiva ..has type.. Source Repository
+..uri.. https://github.com/GEOS-DEV/Shiva
+..license.. BSD-3-Clause
+
+BSD-3-Clause ..has type.. Licence
+..label.. BSD 3-Clause "New" or "Revised" License
+..uri.. https://spdx.org/licenses/BSD-3-Clause.html

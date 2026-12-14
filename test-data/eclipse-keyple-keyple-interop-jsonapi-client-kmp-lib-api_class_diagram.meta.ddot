@@ -1,0 +1,42 @@
+# eclipse-keyple-keyple-interop-jsonapi-client-kmp-lib-api_class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. eclipse-keyple-keyple-interop-jsonapi-client-kmp-lib-api_class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/eclipse-keyple/keyple-interop-jsonapi-client-kmp-lib/blob/e2df30432ae92b53da63676b916272b7b1cd5857/docs/uml/api_class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/eclipse-keyple/keyple-interop-jsonapi-client-kmp-lib/e2df30432ae92b53da63676b916272b7b1cd5857/docs/uml/api_class_diagram.puml
+..local path.. test-data/eclipse-keyple-keyple-interop-jsonapi-client-kmp-lib-api_class_diagram.puml
+..diagram type.. uml:class
+..from repository.. eclipse-keyple/keyple-interop-jsonapi-client-kmp-lib
+..path in repository.. docs/uml/api_class_diagram.puml
+..commit.. e2df30432ae92b53da63676b916272b7b1cd5857
+..license.. EPL-2.0
+..repository owner.. eclipse-keyple
+..retrieved.. 2026-12-14
+..sha256.. 1f9889cecb580775b9f4e237d5d7dee0b9094a4bfd289d2cc42811280bf5e04d
+..size bytes.. 4734
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. preprocessor
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+eclipse-keyple/keyple-interop-jsonapi-client-kmp-lib ..has type.. Source Repository
+..uri.. https://github.com/eclipse-keyple/keyple-interop-jsonapi-client-kmp-lib
+..license.. EPL-2.0
+
+EPL-2.0 ..has type.. Licence
+..label.. Eclipse Public License 2.0
+..uri.. https://spdx.org/licenses/EPL-2.0.html

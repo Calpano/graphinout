@@ -1,0 +1,36 @@
+# nxp-imx-gtec-demo-framework-fslsimpleui.base.control.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. nxp-imx-gtec-demo-framework-fslsimpleui.base.control
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/nxp-imx/gtec-demo-framework/blob/fd8eedb8f523de41e9e0f62f55e4160f956bd350/Doc/ClassDiagrams/FslSimpleUI.Base.Control.pu
+..raw uri.. https://raw.githubusercontent.com/nxp-imx/gtec-demo-framework/fd8eedb8f523de41e9e0f62f55e4160f956bd350/Doc/ClassDiagrams/FslSimpleUI.Base.Control.pu
+..local path.. test-data/nxp-imx-gtec-demo-framework-fslsimpleui.base.control.puml
+..diagram type.. uml:class
+..from repository.. nxp-imx/gtec-demo-framework
+..path in repository.. Doc/ClassDiagrams/FslSimpleUI.Base.Control.pu
+..commit.. fd8eedb8f523de41e9e0f62f55e4160f956bd350
+..license.. BSD-3-Clause
+..copyright holder.. Freescale Semiconductor, Inc
+..repository owner.. nxp-imx
+..retrieved.. 2026-12-14
+..sha256.. 7dd3c99cae8e37e65b4ad66ca28d0874def6c1250e7da2c6b82475b2d60f3830
+..size bytes.. 10400
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. packages
+
+nxp-imx/gtec-demo-framework ..has type.. Source Repository
+..uri.. https://github.com/nxp-imx/gtec-demo-framework
+..license.. BSD-3-Clause
+
+BSD-3-Clause ..has type.. Licence
+..label.. BSD 3-Clause "New" or "Revised" License
+..uri.. https://spdx.org/licenses/BSD-3-Clause.html

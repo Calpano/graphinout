@@ -1,0 +1,39 @@
+# marcovins-hydrometer-project-simulator-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. marcovins-hydrometer-project-simulator-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/marcovins/hydrometer-project-simulator/blob/ca0d920595c7fea5aab79804cc18539a07fd6838/docs/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/marcovins/hydrometer-project-simulator/ca0d920595c7fea5aab79804cc18539a07fd6838/docs/class_diagram.puml
+..local path.. test-data/marcovins-hydrometer-project-simulator-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. marcovins/hydrometer-project-simulator
+..path in repository.. docs/class_diagram.puml
+..commit.. ca0d920595c7fea5aab79804cc18539a07fd6838
+..license.. MIT
+..copyright holder.. Marcos Belo
+..repository owner.. marcovins
+..retrieved.. 2026-12-14
+..sha256.. 5ad5d48aea22cbe80de498c09f95638dca594ce86f750741f75cee0970f4e352
+..size bytes.. 7836
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. preprocessor
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+marcovins/hydrometer-project-simulator ..has type.. Source Repository
+..uri.. https://github.com/marcovins/hydrometer-project-simulator
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

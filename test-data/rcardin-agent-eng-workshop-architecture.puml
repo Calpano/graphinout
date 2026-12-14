@@ -1,0 +1,64 @@
+@startuml architecture
+title Library loans: target architecture and legacy
+
+hide empty members
+skinparam shadowing false
+
+package "adapter.in.cli" {
+  class LibraryCli <<legacy>>
+}
+
+package "application" {
+  package "port.in" {
+    interface BorrowBookUseCase
+    interface ReturnBookUseCase
+    interface FindLoanUseCase
+  }
+  package "service" {
+    class LoanService <<legacy>>
+    class Today <<legacy>>
+  }
+  package "port.out" {
+    interface LoanRepository
+  }
+}
+
+package "domain" {
+  class Loan <<legacy>>
+  class BookId <<record>>
+  class MemberId <<record>>
+  class LibraryException
+}
+
+package "adapter.out.memory" {
+  class InMemoryLoanRepository
+  class MemberDirectory <<legacy>>
+}
+
+class Main <<composition root>>
+
+LibraryCli ..> BorrowBookUseCase
+LibraryCli ..> ReturnBookUseCase
+LibraryCli ..> FindLoanUseCase
+LoanService ..|> BorrowBookUseCase
+LoanService ..|> ReturnBookUseCase
+LoanService ..|> FindLoanUseCase
+LoanService ..> LoanRepository
+LoanService ..> Loan
+InMemoryLoanRepository ..|> LoanRepository
+Loan *-- BookId
+Loan *-- MemberId
+Main ..> LibraryCli : wires
+Main ..> LoanService : wires
+Main ..> InMemoryLoanRepository : wires
+
+LibraryCli .[#red].> Today : legacy, forbidden in new code
+LoanService .[#red].> Today : legacy, forbidden in new code
+LoanService .[#red].> MemberDirectory : legacy, forbidden in new code
+
+note bottom of domain
+  Target: dependencies point inward,
+  adapter -> application -> domain.
+  The domain depends only on java.*
+end note
+@enduml

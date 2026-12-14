@@ -1,0 +1,42 @@
+# ma7moudalysalem-scholarpath-class-clusters.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. ma7moudalysalem-scholarpath-class-clusters
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/ma7moudalysalem/ScholarPath/blob/aae32f71734ef971e023575ddadfbb4975a2ca38/docs/diagrams/plantuml/class-clusters.puml
+..raw uri.. https://raw.githubusercontent.com/ma7moudalysalem/ScholarPath/aae32f71734ef971e023575ddadfbb4975a2ca38/docs/diagrams/plantuml/class-clusters.puml
+..local path.. test-data/ma7moudalysalem-scholarpath-class-clusters.puml
+..diagram type.. uml:class
+..from repository.. ma7moudalysalem/ScholarPath
+..path in repository.. docs/diagrams/plantuml/class-clusters.puml
+..commit.. aae32f71734ef971e023575ddadfbb4975a2ca38
+..license.. MIT
+..copyright holder.. ScholarPath Team
+..repository owner.. ma7moudalysalem
+..retrieved.. 2026-12-14
+..sha256.. d47cb727df97268794bf895b34e99fb7020af693c48e0c1bd8837c7621b36190
+..size bytes.. 11027
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. generics
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. multiple-diagrams
+..uses feature.. notes
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+ma7moudalysalem/ScholarPath ..has type.. Source Repository
+..uri.. https://github.com/ma7moudalysalem/ScholarPath
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

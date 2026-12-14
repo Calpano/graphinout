@@ -1,0 +1,37 @@
+# bothzoli-abap-ioc-container-uml.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. bothzoli-abap-ioc-container-uml
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/bothzoli/ABAP-IoC-Container/blob/2f1df4682420bdb4431464349149367ab1c91e70/article/img/uml.pu
+..raw uri.. https://raw.githubusercontent.com/bothzoli/ABAP-IoC-Container/2f1df4682420bdb4431464349149367ab1c91e70/article/img/uml.pu
+..local path.. test-data/bothzoli-abap-ioc-container-uml.puml
+..diagram type.. uml:class
+..from repository.. bothzoli/ABAP-IoC-Container
+..path in repository.. article/img/uml.pu
+..commit.. 2f1df4682420bdb4431464349149367ab1c91e70
+..license.. MIT
+..copyright holder.. bothzoli
+..repository owner.. bothzoli
+..retrieved.. 2026-12-14
+..sha256.. 4dcf2d74f10c7dd820e86051830e70adcbe09c57faf44817303fbb0b1fe4e924
+..size bytes.. 2097
+..uses feature.. abstract-classes
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. multiple-diagrams
+..uses feature.. stereotypes
+
+bothzoli/ABAP-IoC-Container ..has type.. Source Repository
+..uri.. https://github.com/bothzoli/ABAP-IoC-Container
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

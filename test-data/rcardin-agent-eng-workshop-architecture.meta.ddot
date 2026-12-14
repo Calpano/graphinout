@@ -1,0 +1,39 @@
+# rcardin-agent-eng-workshop-architecture.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. rcardin-agent-eng-workshop-architecture
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/rcardin/agent-eng-workshop/blob/2b609f363c62a4e1ba8111746f841acb3b2a92cb/demo/docs/architecture.puml
+..raw uri.. https://raw.githubusercontent.com/rcardin/agent-eng-workshop/2b609f363c62a4e1ba8111746f841acb3b2a92cb/demo/docs/architecture.puml
+..local path.. test-data/rcardin-agent-eng-workshop-architecture.puml
+..diagram type.. uml:class
+..from repository.. rcardin/agent-eng-workshop
+..path in repository.. demo/docs/architecture.puml
+..commit.. 2b609f363c62a4e1ba8111746f841acb3b2a92cb
+..license.. MIT
+..copyright holder.. rcardin
+..repository owner.. rcardin
+..retrieved.. 2026-12-14
+..sha256.. 48c95d1347cbdd08947de027f5f9d6aee5c0c3d4a5ed142df92ffe5f6238a1d6
+..size bytes.. 1494
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+rcardin/agent-eng-workshop ..has type.. Source Repository
+..uri.. https://github.com/rcardin/agent-eng-workshop
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

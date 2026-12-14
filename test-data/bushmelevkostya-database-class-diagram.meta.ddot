@@ -1,0 +1,42 @@
+# bushmelevkostya-database-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. bushmelevkostya-database-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/BushmelevKostya/database/blob/5304e0af0953b4faf05b7e6bd255c964f7cc4e15/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/BushmelevKostya/database/5304e0af0953b4faf05b7e6bd255c964f7cc4e15/docs/class-diagram.puml
+..local path.. test-data/bushmelevkostya-database-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. BushmelevKostya/database
+..path in repository.. docs/class-diagram.puml
+..commit.. 5304e0af0953b4faf05b7e6bd255c964f7cc4e15
+..license.. MIT
+..copyright holder.. Konstantin
+..repository owner.. BushmelevKostya
+..retrieved.. 2026-12-14
+..sha256.. 892acb2e80d0de8064e83fb646fb5cd112d5110552a528631b72c9b75b9e4030
+..size bytes.. 4545
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+BushmelevKostya/database ..has type.. Source Repository
+..uri.. https://github.com/BushmelevKostya/database
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

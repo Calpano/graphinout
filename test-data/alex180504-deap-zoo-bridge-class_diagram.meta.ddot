@@ -1,0 +1,45 @@
+# alex180504-deap-zoo-bridge-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. alex180504-deap-zoo-bridge-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Alex180504/DEAP-Zoo-bridge/blob/1337b3653400f9fca20d6333b1ab328bd77f10f2/docs/UML/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/Alex180504/DEAP-Zoo-bridge/1337b3653400f9fca20d6333b1ab328bd77f10f2/docs/UML/class_diagram.puml
+..local path.. test-data/alex180504-deap-zoo-bridge-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. Alex180504/DEAP-Zoo-bridge
+..path in repository.. docs/UML/class_diagram.puml
+..commit.. 1337b3653400f9fca20d6333b1ab328bd77f10f2
+..license.. MIT
+..repository owner.. Alex180504
+..retrieved.. 2026-12-14
+..sha256.. e494f6b0d3b106cde4681aa172172411b42b13384c2b3dbf6b4068e4755f33a8
+..size bytes.. 71912
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+Alex180504/DEAP-Zoo-bridge ..has type.. Source Repository
+..uri.. https://github.com/Alex180504/DEAP-Zoo-bridge
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,36 @@
+# thediveo-lxkns-pid-map.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. thediveo-lxkns-pid-map
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/thediveo/lxkns/blob/c1e161b7a15bb20e9097e83ba83d4ce33f8c14ef/_puml/pid-map.puml
+..raw uri.. https://raw.githubusercontent.com/thediveo/lxkns/c1e161b7a15bb20e9097e83ba83d4ce33f8c14ef/_puml/pid-map.puml
+..local path.. test-data/thediveo-lxkns-pid-map.puml
+..diagram type.. uml:class
+..from repository.. thediveo/lxkns
+..path in repository.. _puml/pid-map.puml
+..commit.. c1e161b7a15bb20e9097e83ba83d4ce33f8c14ef
+..license.. Apache-2.0
+..repository owner.. thediveo
+..retrieved.. 2026-12-14
+..sha256.. ac1c07cd19f60a954444d470266011ca81ad21220aa325da89b7e8bc4ced09e6
+..size bytes.. 1237
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. objects
+..uses feature.. packages
+..uses feature.. preprocessor
+..uses feature.. stereotypes
+
+thediveo/lxkns ..has type.. Source Repository
+..uri.. https://github.com/thediveo/lxkns
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

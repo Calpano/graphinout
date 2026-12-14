@@ -1,0 +1,37 @@
+# breaka84-spooq-transformers.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. breaka84-spooq-transformers
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Breaka84/Spooq/blob/97dc480f110d35af16bd844fbe1d8fa89e577f2e/docs/source/diagrams/from_thesis/class_diagram/transformers.puml
+..raw uri.. https://raw.githubusercontent.com/Breaka84/Spooq/97dc480f110d35af16bd844fbe1d8fa89e577f2e/docs/source/diagrams/from_thesis/class_diagram/transformers.puml
+..local path.. test-data/breaka84-spooq-transformers.puml
+..diagram type.. uml:class
+..from repository.. Breaka84/Spooq
+..path in repository.. docs/source/diagrams/from_thesis/class_diagram/transformers.puml
+..commit.. 97dc480f110d35af16bd844fbe1d8fa89e577f2e
+..license.. MIT
+..copyright holder.. David Hohensinn
+..repository owner.. Breaka84
+..retrieved.. 2026-12-14
+..sha256.. 44c1eed4bc1b3ffa18da9271065bb00ad1e794b0c09aec6d34d25cd0fe14f327
+..size bytes.. 1657
+..uses feature.. comments
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+Breaka84/Spooq ..has type.. Source Repository
+..uri.. https://github.com/Breaka84/Spooq
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

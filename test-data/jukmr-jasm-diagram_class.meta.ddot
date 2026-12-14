@@ -1,0 +1,39 @@
+# jukmr-jasm-diagram_class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. jukmr-jasm-diagram_class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/JukMR/JASM/blob/ff881baadc9bfc99cf5a17cf1c24bc163f3dbe49/design/diagram_class.puml
+..raw uri.. https://raw.githubusercontent.com/JukMR/JASM/ff881baadc9bfc99cf5a17cf1c24bc163f3dbe49/design/diagram_class.puml
+..local path.. test-data/jukmr-jasm-diagram_class.puml
+..diagram type.. uml:class
+..from repository.. JukMR/JASM
+..path in repository.. design/diagram_class.puml
+..commit.. ff881baadc9bfc99cf5a17cf1c24bc163f3dbe49
+..license.. MIT
+..copyright holder.. Julian Merida Renny
+..repository owner.. JukMR
+..retrieved.. 2026-12-14
+..sha256.. da07f7efb23958a322f16b093e13ad42da31e7d9fa6c5679e940e8b2f9d887c4
+..size bytes.. 8821
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+
+JukMR/JASM ..has type.. Source Repository
+..uri.. https://github.com/JukMR/JASM
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

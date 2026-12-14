@@ -1,0 +1,43 @@
+# printhor-labs-printhor-contract-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. printhor-labs-printhor-contract-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/printhor-labs/printhor/blob/4b9c95164e2ffab22245cb0848fafad50c525927/printhor/img/contract-class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/printhor-labs/printhor/4b9c95164e2ffab22245cb0848fafad50c525927/printhor/img/contract-class-diagram.puml
+..local path.. test-data/printhor-labs-printhor-contract-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. printhor-labs/printhor
+..path in repository.. printhor/img/contract-class-diagram.puml
+..commit.. 4b9c95164e2ffab22245cb0848fafad50c525927
+..license.. MIT
+..copyright holder.. Carlos Barrales
+..repository owner.. printhor-labs
+..retrieved.. 2026-12-14
+..sha256.. b66d15238ee53f4596c0961f09dd9b4f02d80fd456af5953cefc3723923ec1b5
+..size bytes.. 7092
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. metaclasses
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. skinparam
+..uses feature.. together
+
+printhor-labs/printhor ..has type.. Source Repository
+..uri.. https://github.com/printhor-labs/printhor
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,41 @@
+# resolum-aliva-documentation-iam-backend-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. resolum-aliva-documentation-iam-backend-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/resolum/aliva-documentation/blob/0f691e86d25518bb203cda26691d7250a7c4ab69/images/diagrams/code/iam/iam-backend-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/resolum/aliva-documentation/0f691e86d25518bb203cda26691d7250a7c4ab69/images/diagrams/code/iam/iam-backend-diagram.puml
+..local path.. test-data/resolum-aliva-documentation-iam-backend-diagram.puml
+..diagram type.. uml:class
+..from repository.. resolum/aliva-documentation
+..path in repository.. images/diagrams/code/iam/iam-backend-diagram.puml
+..commit.. 0f691e86d25518bb203cda26691d7250a7c4ab69
+..license.. MIT
+..copyright holder.. Resolum
+..repository owner.. resolum
+..retrieved.. 2026-12-14
+..sha256.. 5a106e671a8aaee21068714c06b6278def3eaf6f48169c192eb54f25276b0beb
+..size bytes.. 27928
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+resolum/aliva-documentation ..has type.. Source Repository
+..uri.. https://github.com/resolum/aliva-documentation
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

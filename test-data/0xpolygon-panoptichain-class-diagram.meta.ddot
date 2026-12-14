@@ -1,0 +1,36 @@
+# 0xpolygon-panoptichain-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. 0xpolygon-panoptichain-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/0xPolygon/panoptichain/blob/feca6157eafd9351f8fea6317879c558d738e975/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/0xPolygon/panoptichain/feca6157eafd9351f8fea6317879c558d738e975/docs/class-diagram.puml
+..local path.. test-data/0xpolygon-panoptichain-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. 0xPolygon/panoptichain
+..path in repository.. docs/class-diagram.puml
+..commit.. feca6157eafd9351f8fea6317879c558d738e975
+..license.. Apache-2.0
+..repository owner.. 0xPolygon
+..retrieved.. 2026-12-14
+..sha256.. e56c9ecb7c36e119bd3e4966b779376bac4d2eeef612cf55de55426c5ee135b5
+..size bytes.. 1250
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. structs
+..uses feature.. title
+
+0xPolygon/panoptichain ..has type.. Source Repository
+..uri.. https://github.com/0xPolygon/panoptichain
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

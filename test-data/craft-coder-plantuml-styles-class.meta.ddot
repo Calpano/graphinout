@@ -1,0 +1,35 @@
+# craft-coder-plantuml-styles-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. craft-coder-plantuml-styles-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/craft-coder/plantuml-styles/blob/52c1a0f038ba7ec69b96b909679852e5b9e48509/examples/diagrams/class.plantuml
+..raw uri.. https://raw.githubusercontent.com/craft-coder/plantuml-styles/52c1a0f038ba7ec69b96b909679852e5b9e48509/examples/diagrams/class.plantuml
+..local path.. test-data/craft-coder-plantuml-styles-class.puml
+..diagram type.. uml:class
+..from repository.. craft-coder/plantuml-styles
+..path in repository.. examples/diagrams/class.plantuml
+..commit.. 52c1a0f038ba7ec69b96b909679852e5b9e48509
+..license.. MIT
+..copyright holder.. craft-coder
+..repository owner.. craft-coder
+..retrieved.. 2026-12-14
+..sha256.. a911e9f25c6b7e105420203cb3d99234ad498065166110875c10a573f667b19b
+..size bytes.. 482
+..uses feature.. abstract-classes
+..uses feature.. annotations
+..uses feature.. entities
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. members
+
+craft-coder/plantuml-styles ..has type.. Source Repository
+..uri.. https://github.com/craft-coder/plantuml-styles
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

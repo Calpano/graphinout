@@ -1,0 +1,39 @@
+# devobern-url-archiver-uml_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. devobern-url-archiver-uml_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/devobern/URL-Archiver/blob/978356cad4ac8204f2038d417102c57806ddba46/report/diagrams/uml_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/devobern/URL-Archiver/978356cad4ac8204f2038d417102c57806ddba46/report/diagrams/uml_diagram.puml
+..local path.. test-data/devobern-url-archiver-uml_diagram.puml
+..diagram type.. uml:class
+..from repository.. devobern/URL-Archiver
+..path in repository.. report/diagrams/uml_diagram.puml
+..commit.. 978356cad4ac8204f2038d417102c57806ddba46
+..license.. MIT
+..copyright holder.. Nicolin Dora
+..repository owner.. devobern
+..retrieved.. 2026-12-14
+..sha256.. 4f9ec13acc1beea8a9e75bf42ea1cf2d7b0f014ead90047f4a0bd9b25f64a03d
+..size bytes.. 8349
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. packages
+
+devobern/URL-Archiver ..has type.. Source Repository
+..uri.. https://github.com/devobern/URL-Archiver
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,39 @@
+# aleks-ya-anki-addons-dataset-class-all.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. aleks-ya-anki-addons-dataset-class-all
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Aleks-Ya/anki-addons-dataset/blob/1dbb6c8af5b8eac271665a682421cd8018df13e5/docs/uml/ai/class-all.puml
+..raw uri.. https://raw.githubusercontent.com/Aleks-Ya/anki-addons-dataset/1dbb6c8af5b8eac271665a682421cd8018df13e5/docs/uml/ai/class-all.puml
+..local path.. test-data/aleks-ya-anki-addons-dataset-class-all.puml
+..diagram type.. uml:class
+..from repository.. Aleks-Ya/anki-addons-dataset
+..path in repository.. docs/uml/ai/class-all.puml
+..commit.. 1dbb6c8af5b8eac271665a682421cd8018df13e5
+..license.. MIT
+..copyright holder.. Aleksey Yablokov
+..repository owner.. Aleks-Ya
+..retrieved.. 2026-12-14
+..sha256.. d3ec3c1b61cc22b44e8fc72239215e5109153fa07184a261a05b5f646f66d3e7
+..size bytes.. 12845
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+Aleks-Ya/anki-addons-dataset ..has type.. Source Repository
+..uri.. https://github.com/Aleks-Ya/anki-addons-dataset
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

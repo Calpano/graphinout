@@ -1,0 +1,37 @@
+# fal-works-broker-scene.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. fal-works-broker-scene
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/fal-works/broker/blob/8b09f95920a58a2bcd214908f42a7935d6f24c4b/docs/scene.puml
+..raw uri.. https://raw.githubusercontent.com/fal-works/broker/8b09f95920a58a2bcd214908f42a7935d6f24c4b/docs/scene.puml
+..local path.. test-data/fal-works-broker-scene.puml
+..diagram type.. uml:class
+..from repository.. fal-works/broker
+..path in repository.. docs/scene.puml
+..commit.. 8b09f95920a58a2bcd214908f42a7935d6f24c4b
+..license.. MIT
+..copyright holder.. FAL Works
+..repository owner.. fal-works
+..retrieved.. 2026-12-14
+..sha256.. 4b3e36994f2c961425ccabad0157fa308b01ba3c356e383d57add36a74f6d208
+..size bytes.. 772
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+
+fal-works/broker ..has type.. Source Repository
+..uri.. https://github.com/fal-works/broker
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

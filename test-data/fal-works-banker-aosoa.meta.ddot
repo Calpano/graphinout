@@ -1,0 +1,38 @@
+# fal-works-banker-aosoa.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. fal-works-banker-aosoa
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/fal-works/banker/blob/b5e8643e27ccb2fb5fac09b6624da99ae0967882/docs/aosoa.puml
+..raw uri.. https://raw.githubusercontent.com/fal-works/banker/b5e8643e27ccb2fb5fac09b6624da99ae0967882/docs/aosoa.puml
+..local path.. test-data/fal-works-banker-aosoa.puml
+..diagram type.. uml:class
+..from repository.. fal-works/banker
+..path in repository.. docs/aosoa.puml
+..commit.. b5e8643e27ccb2fb5fac09b6624da99ae0967882
+..license.. MIT
+..copyright holder.. FAL Works
+..repository owner.. fal-works
+..retrieved.. 2026-12-14
+..sha256.. 823c495b3679ebe7603db30853de3ec91d72b8928831a4e103c7420e0f1e8245
+..size bytes.. 1722
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+
+fal-works/banker ..has type.. Source Repository
+..uri.. https://github.com/fal-works/banker
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

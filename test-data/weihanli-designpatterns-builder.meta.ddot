@@ -1,0 +1,36 @@
+# weihanli-designpatterns-builder.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. weihanli-designpatterns-builder
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/WeihanLi/DesignPatterns/blob/3e8e253170cfaf8b71eb34d0a8b6e83c6c1877d3/uml/creational/builder.puml
+..raw uri.. https://raw.githubusercontent.com/WeihanLi/DesignPatterns/3e8e253170cfaf8b71eb34d0a8b6e83c6c1877d3/uml/creational/builder.puml
+..local path.. test-data/weihanli-designpatterns-builder.puml
+..diagram type.. uml:class
+..from repository.. WeihanLi/DesignPatterns
+..path in repository.. uml/creational/builder.puml
+..commit.. 3e8e253170cfaf8b71eb34d0a8b6e83c6c1877d3
+..license.. MIT
+..copyright holder.. liweihan
+..repository owner.. WeihanLi
+..retrieved.. 2026-12-14
+..sha256.. 5c2885bbe2825d42b9f5bfd436b82e86ba10d9588bf5e740cdd870661e18a256
+..size bytes.. 1209
+..uses feature.. abstract-classes
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. theme
+..uses feature.. title
+
+WeihanLi/DesignPatterns ..has type.. Source Repository
+..uri.. https://github.com/WeihanLi/DesignPatterns
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

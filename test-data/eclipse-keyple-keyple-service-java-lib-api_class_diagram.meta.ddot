@@ -1,0 +1,41 @@
+# eclipse-keyple-keyple-service-java-lib-api_class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. eclipse-keyple-keyple-service-java-lib-api_class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/eclipse-keyple/keyple-service-java-lib/blob/021e00100e4ba0c35afa967b55ef5f87e7fc3f57/src/main/uml/api_class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/eclipse-keyple/keyple-service-java-lib/021e00100e4ba0c35afa967b55ef5f87e7fc3f57/src/main/uml/api_class_diagram.puml
+..local path.. test-data/eclipse-keyple-keyple-service-java-lib-api_class_diagram.puml
+..diagram type.. uml:class
+..from repository.. eclipse-keyple/keyple-service-java-lib
+..path in repository.. src/main/uml/api_class_diagram.puml
+..commit.. 021e00100e4ba0c35afa967b55ef5f87e7fc3f57
+..license.. EPL-2.0
+..repository owner.. eclipse-keyple
+..retrieved.. 2026-12-14
+..sha256.. 1c418bea7aad38e0bd00310b5e253afef8e42731baffc51d67ae79e5da18f3ec
+..size bytes.. 5798
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. preprocessor
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+eclipse-keyple/keyple-service-java-lib ..has type.. Source Repository
+..uri.. https://github.com/eclipse-keyple/keyple-service-java-lib
+..license.. EPL-2.0
+
+EPL-2.0 ..has type.. Licence
+..label.. Eclipse Public License 2.0
+..uri.. https://spdx.org/licenses/EPL-2.0.html

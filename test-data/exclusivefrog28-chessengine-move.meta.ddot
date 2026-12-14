@@ -1,0 +1,36 @@
+# exclusivefrog28-chessengine-move.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. exclusivefrog28-chessengine-move
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Exclusivefrog28/chessengine/blob/94f22f7f5bf52616a815c8c5e644629fbfcd2a6f/uml/move.puml
+..raw uri.. https://raw.githubusercontent.com/Exclusivefrog28/chessengine/94f22f7f5bf52616a815c8c5e644629fbfcd2a6f/uml/move.puml
+..local path.. test-data/exclusivefrog28-chessengine-move.puml
+..diagram type.. uml:class
+..from repository.. Exclusivefrog28/chessengine
+..path in repository.. uml/move.puml
+..commit.. 94f22f7f5bf52616a815c8c5e644629fbfcd2a6f
+..license.. MIT
+..copyright holder.. Dávid Maár
+..repository owner.. Exclusivefrog28
+..retrieved.. 2026-12-14
+..sha256.. 9d81900f38582533749d1a89d0e5d408ba182e1cec86f523121fc966e3fecdbf
+..size bytes.. 691
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. left-to-right
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. packages
+..uses feature.. skinparam
+
+Exclusivefrog28/chessengine ..has type.. Source Repository
+..uri.. https://github.com/Exclusivefrog28/chessengine
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

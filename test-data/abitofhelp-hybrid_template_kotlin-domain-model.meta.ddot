@@ -1,0 +1,41 @@
+# abitofhelp-hybrid_template_kotlin-domain-model.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. abitofhelp-hybrid_template_kotlin-domain-model
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/abitofhelp/hybrid_template_kotlin/blob/5ffd384083aab7a55c9fb585ec45641b398906dd/docs/diagrams/domain-model.puml
+..raw uri.. https://raw.githubusercontent.com/abitofhelp/hybrid_template_kotlin/5ffd384083aab7a55c9fb585ec45641b398906dd/docs/diagrams/domain-model.puml
+..local path.. test-data/abitofhelp-hybrid_template_kotlin-domain-model.puml
+..diagram type.. uml:class
+..from repository.. abitofhelp/hybrid_template_kotlin
+..path in repository.. docs/diagrams/domain-model.puml
+..commit.. 5ffd384083aab7a55c9fb585ec45641b398906dd
+..license.. BSD-3-Clause
+..copyright holder.. Michael Gardner, A Bit of Help, Inc
+..repository owner.. abitofhelp
+..retrieved.. 2026-12-14
+..sha256.. c205215be3e2a01da25dd8b191e6bb7d488f5c1147493c9fb31f09505dafd440
+..size bytes.. 2834
+..uses feature.. abstract-classes
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+abitofhelp/hybrid_template_kotlin ..has type.. Source Repository
+..uri.. https://github.com/abitofhelp/hybrid_template_kotlin
+..license.. BSD-3-Clause
+
+BSD-3-Clause ..has type.. Licence
+..label.. BSD 3-Clause "New" or "Revised" License
+..uri.. https://spdx.org/licenses/BSD-3-Clause.html

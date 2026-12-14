@@ -1,0 +1,38 @@
+# daltonmaag-file-format-discussion-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. daltonmaag-file-format-discussion-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/daltonmaag/file-format-discussion/blob/952503f5103f2f3bb9d71b761dd9f7717aafe101/ideal_file_format/class_diagram.uml
+..raw uri.. https://raw.githubusercontent.com/daltonmaag/file-format-discussion/952503f5103f2f3bb9d71b761dd9f7717aafe101/ideal_file_format/class_diagram.uml
+..local path.. test-data/daltonmaag-file-format-discussion-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. daltonmaag/file-format-discussion
+..path in repository.. ideal_file_format/class_diagram.uml
+..commit.. 952503f5103f2f3bb9d71b761dd9f7717aafe101
+..license.. Apache-2.0
+..repository owner.. daltonmaag
+..retrieved.. 2026-12-14
+..sha256.. 0466778199f9ffee946adfb744058721481c6f75c6f868303c1f7b3abf048c73
+..size bytes.. 2201
+..uses feature.. association-class
+..uses feature.. cardinalities
+..uses feature.. hide-show
+..uses feature.. members
+..uses feature.. multiple-diagrams
+..uses feature.. notes
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+..uses feature.. together
+
+daltonmaag/file-format-discussion ..has type.. Source Repository
+..uri.. https://github.com/daltonmaag/file-format-discussion
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

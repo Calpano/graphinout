@@ -1,0 +1,36 @@
+# mcci-catena-mcci-catena-pms7003-cpms700e.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. mcci-catena-mcci-catena-pms7003-cpms700e
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/mcci-catena/MCCI-Catena-PMS7003/blob/7b1b09d3985885471b4f602c72db68118d1394af/assets/cPMS700e.plantuml
+..raw uri.. https://raw.githubusercontent.com/mcci-catena/MCCI-Catena-PMS7003/7b1b09d3985885471b4f602c72db68118d1394af/assets/cPMS700e.plantuml
+..local path.. test-data/mcci-catena-mcci-catena-pms7003-cpms700e.puml
+..diagram type.. uml:class
+..from repository.. mcci-catena/MCCI-Catena-PMS7003
+..path in repository.. assets/cPMS700e.plantuml
+..commit.. 7b1b09d3985885471b4f602c72db68118d1394af
+..license.. MIT
+..copyright holder.. MCCI Corporation
+..repository owner.. mcci-catena
+..retrieved.. 2026-12-14
+..sha256.. 7ec7c95e2beee4a1809422c432704caf376b727486fa653702a3abf99127d1a0
+..size bytes.. 757
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. hide-show
+..uses feature.. namespace
+..uses feature.. package-links
+..uses feature.. packages
+
+mcci-catena/MCCI-Catena-PMS7003 ..has type.. Source Repository
+..uri.. https://github.com/mcci-catena/MCCI-Catena-PMS7003
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

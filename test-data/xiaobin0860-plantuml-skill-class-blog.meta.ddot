@@ -1,0 +1,34 @@
+# xiaobin0860-plantuml-skill-class-blog.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. xiaobin0860-plantuml-skill-class-blog
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Xiaobin0860/plantuml-skill/blob/8768e7a060a9f126f3593b8bc19513e33d013af0/assets/examples/class-blog.puml
+..raw uri.. https://raw.githubusercontent.com/Xiaobin0860/plantuml-skill/8768e7a060a9f126f3593b8bc19513e33d013af0/assets/examples/class-blog.puml
+..local path.. test-data/xiaobin0860-plantuml-skill-class-blog.puml
+..diagram type.. uml:class
+..from repository.. Xiaobin0860/plantuml-skill
+..path in repository.. assets/examples/class-blog.puml
+..commit.. 8768e7a060a9f126f3593b8bc19513e33d013af0
+..license.. MIT
+..copyright holder.. Agents365-ai
+..repository owner.. Xiaobin0860
+..retrieved.. 2026-12-14
+..sha256.. 4157b32302de5a38174efbee7d08ea6f300e392c9c04f3c9b20a31102f572729
+..size bytes.. 456
+..uses feature.. cardinalities
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. theme
+..uses feature.. title
+
+Xiaobin0860/plantuml-skill ..has type.. Source Repository
+..uri.. https://github.com/Xiaobin0860/plantuml-skill
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

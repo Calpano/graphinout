@@ -1,0 +1,40 @@
+# test-fullautomation-microservice-base-class_domain.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. test-fullautomation-microservice-base-class_domain
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/test-fullautomation/microservice-base/blob/5d3cfcd37b67285934560b0b2527943866e1ce12/docs/diagrams/class_domain.puml
+..raw uri.. https://raw.githubusercontent.com/test-fullautomation/microservice-base/5d3cfcd37b67285934560b0b2527943866e1ce12/docs/diagrams/class_domain.puml
+..local path.. test-data/test-fullautomation-microservice-base-class_domain.puml
+..diagram type.. uml:class
+..from repository.. test-fullautomation/microservice-base
+..path in repository.. docs/diagrams/class_domain.puml
+..commit.. 5d3cfcd37b67285934560b0b2527943866e1ce12
+..license.. Apache-2.0
+..repository owner.. test-fullautomation
+..retrieved.. 2026-12-14
+..sha256.. 69bd42407e17eb7e43e6887761d72b1d5a07518c067d7664cd3d3371f5024e57
+..size bytes.. 6055
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+test-fullautomation/microservice-base ..has type.. Source Repository
+..uri.. https://github.com/test-fullautomation/microservice-base
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

@@ -1,0 +1,2019 @@
+@startuml class_diagram
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam groupInheritance 2
+
+left to right direction
+
+title DEAP-PettingZoo Bridge - Class Diagram
+
+package "deap_pettingzoo.genomes" {
+    class FixedTopologyGenome {
+        + layer_sizes: List[int]
+        + activation: str
+        + output_activation: str
+        + input_size: int
+        + output_size: int
+        + hidden_layers: List[int]
+        + weight_range: tuple[float, float]
+        .. supported activations ..
+        + SUPPORTED_ACTIVATIONS: {relu, tanh, sigmoid, linear, identity}
+        + _ACTIVATION_ALIASES: {identity -> linear}
+        --
+        + __init__(layer_sizes, activation, output_activation, weight_range, random_seed)
+        + get_weight_count() -> int
+        + get_weight_ranges() -> List[tuple]
+        + get_weights() -> np.ndarray
+        + set_weights(weights: np.ndarray)
+        + validate() -> bool
+        + clone() -> FixedTopologyGenome
+        + to_dict() -> dict
+        + {static} from_dict(data: dict) -> FixedTopologyGenome
+        + mutate(mutation_rate: float, mutation_std: float)
+    }
+}
+
+package "deap_pettingzoo.policies" {
+    class FeedforwardNeuralPolicy {
+        - genome: FixedTopologyGenome
+        - layers: List[np.ndarray]
+        - biases: List[np.ndarray]
+        - hidden_activation_fn: callable
+        - output_activation_fn: callable
+        - head: Optional[ActionHead]
+        --
+        + __init__(genome, action_space=None, head=None)
+        + get_action(observation, deterministic=True) -> action
+        + reset() -> None
+        + forward(x: np.ndarray) -> np.ndarray
+    }
+
+    note right of FeedforwardNeuralPolicy
+      Hidden layers use genome.activation.
+      The final layer uses genome.output_activation.
+    end note
+
+    abstract class ActionHead {
+        + {abstract} decode(raw_output) -> Any
+        + {abstract} output_size: int
+    }
+
+    class DiscreteHead {
+        + n: int
+        + decode(raw) -> int  (argmax)
+    }
+
+    class MaskedDiscreteHead {
+        + n: int
+        + decode(raw, action_mask=None) -> int
+        -- mask illegal logits to -inf before argmax --
+    }
+
+    class MultiDiscreteHead {
+        + nvec: np.ndarray
+        + decode(raw) -> np.int64[len(nvec)]
+        -- per-sub-action argmax over sum(nvec) logits --
+    }
+
+    class BoxHead {
+        + low, high: np.ndarray
+        .. single-squash contract ..
+        + decode(raw) -> np.ndarray
+        .. decode: tanh(raw) -> rescale to [low, high] ..
+        .. requires genome.output_activation="linear" so ..
+        .. tanh is applied exactly once (not twice) ..
+    }
+
+    class SoftmaxSamplingHead {
+        + n: int
+        + temperature: float
+        + rng: np.random.Generator
+        + decode(raw) -> int  (softmax sample)
+        -- smooths the argmax landscape for gradient-free search --
+    }
+
+    class MultiDiscreteSoftmaxSamplingHead {
+        + nvec: np.ndarray
+        + temperature: float
+        + rng: np.random.Generator
+        + decode(raw) -> np.int64[len(nvec)]
+        -- per-sub-action softmax sampling over sum(nvec) logits --
+    }
+
+    class "make_head(space, masked=False, stochastic=False, temperature=1.0, rng=None)" as make_head <<factory>>
+    class "required_output_size(space)" as required_output_size <<helper>>
+
+    DiscreteHead --|> ActionHead
+    MaskedDiscreteHead --|> DiscreteHead
+    MultiDiscreteHead --|> ActionHead
+    BoxHead --|> ActionHead
+    SoftmaxSamplingHead --|> ActionHead
+    MultiDiscreteSoftmaxSamplingHead --|> ActionHead
+    make_head ..> ActionHead : constructs
+    FeedforwardNeuralPolicy --> FixedTopologyGenome : uses
+    FeedforwardNeuralPolicy --> ActionHead : optional head
+}
+
+package "deap_pettingzoo.environments" {
+    class PettingZooWrapper {
+        - env
+        + env_name: str
+        + env_spec: EnvSpec
+        + default_episode_len: int
+        + agents: List[str]
+        + num_agents: int
+        --
+        + __init__(env_name, env_config=None, render_mode=None)
+        + reset(seed, options) -> observations
+        + step(actions) -> tuple
+        + observation_space(agent: str) -> Space
+        + action_space(agent: str) -> Space
+        + render() -> np.ndarray
+        + close() -> None
+        + {static} supported_envs() -> List[str]
+    }
+
+    class EnvSpec <<dataclass>> {
+        + name: str
+        + factory: Any
+        + default_episode_len: int
+        + continuous_default: bool
+        + notes: str
+        + tags: frozenset
+        + api: EnvApi
+        + wrappers: Tuple[Callable, ...]
+        -- api \u2208 {parallel, aec, auto,\n     aec_masked, aec_sequential,\n     jax_parallel} --
+    }
+
+    class registry <<module>> {
+        + {static} register_env(name, factory, *, api="parallel", wrappers=(), **meta) -> EnvSpec
+        + {static} unregister_env(name): None
+        + {static} get_env_spec(name) -> EnvSpec
+        + {static} is_registered(name) -> bool
+        + {static} list_envs(tag=None, api=None) -> List[str]
+        + {static} build_env(name, env_config, render_mode)
+        + {static} build_env_from_spec(spec: EnvSpec, env_config, render_mode)
+        + {static} get_registry_snapshot() -> List[Tuple[str, EnvSpec]]
+        + {static} replay_registry_snapshot(snapshot: List[Tuple[str, EnvSpec]]) -> None
+        + {static} replay_registry_snapshot_once(snapshot) -> None
+        -- build_env_from_spec: no registry lookup;\n   safe for subprocess workers --\n   build_env applies wrappers\n   left-to-right after api coercion --\n   get_registry_snapshot: ProcessPool uses it as\n   initializer/initargs; Dask ships it on the\n   worker spec and calls replay_registry_snapshot_once\n   (idempotent, guarded once-per-process).\n   Non-picklable factory (lambda/closure/local class)\n   -> RuntimeWarning naming the env + dropped;\n   bare module factory (built-ins) dropped silently. --
+    }
+
+    class builtin <<module>> {
+        auto-registers MPE2 envs\n+ aquarium_v0 (if installed)
+    }
+
+    abstract class TurnBasedAdapter {
+        + possible_agents: List[str]
+        + metadata: dict
+        + reset(seed) -> observations
+        + step(actions) -> tuple
+    }
+
+    class MaskedSimultaneousAdapter {
+        parallel-shaped facade over AEC;\nevery active agent appears each step;\nonly current player's action executes;\ninfos[agent]["action_mask"] threaded.
+        .. termination contract ..
+        terminated agents absent from obs_dict/infos;\nstill present in rewards/terminations.
+    }
+
+    class SequentialTurnAdapter {
+        single-agent-per-step dicts;\npreserves true turn semantics.
+        .. termination contract ..
+        drains terminated agent_selection\nwith step(None) before returning\nnext live agent obs (mirrors aec_to_parallel).
+    }
+
+    TurnBasedAdapter <|-- MaskedSimultaneousAdapter
+    TurnBasedAdapter <|-- SequentialTurnAdapter
+
+    interface "JaxEnvProtocol <<Protocol>>" as JaxEnvProtocol {
+        + agents: List[str]
+        + reset(key) -> (obs, state)
+        + step(key, state, actions) -> (obs, state, rew, done, info)
+        + observation_space(agent): Space
+        + action_space(agent): Space
+    }
+
+    class JaxEnvToPettingZooAdapter {
+        per-step numpy boundary;\nowns a jax.random.PRNGKey;\nexposes ParallelEnv facade over\nany JaxEnvProtocol (JaxMARL, Brax-MARL).
+        .. termination contract ..
+        dones["__truncated__"] -> truncations;\nper-agent done agents pruned from\nobs/infos even when episode continues.
+    }
+
+    JaxEnvProtocol <.. JaxEnvToPettingZooAdapter : wraps
+
+    PettingZooWrapper ..> registry : resolves env_name
+    registry "1" *-- "*" EnvSpec
+    builtin ..> registry : register_env
+    registry ..> TurnBasedAdapter : wraps on\napi=aec_masked\n/ aec_sequential
+    registry ..> JaxEnvToPettingZooAdapter : wraps on\napi=jax_parallel
+}
+
+package "deap_pettingzoo.contrib.jaxmarl" {
+    class jaxmarl <<module>> {
+        + {static} register_jaxmarl_env(name, env_id, *,\n         default_episode_len=25, tags=None,\n         **jaxmarl_kwargs) -> EnvSpec
+        -- opt-in; lazy-imports jaxmarl.make;\n   registers with api="jax_parallel" --
+    }
+
+    jaxmarl ..> registry : register_env
+}
+
+package "deap_pettingzoo.contrib.openspiel" {
+    class openspiel <<module>> {
+        + {static} register_openspiel_game(name, *, game_name, api="aec_masked",\n         default_episode_len=50, wrappers=(), **reg_kwargs) -> EnvSpec
+        -- thin Shimmy bridge to OpenSpiel\n   turn-based board / card games --
+    }
+
+    openspiel ..> registry : register_env
+
+    note bottom of openspiel
+      Opt-in; nothing registered on import.
+      Requires `pip install deap-pettingzoo[shimmy]`.
+      Wraps shimmy.OpenSpielCompatibilityV0
+      for OpenSpiel turn-based games.
+    end note
+}
+
+package "deap_pettingzoo.evaluators" {
+    abstract class BaseEvaluator {
+        + {abstract} evaluate(individual) -> fitness
+    }
+
+    class SingleEpisodeEvaluator {
+        - env_wrapper: PettingZooWrapper
+        - max_steps: int
+        + env_steps_consumed: int
+        --
+        + __init__(env_wrapper, max_steps, aggregation_method, team_mapping)
+        + evaluate(individual, seed=None) -> Tuple[float]
+        - _create_policies(genome, observations) -> dict
+        - _aggregate_fitness(rewards: dict) -> float
+        - _aggregate_team_fitness(rewards: dict) -> float
+        -- requires homogeneous obs sizes;\n   raises ValueError otherwise\n   (use SuperSuit padding or\n   MixedPolicyEvaluator) --
+        -- 'team' aggregation: exactly two teams,\n   ordered by sorted team name\n   (first - second); 1 team / no mapping\n   -> sum; >=3 teams -> ValueError (review S3) --
+    }
+
+    class SelfPlayEvaluator {
+        - env_wrapper: PettingZooWrapper
+        - max_steps: int
+        - aggregation: str
+        - team_mapping: Dict[str, str]
+        - team: Optional[str]
+        - masked: bool
+        - flatten_obs: bool
+        --
+        + __init__(env_wrapper, max_steps, aggregation, team_mapping, team, masked, flatten_obs)
+        + evaluate(individual, seed=None) -> Tuple[float]
+        -- one shared-weights policy plays\n   every role in a turn-based env;\n   aggregation ∈ {sum, mean,\n     first_agent, team_mapping} --
+    }
+
+    class MultiEpisodeEvaluator {
+        - single_evaluator: SingleEpisodeEvaluator
+        - num_episodes: int
+        - aggregation: str
+        - base_seed: int
+        --
+        + __init__(env_wrapper, genome_config, num_episodes, aggregation, base_seed, ...)
+        + evaluate(individual, seed=None) -> tuple
+        + evaluate_with_stats(individual) -> tuple[mean, std, min, max]
+    }
+
+    class MixedPolicyEvalResult <<dataclass>> {
+        + fitness: float
+        + learner_reward: float
+        + scripted_reward: float
+        + steps: int
+    }
+
+    class MixedPolicyEvaluator {
+        - max_steps: int
+        - learner_agent_prefixes: List[str]
+        - learner_factory: LearnerPolicyFactory
+        + env_wrapper: Optional[PettingZooWrapper]
+        + env_factory: Optional[EnvFactory]
+        + scripted_policy_factory: Optional[ScriptedPolicyFactory]
+        + learner_agents: List[str]
+        + scripted_agents: List[str]
+        --
+        + __init__(learner_agent_prefixes, learner_factory,
+          max_steps=500,
+          env_wrapper=None, scripted_policies=None,
+          env_factory=None, scripted_policy_factory=None)
+        .. live-object path OR factory path; not both ..
+        + evaluate(individual, seed=None) -> Tuple[float]
+        + run_episode(individual, seed=None) -> MixedPolicyEvalResult
+        - _build_episode_context() -> (env, scripted)
+        - _validate_agent_coverage() -> None
+    }
+
+    BaseEvaluator <|-- SingleEpisodeEvaluator
+    BaseEvaluator <|-- MultiEpisodeEvaluator
+    BaseEvaluator <|-- MixedPolicyEvaluator
+    BaseEvaluator <|-- SelfPlayEvaluator
+    MultiEpisodeEvaluator --> SingleEpisodeEvaluator : delegates
+    SingleEpisodeEvaluator --> PettingZooWrapper : uses
+    SingleEpisodeEvaluator ..> FeedforwardNeuralPolicy : creates
+    SelfPlayEvaluator --> PettingZooWrapper : uses
+    SelfPlayEvaluator ..> FeedforwardNeuralPolicy : creates (masked head)
+    MixedPolicyEvaluator ..> MixedPolicyEvalResult : returns
+}
+
+package "deap_pettingzoo.integration" {
+    class "deap_integration (module)" as deap_integration_mod <<module>> {
+        + setup_deap_creators() -> None
+        + create_deap_individual(genome_config) -> Individual
+        + evaluate_individual(individual, evaluator) -> tuple
+        + create_toolbox(genome_config, evaluator, **kwargs) -> Toolbox
+        + crossover_blend(ind1, ind2, alpha) -> tuple
+        + mutate_gaussian(individual, mu, sigma, indpb) -> tuple
+        + clone_individual(individual) -> Individual
+        + make_parallel_evaluate_map(executor,
+            worker_spec, *, step_sink=None) -> Callable
+        + evaluate_population_parallel(individuals, *,
+            executor, spec, eval_seeds=None,
+            step_sink=None) -> list
+        + make_mixed_parallel_evaluate_map(executor,
+            evaluator, *, eval_episodes=1,
+            step_sink=None) -> Callable
+        -- _EvalWorkerSpec / _MixedWorkerSpec carry
+           qualnames + a registry_snapshot; picklable
+           across spawn workers. Workers replay the
+           snapshot via replay_registry_snapshot_once
+           so Dask (no initializer hook) gets
+           custom envs too --
+        -- _worker_evaluate and
+           _mixed_worker_evaluate_with_steps return
+           (fitness, steps_delta); the pmap factories sum the
+           deltas into the optional step_sink accumulator and
+           return fitness-only --
+    }
+
+    class "cma_integration (module)" as cma_integration_mod <<module>> {
+        + setup_cma_strategy(genome_config, sigma0, population_size, centroid) -> (Strategy, dim)
+        + make_cma_ind_init(genome_config) -> callable
+        + register_cma_toolbox(strategy, ind_init, evaluator) -> Toolbox
+        + make_cma_stats() -> tools.Statistics
+        - _setup_cma_creators() -> None
+    }
+
+    deap_integration_mod ..> FixedTopologyGenome : wraps
+    cma_integration_mod ..> FixedTopologyGenome : wraps
+}
+
+package "deap_pettingzoo.baselines" {
+    enum BudgetMode {
+        ENV_STEPS
+        EVAL_EPISODES
+        GENERATIONS
+        -- GENERATIONS: population trainers only;\n   AgileRL rejects it.
+    }
+
+    interface PolicyProtocol <<Protocol>> {
+        + get_action(observation) -> action
+        + reset() -> None
+    }
+
+    class TrainingConfig <<dataclass>> {
+        + env_name: str
+        + budget_mode: BudgetMode
+        + budget_value: int
+        + num_seeds: int
+        + seed: Optional[int] = None
+        + max_steps_per_episode: Optional[int] = None
+        + coevolution_config: Optional[CoEvolutionConfig] = None
+        + algorithm_params: dict
+        + output_dir: Path
+        + render: bool
+        + num_workers: int = 1
+        + parallel_backend: str = "process"
+        + scheduler_address: Optional[str] = None
+        + budget_on_consumed: bool = False
+        + recording: RecordingConfig
+        + probe: ProbeConfig
+        -- num_workers/parallel_backend/scheduler_address: parallel-eval fields (process|dask); constructor value\n   is the fallback at default. scheduler_address targets a\n   remote dask.distributed scheduler (URL or scheduler-file\n   path); raises if set with parallel_backend != "dask" --
+        -- budget_on_consumed: opt-in; run until the real\n   ENV_STEPS budget is exhausted (EA simple / CMA-ES / PSO /\n   co-evolution shared pool or per-side slices via\n   CoEvolutionConfig.budget_split / NEAT+HyperNEAT / QDax numpy\n   scoring path); rejected by mu±lambda and the QDax\n   JAX-native scoring path --
+        -- seed/max_steps_per_episode: fields read\n   by EA/CMA/PSO/AgileRL trainers  --
+        -- coevolution_config: typed entry point for CoEvolutionTrainer;\n   a non-CoEvolutionConfig value raises TypeError at construction --
+    }
+
+    class RecordingConfig <<dataclass>> {
+        + enabled: bool
+        + mode: RecordingMode
+        + every_n_steps: Optional[int]
+        + max_recordings: Optional[int]
+        + fps: int
+        + fmt: str
+        + max_frames_per_episode: Optional[int]
+        + max_dim: Optional[int]
+        + episode_prefix: str
+    }
+
+    enum RecordingMode {
+        COUNT
+        EVERY
+        INTERVAL
+        FINAL
+    }
+
+    class RecordingController {
+        + enabled: bool
+        + observe(event, champion)
+        + finalize(champion, iteration, env_steps)
+        --
+        Algorithm-agnostic cadence: decides per
+        RecordingMode whether a ProgressEvent
+        warrants a champion-rollout recording via
+        UnifiedEvaluator (single or per-agent policy_map).
+    }
+    RecordingConfig *-- RecordingMode : mode
+    RecordingController ..> RecordingConfig : reads
+    RecordingController ..> UnifiedEvaluator : drives
+
+    class ProbeConfig <<dataclass>> {
+        + enabled: bool
+        + every_n_steps: Optional[int]
+        + n_episodes: int
+        + env_name: Optional[str]
+        + env_config: Optional[Dict]
+        + info_keys: tuple
+        + seed: Optional[int]
+        -- held-out champion probe: off-budget measurement,\n   env-step cadence only (the algorithm-agnostic axis);\n   rows -> <run_dir>/probe.csv --
+    }
+
+    class ProbeController {
+        + enabled: bool
+        + observe(event, champion)
+        + finalize(champion, iteration, env_steps)
+        + flush_to(experiment_logger)
+        --
+        Rides the same _on_progress champion hook as
+        RecordingController. Rolls n_episodes held-out
+        episodes via UnifiedEvaluator (info_keys tracked),
+        writes one probe.csv row per checkpoint; buffers
+        rows when the logger is built late (QDax).
+        Fixed episode seeds per run (CRN across checkpoints).
+    }
+    ProbeController ..> ProbeConfig : reads
+    ProbeController ..> UnifiedEvaluator : drives
+
+    class TrainingResult <<dataclass>> {
+        + algorithm: str
+        + policy: PolicyProtocol
+        + metrics: dict
+        + metadata: dict
+        + seed: int
+        + training_time: float
+        + pareto_front: Optional[list]  ' MO runs (NSGA-II / SPEA2)
+        + hall_of_fame: Optional[list]  ' best-N policies, best first; [0] == policy
+    }
+
+    class EvalResult <<dataclass>> {
+        + mean_reward: float
+        + std_reward: float
+        + min_reward: float
+        + max_reward: float
+        + num_episodes: int
+        + episode_rewards: List[float]
+        + episode_lengths: List[int]
+        + agent_rewards: Dict[str, float]
+        + info_metrics: Dict[str, List[float]]
+        + to_dict() -> dict
+        -- info_metrics: per-episode env-info task metrics\n   (episode-max per key), filled only when the evaluator\n   was built with info_keys --
+    }
+
+    class ComparisonConfig <<dataclass>> {
+        + algorithms: List[str]
+        + env_name: str
+        + budget_mode: BudgetMode
+        + budget_value: int
+        + num_seeds: int
+        + eval_episodes: int
+        + algorithm_configs: dict
+        + output_dir: Path
+    }
+
+    abstract class BaselineTrainer {
+        + {abstract} train(config: TrainingConfig) -> TrainingResult
+        + {abstract} supports_budget_mode(mode: BudgetMode) -> bool
+        + {abstract} get_capabilities() -> dict
+        -- module helper: derive_generations(budget, pop, max_steps)
+    }
+
+    abstract class BaselineEvaluator {
+        + {abstract} evaluate(policy, env_name, num_episodes, seed, render) -> EvalResult
+    }
+
+    class GenomePolicyWrapper {
+        - genome: FixedTopologyGenome
+        - env_name: str
+        - _policies: dict
+        --
+        + __init__(genome, env_name)
+        + get_action(observation) -> action
+        + reset() -> None
+        + genome() -> FixedTopologyGenome
+    }
+
+    class EATrainer {
+        - hidden_size: int
+        - population_size: int
+        - mutation_rate: float
+        - crossover_rate: float
+        - strategy: str  ' simple | mu_plus_lambda | mu_comma_lambda
+        - mu: int
+        - lambda_: int
+        - selection_method: str
+        - crossover_method: str
+        - mutation_method: str
+        --
+        + __init__(hidden_size, population_size, ..., strategy, mu, lambda_, selection_method, crossover_method, mutation_method, selection_params, crossover_params, mutation_params)
+        + train(config) -> TrainingResult
+        + supports_budget_mode(mode) -> bool
+        + get_capabilities() -> dict
+        - _run_simple(...) -> None
+        - _translate_budget(config) -> dict
+    }
+
+    class CMAESTrainer {
+        - hidden_size: int
+        - population_size: int
+        - sigma0: float
+        - activation: str
+        - variant: str  ' mu_mu_lambda | one_plus_lambda
+        --
+        + __init__(hidden_size, population_size, sigma0, activation, weight_range, variant)
+        + train(config) -> TrainingResult
+        + supports_budget_mode(mode) -> bool
+        + get_capabilities() -> dict
+        - _build_strategy(genome_config) -> (Strategy, int)
+        - _translate_budget(config) -> dict
+    }
+
+    class PSOTrainer {
+        - hidden_size: int
+        - population_size: int
+        - phi1: float  ' cognitive coefficient
+        - phi2: float  ' social coefficient
+        - weight: float  ' inertia weight
+        - eval_episodes: int  ' CRN episodes averaged per particle/gen
+        --
+        + __init__(hidden_size, population_size, phi1, phi2, weight, smin, smax, activation, weight_range, eval_episodes=1)
+        + train(config) -> TrainingResult
+        + supports_budget_mode(mode) -> bool
+        + get_capabilities() -> dict
+        - _translate_budget(config) -> dict
+        .. note ..
+        eval_episodes>1 scores every particle on one
+        shared per-gen seed set (CRN) then averages,
+        de-noising fitness in stochastic envs.
+        Champion saved as pso_genome_v1.
+    }
+
+    class NEATTrainer {
+        - _fitness_history: List[float]
+        - _generation_num: int
+        + _num_workers: int
+        -- requires neat-python >= 2.0
+        + __init__(num_workers=1)
+        + train(config) -> TrainingResult
+        + supports_budget_mode(mode) -> bool
+        + get_capabilities() -> dict
+        - _budget_to_generations(config, pop_size) -> int
+        - _log(config, best_genome, pop_size, elapsed, algorithm, logger=None) -> None
+        .. note ..
+        _log reuses the trainer's single run logger
+        (logger=log) so metrics+summary+frames+probe
+        land in ONE run dir with a finalised manifest.
+    }
+
+    class _RecordingReporter <<neat.reporting.BaseReporter>> {
+        - _record_fn: Callable
+        + start_generation(generation)
+        + post_evaluate(config, population, species, best_genome)
+        --
+        Forwards each generation's champion to
+        RecordingController.observe (which decides per mode).
+    }
+
+    class HyperNEATTrainer {
+        -- CPPN + fixed substrate phenotype
+        + get_capabilities() -> dict
+        + train(config) -> TrainingResult
+        - _substrate_to_spec(substrate) -> dict
+        .. note ..
+        algorithm_params.stochastic_head=True routes
+        training+recording through a softmax head
+        (probe+champion stay argmax) so discrete
+        search gets a smooth landscape and agents
+        steer instead of emitting one constant action.
+    }
+
+    class ESHyperNEATTrainer {
+        -- CPPN + quadtree-discovered substrate
+        + get_capabilities() -> dict
+        + train(config) -> TrainingResult
+    }
+
+    class EvolveHPOTrainer {
+        # _hpo_population_size: int
+        # _evo_every_n_steps: int
+        # _mutation_probs: dict
+        # _hpo_memories: list  # persistent replay buffer per slot
+        # _hpo_transitions: list[int]  # per-slot warm-up/learn counter
+        # _prober: ProbeController  # held-out champion probe
+        -- AgileRL HPO base.\nThreads progress_callback to the UI.\nFull ExperimentLogger lifecycle:\nper-generation metrics.csv rows,\nsummary.json, agent checkpoint.\nSupports the held-out champion probe.\nReturns the best-ever champion via a\nhall-of-fame (like EATrainer's\ntools.HallOfFame); eval_episodes /\nfinal_eval_episodes / hof_size are\nconfigurable; hof_size > 1 exports top-N.
+        + train(config, *, progress_callback) -> TrainingResult
+        + describe_hyperparameters() : adds HPO + mutation knobs
+        # _build_replay_buffer(agent_ids) : persistent per-slot buffer
+        # _train_one_agent(..., memory, total_transitions) : off-policy\n  replay loop on the persistent per-slot buffer\n  -> (steps, total_transitions)
+        # _train_one_agent_on_policy(...) : shared IPPO rollout
+        # _prepare_population_build(...) : grouping hook
+        # _build_hp_config(spec) -> HyperparameterConfig
+        # _build_population(...) -> list
+    }
+
+    class MADDPGHPOTrainer {
+        -- MADDPG HPO (off-policy)
+    }
+
+    class MATD3HPOTrainer {
+        -- MATD3 HPO (off-policy)
+    }
+
+    class IPPOHPOTrainer {
+        -- IPPO HPO (on-policy)
+    }
+
+    class GroupedIPPOHPOTrainer {
+        -- Prefix-grouped IPPO HPO (on-policy).\nValidates grouping + applies patch.
+    }
+
+    NEATTrainer --|> BaselineTrainer
+    HyperNEATTrainer --|> NEATTrainer
+    ESHyperNEATTrainer --|> NEATTrainer
+    EvolveHPOTrainer --|> AgileRLTrainer
+    MADDPGHPOTrainer --|> EvolveHPOTrainer
+    MATD3HPOTrainer --|> EvolveHPOTrainer
+    IPPOHPOTrainer --|> EvolveHPOTrainer
+    GroupedIPPOHPOTrainer --|> IPPOHPOTrainer
+
+    abstract class AgileRLTrainer {
+        # ALGORITHM_NAME: str
+        # ALGORITHM_IMPORT: tuple[str, str]
+        # ON_POLICY: bool
+        # DEFAULT_PARAMS: dict
+        --
+        + train(config) -> TrainingResult
+        + supports_budget_mode(mode) -> bool
+        + {abstract} get_capabilities() -> dict
+        # _import_algorithm() -> type
+        # _build_agent(obs_spaces, act_spaces, agent_ids, kwargs)
+        # _run_off_policy(env, agent, ...) -> dict\n   (accumulates metrics_history per emit interval)
+        # _run_on_policy(env, agent, ...) -> dict\n   (accumulates metrics_history per rollout cycle)
+        -- Both loops: logger.warning(exc_info=True)\n   on learn() failure + warnings.warn()
+    }
+
+    class MADDPGTrainer {
+        # ALGORITHM_NAME = "maddpg"
+        # ON_POLICY = False
+    }
+    class MATD3Trainer {
+        # ALGORITHM_NAME = "matd3"
+        # ON_POLICY = False
+    }
+    class IPPOTrainer {
+        # ALGORITHM_NAME = "ippo"
+        # ON_POLICY = True
+    }
+    class GroupedIPPOTrainer {
+        # ALGORITHM_NAME = "ippo-grouped"
+        # ON_POLICY = True
+        --
+        + {static} _group_prefix(agent_id) -> str
+        + {static} _validate_grouping(agent_ids, obs, act) -> dict
+        - _build_agent(...) : applies AgileRL grouping patch lazily
+    }
+
+    class AgileRLPolicyWrapper {
+        - _agent: agilerl.EvolvableAlgorithm
+        - _agent_ids: list[str]
+        - _call_index: int
+        --
+        + get_action(obs) -> Any
+        + reset() -> None
+        + make_frozen_cpu_snapshot() -> FrozenRLPolicyWrapper\n   (rebuilds actors via init_dict + state_dict,\n    not copy.deepcopy -> works for IPPO\n    StochasticActor; carries grouped actor map)
+    }
+
+    class FrozenRLPolicyWrapper {
+        - _actors: list[nn.Module]
+        - _agent_ids: list[str]
+        - _full_roster: list[str]
+        - _algorithm_name: str
+        - _is_discrete: bool
+        - _md_nvecs: list | None
+        - _actor_idx_map: list[int] | None
+        - _call_index: int
+        - _obs_cache: dict
+        --
+        + get_action(obs, **kwargs) -> Any
+        + reset() -> None
+        + __getstate__/__setstate__ : state_dict serialization\n   (no cloudpickle for AgileRL actors)
+        + agent_ids: list[str]
+        + algorithm_name: str
+        + is_discrete: bool
+    }
+
+    class UnifiedEvaluator {
+        - max_steps: int
+        - env_cache: dict
+        - aggregation: str
+        - score_agents: Optional[set[str]]
+        - info_keys: tuple
+        --
+        + __init__(max_steps, *, aggregation="sum", score_agents=None, info_keys=None)
+        + evaluate(policy, env_name, num_episodes, seed, render) -> EvalResult
+        - _aggregate_reward(agent_rewards) -> float
+        - _run_episode(policy, env, seed) -> (agent_rewards, length, info_metrics)
+        - _track_info_metrics(acc, step_infos)
+        + close()
+    }
+    note bottom of UnifiedEvaluator
+      aggregation ("sum"|"mean") + score_agents are
+      an OPT-IN team/per-side scalar for zero-sum
+      competitive envs; the default
+      comparison path still scores team-sum, callers
+      opt in. Per-agent rewards are always surfaced
+      on EvalResult.agent_rewards.
+    end note
+
+    class "comparison (module)" as comparison_mod <<module>> {
+        - _TRAINER_REGISTRY: dict[str, type]
+        --
+        + register_trainer(name, trainer_class) -> None
+        + get_trainer(name, **kwargs) -> BaselineTrainer
+        ' Self-healing cache over the catalog: on a miss get_trainer calls
+        ' _sync_from_catalog() (registers any iter_trainer_bindings() entry not
+        ' yet present) then retries — so a third-party register_algorithm(...)
+        ' resolves with no second call.
+        - _sync_from_catalog() -> None
+        + compare_baselines(config: ComparisonConfig) -> dict
+        - _register_builtins() -> None
+    }
+
+    ' Relationships
+    TrainingConfig --> BudgetMode : uses
+    TrainingConfig *-- RecordingConfig : recording
+    ComparisonConfig --> BudgetMode : uses
+    TrainingResult --> PolicyProtocol : contains
+
+    BaselineTrainer <|-- EATrainer
+    BaselineTrainer <|-- CMAESTrainer
+    BaselineTrainer <|-- PSOTrainer
+    BaselineTrainer <|-- AgileRLTrainer
+    AgileRLTrainer <|-- MADDPGTrainer
+    AgileRLTrainer <|-- MATD3Trainer
+    AgileRLTrainer <|-- IPPOTrainer
+    IPPOTrainer <|-- GroupedIPPOTrainer
+    BaselineEvaluator <|-- UnifiedEvaluator
+
+    EATrainer ..> deap_integration_mod : uses
+    EATrainer ..> GenomePolicyWrapper : produces
+    CMAESTrainer ..> cma_integration_mod : uses
+    CMAESTrainer ..> GenomePolicyWrapper : produces
+    PSOTrainer ..> pso_integration_mod : uses
+    PSOTrainer ..> GenomePolicyWrapper : produces
+    GenomePolicyWrapper --> FixedTopologyGenome : wraps
+    GenomePolicyWrapper ..|> PolicyProtocol : implements
+
+    AgileRLTrainer --> AgileRLPolicyWrapper : produces
+    AgileRLPolicyWrapper ..|> PolicyProtocol : implements
+    AgileRLPolicyWrapper --> FrozenRLPolicyWrapper : make_frozen_cpu_snapshot()
+    FrozenRLPolicyWrapper ..|> PolicyProtocol : implements
+
+    comparison_mod ..> BaselineTrainer : registry
+    comparison_mod --> UnifiedEvaluator : uses
+    comparison_mod --> ComparisonConfig : consumes
+
+    FeedforwardNeuralPolicy ..|> PolicyProtocol : implements
+}
+
+' Cross-package interaction notes
+SingleEpisodeEvaluator ..> FixedTopologyGenome : evaluates
+MixedPolicyEvaluator ..> PolicyProtocol : runs
+
+note bottom of FixedTopologyGenome
+  Genome is a flat vector of weights
+  for a fixed MLP architecture.
+end note
+
+note bottom of CMAESTrainer
+  Wraps deap.cma.Strategy. Uses a
+  custom CMAIndividual (list subclass
+  with a .genome attribute) so that
+  numpy.array(pop) inside strategy.update
+  works while preserving evaluator
+  contract.
+end note
+
+note bottom of EATrainer
+  Uniform env-step metric contract — every
+  population trainer (EA, CMA-ES, PSO,
+  co-evolution, NEAT/HyperNEAT) emits
+  TrainingResult.metrics["env_steps_nominal"]
+  and ["env_steps_consumed"]. Consumed is the
+  real tick count (aggregated across workers on
+  the parallel path); below nominal when episodes
+  truncate early. QDax reports it on the numpy
+  scoring path, None on the JAX-native path.
+  budget_on_consumed=True makes EA simple / CMA-ES / PSO /
+  NEAT+HyperNEAT / QDax (numpy path) run until the real
+  ENV_STEPS budget is spent.
+end note
+
+note bottom of GenomePolicyWrapper
+  Shared adapter used by both EATrainer
+  and CMAESTrainer to expose a trained
+  genome as a PolicyProtocol for
+  UnifiedEvaluator.
+end note
+
+note bottom of MixedPolicyEvaluator
+  Two construction paths:
+  * Live-object path (env_wrapper=...) —
+    backward-compatible; not picklable.
+  * Factory path (env_factory=...,
+    scripted_policy_factory=...) —
+    required for parallel evaluation;
+    factories must be module-level callables.
+  Use make_mixed_parallel_evaluate_map
+  to integrate with DEAP toolbox.map.
+end note
+
+note bottom of SelfPlayEvaluator
+  Canonical EA evaluator for
+  strictly turn-based AEC games
+  (api='aec_masked' / 'aec_sequential').
+  Installs a MaskedDiscreteHead so
+  infos[agent]["action_mask"] is honoured.
+end note
+
+note bottom of registry
+  EnvSpec.wrappers is an ordered chain
+  of plain (env -> env) callables applied
+  after api coercion. Typical use is
+  composing supersuit transforms
+  (pad_observations_v0, pad_action_space_v0,
+  agent_indicator_v0, ...).
+
+  get_registry_snapshot() + replay_registry_snapshot()
+  propagate custom envs registered in the main
+  process into worker subprocesses. The process pool
+  passes them as initializer/initargs to make_executor;
+  Dask has no initializer hook, so trainers also
+  ship the snapshot on each worker spec/payload and the
+  worker calls replay_registry_snapshot_once (idempotent,
+  guarded once-per-process) before building any env.
+  factory must be a picklable callable
+  (module-level function / class; not a lambda).
+
+  make_executor resolves the Dask connection as:
+  dask_client > scheduler_address arg > DEAP_DASK_SCHEDULER
+  env var > auto-built local LocalCluster. A remote target
+  (client/address/env var) skips the num_workers<=1 serial
+  fast-path and the os.cpu_count() cap -- explicit remote
+  intent is never silently downgraded or shrunk. On a
+  remote cluster, any executor.map worker fn (not just env
+  factories) resolving to __main__ raises immediately
+  instead of failing opaquely mid-cluster.
+end note
+
+package "deap_pettingzoo.contrib.neat" as neat_pkg {
+    class NeatPolicy {
+        - _genome: neat.DefaultGenome
+        - _config: neat.Config
+        - _network: neat.nn.FeedForwardNetwork
+        - _head: Optional[ActionHead]
+        -- lazy; requires neat-python >= 2.0
+        + get_action(obs, action_mask=None) -> Any
+        + reset() -> None
+        + from_snapshot_payload(genome, config, action_space, masked) -> NeatPolicy
+    }
+
+    class HyperNeatPolicy {
+        - _substrate: Substrate
+        - _network: neat.nn.RecurrentNetwork
+        - _activation_steps: int
+        -- CPPN -> substrate-query phenotype
+        + get_action(obs, action_mask=None) -> Any
+        + reset() -> None
+    }
+
+    class ESHyperNeatPolicy {
+        - _es_params: dict
+        - _activation_steps: int
+        -- CPPN -> ESNetwork quadtree phenotype
+        + get_action(obs, action_mask=None) -> Any
+        + reset() -> None
+    }
+
+    class Substrate {
+        + input_coordinates: List[Coord]
+        + output_coordinates: List[Coord]
+        + hidden_coordinates: List[List[Coord]]
+    }
+
+    class "coevolution" as neat_coevolution {
+        class NeatSideState
+        class HyperNeatSideState
+        class ESHyperNeatSideState
+    }
+
+    NeatPolicy ..|> PolicyProtocol : implements
+    HyperNeatPolicy ..|> PolicyProtocol : implements
+    ESHyperNeatPolicy ..|> PolicyProtocol : implements
+    HyperNeatPolicy --> Substrate : uses
+    ESHyperNeatPolicy --> Substrate : uses
+    NEATTrainer ..> NeatPolicy : produces
+    HyperNEATTrainer ..> HyperNeatPolicy : produces
+    ESHyperNEATTrainer ..> ESHyperNeatPolicy : produces
+    NEATTrainer --> _RecordingReporter : adds to population
+    NeatSideState --|> SideState
+    HyperNeatSideState --|> NeatSideState
+    ESHyperNeatSideState --|> NeatSideState
+}
+
+note bottom of neat_pkg
+  Lazy-imported; gated by import neat.
+  Requires `pip install deap-pettingzoo[neat]`.
+  Vendored pureples core in _pureples/.
+  CPPN = Compositional Pattern Producing Network.
+  ESNetwork = quadtree variance analysis for
+  evolvable-substrate HyperNEAT.
+end note
+
+package "deap_pettingzoo.contrib.qdax" {
+    class FlaxPolicyAdapter {
+        - module
+        - params
+        - masked: bool
+        + get_action(obs, action_mask=None) -> Any
+    }
+
+    class "descriptors <<module>>" as qdax_descriptors {
+        + DescriptorProtocol
+        -- generic contract only: a callable\n   (trajectory) -> array with\n   output_shape / min_bd / max_bd.\n   Concrete descriptors are caller-supplied\n   (e.g. examples/qdax/descriptors.py). --
+    }
+
+    class "scoring <<module>>" as qdax_scoring {
+        + make_jax_scoring_function(jax_env, module, *, episode_length,\n         descriptor_fn, action_type, agents=None,\n         state_extractor=None) -> Callable
+        + make_numpy_scoring_function(env_name, *, layer_sizes,\n         episode_length, descriptor_fn, env_config=None,\n         action_type="discrete", activation="tanh",\n         num_workers=1, parallel_backend="process") -> Callable
+        -- both return QDax contract:\n   (genotypes, key) -> (fitness, descriptor, extra_scores) --
+    }
+
+    class MAPElitesTrainer {
+        + algorithm = "map_elites"
+        + train(config): TrainingResult
+        -- dispatches to jax scoring\n   when env.api == "jax_parallel",\n   numpy fallback otherwise --
+        .. champion re-selection ..
+        algorithm_params.reeval_top_k>0 re-scores the
+        top-K archive cells on fresh CRN batches
+        (numpy path) and keeps the genuinely-best one,
+        so best_fitness is not an archive max-of-noise.
+        repertoire.pkl saved inside the run dir;
+        metrics.csv env_steps advances per iteration.
+    }
+
+    class CMAMETrainer {
+        + algorithm = "cma_me"
+        + train(config): TrainingResult
+        -- CMAImprovementEmitter +\n   CMAPoolEmitter over a\n   euclidean/CVT centroid grid --
+    }
+
+    FlaxPolicyAdapter ..|> PolicyProtocol : implements
+    MAPElitesTrainer --|> BaselineTrainer
+    CMAMETrainer     --|> BaselineTrainer
+    MAPElitesTrainer ..> qdax_scoring : uses
+    CMAMETrainer     ..> qdax_scoring : uses
+    MAPElitesTrainer ..> qdax_descriptors : injected descriptor_fn
+    CMAMETrainer     ..> qdax_descriptors : injected descriptor_fn
+    MAPElitesTrainer ..> FlaxPolicyAdapter : produces best
+    CMAMETrainer     ..> FlaxPolicyAdapter : produces best
+}
+
+note bottom of MAPElitesTrainer
+  Opt-in; requires `pip install deap-pettingzoo[qdax]`.
+  Takes fast jit+vmap path only when the
+  env is registered with api="jax_parallel";
+  otherwise rolls out through a numpy boundary
+  and warns the user.
+end note
+
+package "deap_pettingzoo.baselines.coevolution" {
+
+  interface "OpponentPool <<Protocol>>" as OpponentPool {
+    +sample_opponent(rng): PolicyProtocol
+    +sample_opponents(rng, k): List[PolicyProtocol]
+    +snapshot_opponents(rng, k): List[OpponentSnapshot]
+    +update(population_like)
+    +__len__(): int
+  }
+
+  class "OpponentSnapshot <<dataclass>>" as OpponentSnapshot {
+    +kind: str
+    +payload: dict
+    .. kinds ..
+    feedforward / frozen /
+    frozen_registered / qdax_flax
+  }
+
+  class PopulationPool {
+    -items: Sequence
+    -factory: Callable
+    -sampler: Sampler
+    +sample_opponent(rng)
+    +update(new_population)
+  }
+
+  class ArchivePool {
+    -archive: HallOfFame
+    -policy_factory: Callable
+    -sampler: Sampler
+    +sample_opponent(rng)
+    +update(hof)
+  }
+
+  class FrozenPolicyPool {
+    -policies: Sequence[PolicyProtocol]
+    +sample_opponent(rng)
+    +update(new_policies)
+  }
+
+  class CompositePool {
+    -pools: Sequence[OpponentPool]
+    -weights: Sequence[float]
+    +__init__(pools, weights)
+    +sample_opponent(rng)
+  }
+
+  abstract class HallOfFame {
+    +items: List
+    +fitnesses: ndarray
+    +is_empty: bool
+    +{abstract} add(snapshot, fitness)
+    +extend(snapshots, fitnesses)
+    +clear()
+  }
+
+  class RingHallOfFame {
+    -capacity: int
+    +add(snapshot, fitness)
+  }
+
+  class ElitistHallOfFame {
+    -capacity: int
+    +add(snapshot, fitness)
+  }
+
+  class "Side <<dataclass>>" as Side {
+    +name: str
+    +role_prefixes: Tuple[str, ...]
+    +optimizer: str
+    +optimizer_config: dict
+    +hof: Optional[HallOfFame]
+    +use_archive_in_opponent_pool: bool
+    +archive_mix: float
+    +opponent_sampler: Sampler
+    +archive_sampler: Sampler
+    +frozen_policies: Optional[Sequence]
+  }
+
+  abstract class SideState {
+    +side: Side
+    +is_rl_side: bool = False
+    +resolved_device: str = "cpu"
+    +{abstract} initialise(env, evaluator, rng)
+    +{abstract} step_generation(evaluator, rng)
+    +{abstract} current_pool(): OpponentPool
+    +{abstract} best_policy(): PolicyProtocol
+    +snapshot_best()
+    ' Trainer detectors use getattr(s, "is_rl_side", False) instead of
+    ' isinstance(RLSideState) so rl_hpo sides trigger the same guards.
+  }
+
+  class "sides <<module>>" as CoevSidesModule {
+    ' Open side-state registry: token -> zero-arg loader -> SideState
+    ' subclass. Each loader owns any lazy optional-extra import + friendly error.
+    - _SIDE_STATE_FACTORIES: dict[str, () -> type[SideState]]
+    + make_side_state(side) -> SideState  ' one-line _SIDE_STATE_FACTORIES lookup
+    + register_side_state(token, loader_or_class, *, overwrite=False)
+    ' Side.__post_init__ validates optimizer against set(_SIDE_STATE_FACTORIES),
+    ' so a registered token is automatically a valid Side.optimizer.
+  }
+  CoevSidesModule ..> SideState : builds
+  CoevSidesModule ..> Side : validates optimizer
+
+  class EASideState
+  class CMAESSideState
+  class FrozenSideState
+  class PSOSideState
+  class RLSideState
+  class RLEvolveHPOSideState {
+      -- AgileRL HPO champion-as-opponent
+      optimizer = "rl_hpo"
+      +is_rl_side: bool = True
+      # _replay_slots: list  ' persistent off-policy buffer per slot
+      # _slot_transitions: list[int]  ' per-slot warm-up/learn counter
+      + current_pool(): RLPolicyPool
+      ' current_pool() returns RLPolicyPool(champion_wrapper) — single policy,
+      ' not a list.  No-champion branch returns FrozenPolicyPool([]).
+      ' Off-policy replay buffers persist per population slot across
+      ' generations (owned here, not on the cloned agents).
+  }
+  class NeatSideState {
+      -- optimizer = "neat"
+      owns neat.Population;
+      RNG isolation (random + np)
+  }
+  class HyperNeatSideState {
+      -- optimizer = "hyperneat"
+  }
+  class ESHyperNeatSideState {
+      -- optimizer = "es_hyperneat"
+  }
+  class QDaxSideState {
+      -- optimizer = "qdax_map_elites" / "qdax_cma_me"
+  }
+
+  class RLPolicyPool {
+    - policy: PolicyProtocol
+    + update(policy)
+    + sample_opponent(rng): PolicyProtocol
+    + snapshot_sync(): RLPolicyPool
+    + snapshot_opponents(rng, k): list[OpponentSnapshot]
+  }
+
+  class "_RLDriverContext\n(dataclass)" as RLDriverContext {
+    + env_wrapper: PettingZooWrapper
+    + learner_role_prefixes: tuple
+    + opponent_sides: list
+    + max_steps: int
+    + rng: np.random.Generator
+    + executor: Optional[Executor]
+    + env_name: Optional[str]
+    + env_config: Optional[dict]
+  }
+
+  class "_RLRolloutPayload\n(dataclass, picklable)" as RLRolloutPayload {
+    + env_name: str
+    + env_config: Optional[dict]
+    + max_steps: int
+    + episode_seed: int
+    + frozen_rl_snapshot: FrozenRLPolicyWrapper
+    + rl_agent_ids: list[str]
+    + rl_role_prefixes: tuple
+    + opponent_snapshots: dict
+    + side_role_prefixes: dict
+  }
+
+  class "_RLTrajectory\n(dataclass)" as RLTrajectory {
+    + steps: list[_RLStepData]
+    + episode_return: float
+  }
+
+  class "_RLStepData\n(dataclass)" as RLStepData {
+    + obs: dict
+    + actions: dict
+    + rewards: dict
+    + next_obs: dict
+    + done: dict
+  }
+
+  class RLSideState {
+    -- one AgileRL algorithm object per side\n   (no population). Generation =\n   rollout_episodes_per_gen rollouts +\n   learn step(s).\n   off-policy (MADDPG/MATD3): replay buffer +\n   learning_steps_per_gen learn() calls.\n   on-policy (IPPO/GroupedIPPO): no replay\n   buffer; serial rollout -> 1 PPO learn().
+    +algorithm: str
+    +is_rl_side: bool = True
+    +is_on_policy: bool
+    +rollout_episodes_per_gen: int
+    +learning_steps_per_gen: int
+    +resolved_device: str
+    + current_pool(): RLPolicyPool
+    + best_policy(): AgileRLPolicyWrapper
+    - _collect_onpolicy_rollout(ctx): list[float]
+  }
+
+  RLPolicyPool ..|> OpponentPool
+  RLSideState  --|> SideState
+  RLSideState ..> RLDriverContext : step_generation receives
+  RLDriverContext --> RLRolloutPayload : builds (parallel path)
+  RLRolloutPayload --> FrozenRLPolicyWrapper : carries snapshot
+  RLRolloutPayload --> RLTrajectory : worker returns
+  RLTrajectory *-- RLStepData : steps
+
+  class QDaxRepertoirePool {
+    - repertoire
+    - policy_factory: Callable
+    - mode: "uniform" | "fitness"
+    - temperature: float
+    + sample_opponent(rng)
+    + update(repertoire)
+  }
+
+  class QDaxSideState {
+    -- runs one QDax iteration\n   per co-evolution generation.\n   Experimental: placeholder descriptor.
+    + current_pool(): QDaxRepertoirePool
+    + best_policy(): FlaxPolicyAdapter
+  }
+
+  QDaxRepertoirePool ..|> OpponentPool
+  QDaxSideState      --|> SideState
+
+  class "CoEvolutionConfig <<dataclass>>" as CoEvolutionConfig {
+    +mode: str
+    +sides: List[Side]
+    +schedule: str
+    +alternating_generations: int
+    +k_opponents: int
+    +aggregation: str
+    +snapshot_every: int
+    +reporting_side: Optional[str]
+    +max_steps_per_episode: int
+    +seed: Optional[int]
+    +num_workers: int = 1
+    +parallel_backend: str = "process"
+    +scheduler_address: Optional[str] = None
+    +budget_split: str = "shared"
+    +on_side_exhausted: str = "freeze"
+  }
+
+  class CoEvolutionEvaluator {
+    -env_wrapper: PettingZooWrapper
+    -learner_role_prefixes: Tuple[str, ...]
+    -learner_factory: Callable
+    -opponent_sides: List[(name, prefixes, pool)]
+    -k_opponents: int
+    -aggregation: str
+    -max_steps: int
+    +__init__(env_wrapper, learner_role_prefixes, learner_factory,\n  opponent_sides, k_opponents, aggregation,\n  max_steps, flatten_obs, masked)
+    +evaluate(individual, seed, rng)
+  }
+
+  class CoEvolutionTrainer {
+    +train(config): TrainingResult
+    -- decomposed orchestration (review S1): --
+    -_initialize_sides(env, coev_cfg, workers): Dict[str, SideState]
+    -_run_synchronous_loop(...): None
+    -_run_alternating_loop(...): None
+    -_step_one_side(env, state, states, coev_cfg, history, pool_snapshot=None): None
+    -_setup_recording(config): int
+    -_record_champion_if_due(...): None
+    -_invoke_generation_callback(...): None
+  }
+
+  PopulationPool ..|> OpponentPool
+  ArchivePool ..|> OpponentPool
+  FrozenPolicyPool ..|> OpponentPool
+  CompositePool ..|> OpponentPool
+
+  HallOfFame <|-- RingHallOfFame
+  HallOfFame <|-- ElitistHallOfFame
+
+  SideState <|-- EASideState
+  SideState <|-- CMAESSideState
+  SideState <|-- FrozenSideState
+  SideState <|-- PSOSideState
+  SideState <|-- RLSideState
+  SideState <|-- RLEvolveHPOSideState
+  SideState <|-- NeatSideState
+  SideState <|-- HyperNeatSideState
+  SideState <|-- ESHyperNeatSideState
+  SideState <|-- QDaxSideState
+
+  SideState o-- Side
+  Side o-- HallOfFame
+
+  ArchivePool --> HallOfFame : "reads"
+  CompositePool o-- "*" OpponentPool
+
+  CoEvolutionConfig *-- "1..*" Side
+  CoEvolutionTrainer ..> CoEvolutionConfig : "consumes via config.coevolution_config"
+  CoEvolutionTrainer ..> SideState : "builds per side"
+  CoEvolutionTrainer ..> CoEvolutionEvaluator : uses
+  CoEvolutionEvaluator ..> OpponentPool : "samples one per side"
+}
+
+note bottom of OpponentPool
+  Source-agnostic Protocol. Any object
+  satisfying this contract (population,
+  archive, frozen RL policies, future
+  QDax repertoires) plugs into
+  CoEvolutionTrainer without trainer
+  modification.
+end note
+
+note bottom of CoEvolutionTrainer
+  Registered as "coevolution". Three modes:
+  competitive_2pop, self_play_hof, cooperative.
+  Schedule: synchronous | alternating.
+  Reports reporting_side's best policy.
+  train() is a slim orchestrator: validate ->
+  _initialize_sides -> with executor: bootstrap
+  -> _run_synchronous_loop | _run_alternating_loop
+  -> persist. _step_one_side is the shared per-side
+  body for both schedules (review S1).
+  Honors budget_on_consumed=True (ENV_STEPS): stops when
+  the summed per-side real env ticks reach budget_value
+  (shared aggregate pool; finish-generation-then-stop).
+  budget_split="per_side" (requires budget_on_consumed)
+  grants each evolving side budget/n slice instead;
+  on_side_exhausted: "freeze" = exhausted side stops
+  evolving but keeps serving its pool (run ends when all
+  slices spent) | "cutoff" = whole run stops at the first
+  exhausted side (pool under-spent).
+end note
+
+' ---------------- experiment logging ----------------
+
+package "deap_pettingzoo.utils.logging" {
+
+  class "RunManifest <<dataclass>>" as RunManifest {
+    +schema_version: int
+    +run_id: str
+    +algorithm: str
+    +env_name: str
+    +env_config: dict
+    +seed: Optional[int]
+    +budget_mode: Optional[str]
+    +budget_value: Any
+    +hyperparams: dict
+    +notes: str
+    +created_at: str
+    +wall_time_s: Optional[float]
+    +artifacts: dict[str, str]
+    +environment: dict
+    +write(path: Path)
+  }
+
+  interface Sink <<Protocol>> {
+    +open(run_dir: Path)
+    +log_row(table: str, row: Mapping)
+    +log_scalar(name: str, value: float, step: int)
+    +flush()
+    +close()
+  }
+
+  class NoOpSink
+  class JsonManifestSink {
+    -tables: tuple[str, ...]
+    +DEFAULT_TABLES = ("summary",)
+  }
+  class CsvScalarSink {
+    -writers: dict[str, DictWriter]
+    -headers: dict[str, list[str]]
+  }
+  class ParquetTrajectorySink
+  class TensorBoardSink
+  class MultiSink {
+    -sinks: list[Sink]
+  }
+
+  class ExperimentLogger {
+    +run_dir: Path
+    +manifest: RunManifest
+    -sink: Sink
+    +{static} create(output_dir, *, algorithm, env_name, seed, ...)
+    +{static} from_config(config, *, algorithm, notes)
+    +row(table, row)
+    +scalar(name, value, step)
+    +add_artifact(name, path)
+    +close()
+    +__enter__() / __exit__()
+  }
+
+  class NoOpLogger {
+    +run_dir = Path()
+    +manifest.run_id = "noop"
+  }
+
+  class FrameRecorder {
+    -run_dir: Path
+    -fps: int
+    -fmt: str
+    -max_frames_per_episode: Optional[int]
+    -max_dim: Optional[int]
+    -episode_prefix: str
+    +start_episode(idx)
+    +add_frame(rgb)
+    +end_episode(): Optional[Path]
+  }
+
+  class capture_environment_metadata <<function>>
+}
+
+ExperimentLogger o-- RunManifest
+ExperimentLogger o-- Sink
+NoOpLogger ..|> ExperimentLogger
+MultiSink o-- "*" Sink
+NoOpSink         ..|> Sink
+JsonManifestSink ..|> Sink
+CsvScalarSink    ..|> Sink
+ParquetTrajectorySink ..|> Sink
+TensorBoardSink  ..|> Sink
+MultiSink        ..|> Sink
+RunManifest ..> capture_environment_metadata : "fills .environment"
+
+note bottom of ExperimentLogger
+  All baseline trainers use
+  baselines._logging_helpers.build_logger()
+  -> ExperimentLogger.from_config().
+  When config.output_dir is None ->
+  NoOpLogger (zero disk I/O).
+  Backend has no functional dependency
+  on artefacts; the analysis & UI
+  layers consume them read-only.
+end note
+
+' ---------------- offline analysis ----------------
+
+package "deap_pettingzoo.analysis" {
+
+  class "RunRecord <<dataclass>>" as RunRecord {
+    +run_dir: Path
+    +manifest: dict
+    +metrics: pd.DataFrame
+    +episodes: pd.DataFrame
+    +trajectories: pd.DataFrame
+    +summary: dict
+    +algorithm: str
+    +action_mode: Optional[str]
+    +env_name: str
+    +seed: Optional[int]
+    +run_id: str
+    +wall_time_s: Optional[float]
+    +final_fitness: Optional[float]
+    +eval_mean_reward: Optional[float]
+    +comparison_score: Optional[float]
+    +score_provenance: str
+  }
+  note bottom of RunRecord
+    final_fitness = genuine optimiser objective
+    (final_fitness/best_fitness/coevolution),
+    no longer coalesces mean_episode_reward.
+    comparison_score prefers held-out
+    eval_mean_reward; score_provenance tags it
+    held_out | training_fitness | training_reward.
+    action_mode resolves from hyperparams then
+    env_config.continuous_actions (works on
+    already-archived runs); surfaced in Browse,
+    summary_table, and the grouped Compare table.
+  end note
+
+  class Experiment {
+    +root: Path
+    +runs: list[RunRecord]
+    +filter(*, algorithm, env, seed): Experiment
+    +by_algorithm(): dict[str, list[RunRecord]]
+    +by_env(): dict[str, list[RunRecord]]
+    +summary_table(): pd.DataFrame
+    +final_scores(metric): dict[str, ndarray]
+    +score_provenances(metric): dict[str, set]
+    +per_agent_table(): pd.DataFrame
+    +to_frame(metric, *, include_config): pd.DataFrame
+    +export(path, *, fmt, metric, include_config): Path
+  }
+  note bottom of Experiment
+    final_scores(metric="final_fitness") resolves
+    via comparison_score (held-out preferred);
+    score_provenances() exposes per-group
+    provenance so a mixed comparison is blocked.
+    per_agent_table() decomposes trajectories;
+    to_frame/export emit per-(algo,env,seed) rows
+    with score+seed+budget+git_sha+hyperparams.
+  end note
+
+  class loaders <<module>> {
+    +load_run(run_dir): RunRecord
+    +load_experiment(root, pattern): Experiment
+    +per_agent_table(runs): pd.DataFrame
+  }
+
+  class aggregate <<module>> {
+    +iqm(scores): float
+    +bootstrap_ci(scores, *, statistic, n_resamples, ci, seed)
+    +mean_with_ci(scores, **kw)
+    +iqm_with_ci(scores, **kw)
+    +resolve_y_col(runs, *, x_col, candidates): Optional[str]
+    +learning_curve_with_ci(runs, *, x_col, y_col=auto, statistic)
+    +aggregate_summary(score_groups, *, require_equal_n): pd.DataFrame
+  }
+
+  class compare <<module>> {
+    +cohens_d(a, b): float
+    +cliffs_delta(a, b): float
+    +mann_whitney(a, b, alternative)
+    +welch_t(a, b, alternative)
+    +pairwise_table(experiment, *, metric, test): pd.DataFrame
+  }
+
+  class rliable_bridge <<module>> {
+    +aggregate_metrics_table(score_groups, *, reps, include_optimality_gap=auto)
+    +performance_profile(score_groups, *, taus, reps)
+    +probability_of_improvement(score_groups, *, reps)
+    +sample_efficiency_curve(runs_by_algo, *, x_col, y_col=auto, x_grid, reps)
+  }
+
+  class plots <<module>> {
+    +plot_learning_curves(runs_by_algo, ...)
+    +plot_eval_distribution(score_groups, ...)
+    +plot_performance_profile(score_groups, *, taus, ...)
+    +plot_pi_matrix(score_groups, ...)
+  }
+
+  class report <<module>> {
+    +build_report(experiment, output_dir, *, metric, fmt, include_figures, title): Path
+  }
+}
+
+Experiment "1" *-- "*" RunRecord
+loaders ..> Experiment : returns
+loaders ..> RunRecord : returns
+aggregate ..> RunRecord : reads .metrics
+compare ..> Experiment : reads .final_scores()
+rliable_bridge ..> Experiment : "score_groups input"
+plots ..> aggregate
+report ..> aggregate
+report ..> compare
+report ..> plots
+
+RunRecord ..> RunManifest : "loads manifest.json"
+
+note bottom of rliable_bridge
+  Lazy-imports rliable; raises
+  ImportError("install with .[analysis]")
+  if missing. iqm() count-trims 25% per end
+  (scipy.stats.trim_mean), matching
+  rliable.metrics.aggregate_iqm even on ties.
+  optimality_gap dropped from the raw
+  single-task table (meaningless un-normalised).
+end note
+
+note bottom of report
+  Renders Markdown or HTML via jinja2
+  with summary_table, aggregate_summary,
+  pairwise_table, plus optional
+  fig_eval_distribution.png and
+  fig_learning_curves.png. The
+  forthcoming Streamlit UI consumes the
+  same surfaces — no new public API.
+end note
+
+package "deap_pettingzoo.utils.logging.checkpoints" {
+    class PolicyCheckpointEntry <<dataclass, frozen>> {
+        + kind: str
+        + path: str
+        + extra: dict
+        --
+        + {static} from_manifest_entry(entry: dict) -> PolicyCheckpointEntry
+    }
+
+    class checkpoints <<module>> {
+        + KIND_EA_GENOME = "ea_genome_v1"
+        + KIND_CMA_GENOME = "cma_genome_v1"
+        + KIND_AGILERL = "agilerl_v1"
+        + KIND_QDAX_REPERTOIRE = "qdax_repertoire_v1"
+        + KIND_COEVOLUTION = "coevolution_v1"
+        + KNOWN_KINDS: frozenset[str]
+        --
+        + save_ea_genome(logger, genome, *, filename, kind, extra) -> Path | None
+        + save_agilerl_agent(logger, agent, *, filename, extra) -> Path | None
+        + register_existing_artifact(logger, *, kind, path, extra) -> Path | None
+    }
+}
+
+package "deap_pettingzoo.analysis.policies" {
+    class PolicyReloadUnavailable <<RuntimeError>>
+
+    class CoevolutionPolicyBundle {
+        + reporting_side: str
+        + sides: dict[str, Any]
+        + env_name: str | None
+        --
+        + side_names() -> list[str]
+        + get_side(name, *, action_space=None) -> Policy
+    }
+
+    class policies <<module>> {
+        + load_policy(run_record, *, action_space=None) -> Policy | CoevolutionPolicyBundle
+    }
+}
+
+package "deap_pettingzoo.ui" {
+    class _launcher <<module>> {
+        + StreamlitNotInstalled
+        + run(results_root=None, *, extra_args=None) -> int
+        + main() -> int
+    }
+
+    class UISettings <<dataclass, frozen>> {
+        + results_root: Path
+        + results_root_exists: bool
+    }
+
+    class UIState <<dataclass>> {
+        + results_root: Path
+        + selected_run_ids: list[str]
+        + metric: str
+        + statistic: str
+        + ci_level: float
+        + n_resamples: int
+        + pairwise_test: str
+        --
+        + {static} from_mapping(data: Mapping) -> UIState
+        + {static} from_streamlit() -> UIState
+        + persist() -> None
+        + update_selected(run_ids: Iterable[str]) -> None
+    }
+
+    class RunSummary <<dataclass>> {
+        + run_id: str
+        + run_dir: Path
+        + algorithm: str
+        + env_name: str
+        + seed: int | None
+        + wall_time_s: float | None
+        + final_summary: dict
+        + started_at: datetime | None
+        + display_name: str | None
+    }
+
+    class data <<module>> {
+        + discover_runs(root: Path) -> list[RunSummary]
+        + load_experiment_cached(run_dirs) -> Experiment
+    }
+
+    class management <<module>> {
+        + rename_run(run_dir: Path, display_name: str) -> None
+        + delete_run(run_dir: Path) -> None
+        + create_folder(parent: Path, name: str) -> Path
+        + move_run(run_dir: Path, target_dir: Path) -> None
+    }
+
+    class config <<module>> {
+        + DEFAULT_ROOT_ENV_VAR = "DEAP_RESULTS_ROOT"
+        + DEFAULT_RESULTS_ROOT: Path
+        + load_settings(*, results_root=None) -> UISettings
+    }
+}
+
+package "deap_pettingzoo.catalog (v0.2+)" #F0F8FF {
+    class ParamSpec <<dataclass>> {
+        + name: str
+        + type: ParamType (int|float|bool|str|enum|list)
+        + default: Any
+        + min: float | None
+        + max: float | None
+        + step: float | None
+        + choices: list | None
+        + unavailable_choices: tuple  ' (e.g. cuda w/o CUDA)
+        + group: str
+        + label: str
+        + help: str
+        + advanced: bool
+        --
+        + available_choices: tuple  ' choices minus unavailable_choices
+        + coerce(value) -> Any  ' rejects a value in unavailable_choices
+        + validate(value) -> list[str]
+        + to_dict() -> dict
+    }
+
+    class AlgorithmSpec <<dataclass>> {
+        + name: str
+        + aliases: list[str]
+        + family: str
+        + hyperparameters: list[ParamSpec]
+        + capabilities: dict
+        + coevolution_optimizer: bool
+        + required_extras: list[str]
+        + supported_budget_modes: list[str]
+        + supported_aggregations: list[str]
+        --
+        + {static} canonical_name(name) -> str
+    }
+
+    class EnvironmentSpec <<dataclass>> {
+        + name: str
+        + env_config: list[ParamSpec]
+        + teams: list[TeamSpec]
+        + api: str
+        + continuous_default: bool
+        + tags: set[str]
+        + required_extras: list[str]
+    }
+
+    class TeamSpec <<dataclass>> {
+        + name: str
+        + agent_prefixes: list[str]
+    }
+
+    class ValidationReport <<dataclass>> {
+        + ok: bool
+        + errors: list[ValidationIssue]
+        + warnings: list[ValidationIssue]
+    }
+
+    class Catalog <<facade>> {
+        + list_algorithms() -> list[AlgorithmSpec]
+        + get_algorithm(name) -> AlgorithmSpec
+        + register_algorithm(name, *, trainer, side_state=None, ...) -> None
+        + list_environments() -> list[EnvironmentSpec]
+        + get_environment(name) -> EnvironmentSpec
+        + get_coevolution_options() -> dict
+        + compatible_algorithms(env, algos) -> dict
+        + to_json() -> dict
+    }
+
+    class "_AlgorithmDefinition <<dataclass, frozen>>" as AlgorithmDefinition {
+        + name / label / family: str
+        + trainer_module / trainer_class: str  ' dotted "module:QualName"
+        + capabilities: dict
+        + aliases / required_modules / required_extras: tuple
+        + coevolution_optimizer: str | None
+        + side_state: str | None  ' dotted SideState binding
+    }
+
+    class "algorithms <<module>>" as AlgorithmsModule {
+        ' Open, mutable algorithm table (insertion-ordered), seeded from the
+        ' built-ins then extended by register_algorithm / entry-point plugins.
+        - _REGISTRY: dict[str, _AlgorithmDefinition]
+        + register_algorithm(name, *, label, family, trainer, capabilities,\n            aliases=(), coevolution_optimizer=None, side_state=None, ...) -> None
+        + iter_trainer_bindings() -> list[(name, module, class)]
+        - _discover_entry_point_plugins()  ' groups: deap_pettingzoo.algorithms /\n            .coevolution_sides; broken plugin -> RuntimeWarning
+        - _register_builtins()  ' seed + discover (load-once)
+    }
+    AlgorithmsModule *-- AlgorithmDefinition
+    AlgorithmsModule ..> CoevSidesModule : register_algorithm(side_state=)\n forwards register_side_state
+
+    class availability <<module>> {
+        + module_available(extra_name) -> bool
+    }
+}
+
+package "deap_pettingzoo.service (v0.2+)" #FFF8F0 {
+    class ExperimentSpecModel <<pydantic>> {
+        + env_name: str
+        + algorithms: list[str]
+        + hyperparameters: dict
+        + budget: BudgetSpecModel
+        + fitness: FitnessSettingsModel
+        + recording: RecordingSettingsModel
+        + coevolution: CoevolutionSettingsModel | None
+        + parallelism: ParallelismSettingsModel
+        + raw_config: str | None
+        + num_seeds: int
+        + label: str
+        --
+        + to_dataclass() -> ExperimentSpec
+    }
+
+    class SubmitResponse <<pydantic>> {
+        + id: str
+        + status: str
+        + position: int
+    }
+
+    class ExperimentRecord <<pydantic>> {
+        + id: str
+        + label: str
+        + status: str
+        + created_at: float
+        + started_at: float | None
+        + finished_at: float | None
+        + run_dirs: list[str] | None
+        + error: str | None
+        + origin: str = "ui"
+    }
+
+    class ProgressSnapshot <<pydantic>> {
+        + run_index: int
+        + total_runs: int
+        + algo: str
+        + seed: int
+        + unit: str
+        + current: int
+        + total: int
+        + best_fitness: float | None
+        + mean_fitness: float | None
+        + wall_time_s: float
+    }
+
+    class InstallRequest <<pydantic>> {
+        + manager: str  ' pip | git
+        + action: str   ' install | uninstall | clone
+        + args: list[str]
+    }
+
+    class ScriptSubmitModel <<pydantic>> {
+        + script: str
+        + label: str
+        + entry: str = "script"
+    }
+
+    class install_jobs <<module>> {
+        + build_command(manager, action, args) -> argv  ' allowlist + reject metachars
+        + start_install(manager, action, args) -> job_id  ' detached subprocess
+        + get_status(job_id, offset, limit, lines) -> dict  ' read_tail(install.log)
+        + InstallValidationError
+    }
+
+    class script_validate <<module>> {
+        + validate_script_source(src) -> {ok, issues}  ' ast.parse + structure
+    }
+
+    class advanced <<module>> {
+        + advanced_enabled() -> bool  ' DEAP_ENABLE_ADVANCED (default True)
+    }
+
+    class Dispatcher {
+        - _running_proc: subprocess.Process | None
+        - _running_exp_id: str | None
+        - _worker_limit: int = 1
+        --
+        + start()  ' crash recovery: db.requeue_interrupted(), not set-failed
+        + cancel(experiment_id)  ' DB decides eligibility; only\n  ' kills if _running_exp_id == experiment_id (proc-identity check —\n  ' _running_proc/_running_exp_id are set together by _run_one and never\n  ' written by cancel(), closing a kill-the-wrong-process race)
+        + shutdown()
+        .. _run_one branches on spec "kind" ..
+        ' kind=="script": Popen([python, user_script.py], cwd=exp_dir)
+        '   then synthesise _result.json (rglob manifest.json)
+        ' spawn kwargs: start_new_session=True (POSIX) /
+        '   CREATE_NEW_PROCESS_GROUP (Windows);
+        ' proc.wait() wrapped in asyncio.wait_for(timeout);
+        '   _compute_timeout_seconds(spec) derives the timeout from budget,
+        '   clamped to DEAP_EXPERIMENT_TIMEOUT_{FLOOR,CEILING,PER_UNIT}_S
+        '   (env values parsed defensively via _env_float — bad/blank knobs
+        '   fall back to the default instead of failing every experiment)
+        ' _terminate_group(proc) / _wait_or_kill(proc) — kill the whole tree
+        '   (taskkill /T on Windows, os.killpg on POSIX), used by cancel/
+        '   timeout/shutdown alike
+    }
+
+    class Runner <<subprocess>> {
+        + run_experiment(spec_file, experiment_dir) -> int
+        + ProgressWriter (callback -> _progress.json)
+    }
+
+    class FastAPIApp <<FastAPI>> {
+        + GET /health  ' incl. advanced_enabled
+        + GET /catalog
+        + POST /experiments
+        + POST /experiments/validate
+        + POST /env/install  ' gated
+        + GET /env/install/{job_id}  ' gated
+        + POST /experiments/script  ' gated, kind="script"
+        + POST /experiments/script/validate  ' gated
+        + GET /experiments/{id}
+        + GET /experiments/{id}/progress
+        + GET /experiments/{id}/stdout
+        + GET /logs
+        + GET /experiments/{id}/export
+        + GET /experiments/{id}/spec
+        + DELETE /experiments/{id}
+        ' 404 unknown id; 409 if status=="running" (cancel first)
+        + POST /experiments/{id}/cancel
+        ' 404 unknown id; 409 if already terminal
+        + POST /experiments/import
+        .. one exception_handler(Exception) -> {"detail": "..."} ..
+        ' A single JSON error envelope for every unhandled 500
+        + GET /runs/export
+        + GET /queue
+        + POST /queue/pause
+        + POST /queue/resume
+    }
+
+    class db <<module>> {
+        + create_tables()
+        + insert_experiment(spec)
+        + list_experiments(status, limit, offset)
+        + dequeue_next() -> experiment | None
+        ' One UPDATE ... RETURNING atomically claims
+        '   queued -> running (+started_at); no separate set_running step
+        + set_pid(id, pid)  ' attaches the pid once the subprocess is spawned
+        + set_running / set_completed / set_failed / set_cancelled
+        ' set_completed/set_failed/set_cancelled all gate on
+        '   "status NOT IN (completed,failed,cancelled)" — once a row is
+        '   terminal, none of them can overwrite it.
+        + requeue_interrupted()
+        ' Crash recovery re-queues a stale 'running'
+        '   row instead of failing it;
+        + restore_timestamps(id, created_at, started_at, finished_at)
+        ' Import restore overwrites timestamps with archived values
+        + update_progress(id, progress_json)
+        + get_queue_state()
+    }
+
+    class logging_config <<module>> {
+        + configure_logging(verbose, log_level, log_format, log_file) -> dict
+        + build_dict_config(level, fmt, log_file) -> dict
+        + resolve_level / resolve_format / default_log_dir
+        + JsonFormatter
+        .. env: DEAP_LOG_LEVEL / DEAP_LOG_FORMAT / DEAP_LOG_DIR ..
+        ' WARNING (default) -> INFO (--verbose) -> DEBUG (-vv)
+        ' captureWarnings(True): warnings.warn -> py.warnings logger
+    }
+
+    class export_import <<module>> {
+        + build_export_manifest() -> dict
+        + create_run_export_zip(run_dir, flags) -> bytes
+        + create_experiment_export_zip_generator(...) -> Generator
+        + archive_run_dir(run_dir, remove_source) -> Path
+        + archive_runs_under(root, remove_source) -> List[Path]
+        + validate_import_zip(zip, root) -> ImportValidationResult
+        + extract_import_zip(zip, root) -> list
+        + restore_experiment_to_db(json, dirs, db) -> str
+        ' Restores the archived status (completed/failed/cancelled)
+        '   + timestamps/error, not always 'completed'; queued/running ->
+        '   failed (the original process no longer exists)
+        ' archive_run_dir: on-disk import-ready ZIP of ONE run
+        '   (ALL artifacts incl. checkpoints/videos), optional
+        '   source removal - post-run HPC compression
+    }
+}
+
+package "deap_pettingzoo.ui (components v0.2+)" #F5FFF5 {
+    class ApiClient {
+        - _client: httpx.Client
+        - _base_url: str
+        --
+        + get_catalog() -> dict
+        + get_algorithms() -> list
+        + get_environment(name) -> dict
+        + get_compatibility(env, algos) -> dict
+        + validate(spec) -> ValidationReportModel
+        + submit(spec) -> SubmitResponse
+        + list_experiments() -> list[ExperimentRecord]
+        + get_experiment(id) -> ExperimentRecord
+        + get_progress(id) -> ProgressSnapshot
+        + get_stdout(id, offset, limit) -> dict
+        + get_experiment_spec(id) -> dict
+        + build_experiment_export_url(id, flags) -> str
+        + build_run_export_url(dirs, flags) -> str
+        + import_experiments(zip, overwrite) -> dict
+        + get_queue() -> QueueState
+        + pause_queue() / resume_queue()
+        + cancel_experiment(id) / delete_experiment(id)
+        + get_health() -> dict  ' advanced_enabled
+        + start_install(manager, action, args) / get_install(job_id)
+        + validate_script(src) / submit_script(src, label)
+    }
+
+    class param_widgets <<module>> {
+        + coerce_param(value, spec) -> Any
+        + render_param(spec, key) -> value  (thin Streamlit wrapper)
+    }
+
+    class forms <<module>> {
+        + build_env_form(catalog) -> (values, touched)
+        + build_algo_form(catalog, env) -> (values, touched)
+        + build_fitness_form(env_spec) -> (values, touched)
+    }
+
+    class validation_view <<module>> {
+        + group_issues_by_tab(report) -> dict
+        + render_validation_report(report)
+    }
+
+    class spec_utils <<module>> {
+        + spec_to_form_defaults(spec) -> dict
+        + extract_loaded_spec(setup_config) -> dict | None
+    }
+}
+
+' Cross-package relationships (v0.2+)
+Catalog --> AlgorithmSpec : contains
+Catalog --> EnvironmentSpec : contains
+ExperimentSpecModel ..> ExperimentSpec : to_dataclass()
+FastAPIApp --> Catalog : serves as JSON
+FastAPIApp --> Dispatcher : lifespan manages
+FastAPIApp --> db : async I/O
+Dispatcher --> Runner : Popen subprocess
+Runner --> "baselines.Trainer" : train(progress_callback)
+FastAPIApp ..> logging_config : configure_logging() + GET /logs tails service.log
+Runner ..> logging_config : configure_logging() (console only)
+FastAPIApp ..> advanced : _require_advanced() gate (403)
+FastAPIApp ..> install_jobs : POST /env/install -> start_install
+FastAPIApp ..> script_validate : POST /experiments/script[/validate]
+Dispatcher ..> ScriptSubmitModel : runs kind=="script" spec as python user_script.py
+ApiClient --> FastAPIApp : HTTP (FASTAPI_URL)
+"Setup Page" ..> ApiClient : uses
+"Queue Page" ..> ApiClient : uses
+"Browse Page" ..> ApiClient : uses (export/import/re-run)
+"Setup Page" ..> spec_utils : uses (re-run pre-populate)
+AlgorithmSpec --> ParamSpec : hyperparameters
+EnvironmentSpec --> TeamSpec : teams
+
+policies ..> RunRecord : "reads .manifest"
+policies ..> PolicyCheckpointEntry : parses
+checkpoints ..> RunManifest : "writes .artifacts['policy']"
+data ..> RunRecord : loads
+data ..> Experiment : builds
+config ..> UISettings : returns
+_launcher ..> config : "DEAP_RESULTS_ROOT env"
+
+@enduml

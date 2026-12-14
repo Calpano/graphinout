@@ -1,0 +1,38 @@
+# rubaismail-colors-lamp-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. rubaismail-colors-lamp-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/rubaismail/colors-lamp/blob/0f502aaaaffc5f1cd59eb27be7538e415d3e4dcc/docs/uml/class.puml
+..raw uri.. https://raw.githubusercontent.com/rubaismail/colors-lamp/0f502aaaaffc5f1cd59eb27be7538e415d3e4dcc/docs/uml/class.puml
+..local path.. test-data/rubaismail-colors-lamp-class.puml
+..diagram type.. uml:class
+..from repository.. rubaismail/colors-lamp
+..path in repository.. docs/uml/class.puml
+..commit.. 0f502aaaaffc5f1cd59eb27be7538e415d3e4dcc
+..license.. MIT
+..copyright holder.. Ruba
+..repository owner.. rubaismail
+..retrieved.. 2026-12-14
+..sha256.. 16c41f0a89b85de555029e8c27651e9f2968f97b554311f17cbf520db562161e
+..size bytes.. 2331
+..uses feature.. cardinalities
+..uses feature.. dotted-names
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+rubaismail/colors-lamp ..has type.. Source Repository
+..uri.. https://github.com/rubaismail/colors-lamp
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

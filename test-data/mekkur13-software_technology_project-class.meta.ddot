@@ -1,0 +1,38 @@
+# mekkur13-software_technology_project-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. mekkur13-software_technology_project-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/mekkUr13/Software_Technology_Project/blob/3ab4d4a0588531dc7ea1e90771b276d6b753e808/uml/class.pu
+..raw uri.. https://raw.githubusercontent.com/mekkUr13/Software_Technology_Project/3ab4d4a0588531dc7ea1e90771b276d6b753e808/uml/class.pu
+..local path.. test-data/mekkur13-software_technology_project-class.puml
+..diagram type.. uml:class
+..from repository.. mekkUr13/Software_Technology_Project
+..path in repository.. uml/class.pu
+..commit.. 3ab4d4a0588531dc7ea1e90771b276d6b753e808
+..license.. MIT
+..copyright holder.. MekkDonalds
+..repository owner.. mekkUr13
+..retrieved.. 2026-12-14
+..sha256.. b13d8fc19bb7640e08e7fd121b820dcd2d9b4c73616ec70edbae687ff9547aa4
+..size bytes.. 15696
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. structs
+
+mekkUr13/Software_Technology_Project ..has type.. Source Repository
+..uri.. https://github.com/mekkUr13/Software_Technology_Project
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

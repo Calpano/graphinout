@@ -1,0 +1,474 @@
+@startuml Class_Diagram_Domain_UA
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+title Система Моніторингу та Відстеження Нагород - Діаграма Класів Домену (реалізація після епіків 6 і 7)
+
+' Сутності JPA пакета ua.edu.chnu.awards; класи з позначкою <<table>> існують лише як таблиці (без сутності JPA)
+
+package "user" <<Rectangle>> {
+
+    class User {
+        -id: Long
+        -emailAddress: String
+        -firstName: String
+        -lastName: String
+        -passwordHash: String
+        -accountStatus: AccountStatus
+        -organization: Organization
+        -lastLoginAt: Instant
+        -createdAt: Instant
+        -updatedAt: Instant
+        -version: Long
+        +isActive(): boolean
+    }
+
+    enum AccountStatus {
+        PENDING
+        ACTIVE
+        INACTIVE
+        SUSPENDED
+        RETIRED
+        MEMORIAL
+        DELETED
+    }
+
+    class UserRole {
+        -id: Long
+        -user: User
+        -roleType: RoleType
+        -organization: Organization
+        -validFrom: LocalDate
+        -validTo: LocalDate
+        -createdAt: Instant
+        -createdBy: User
+        +isCurrentOn(day: LocalDate): boolean
+        +hasEndedBy(day: LocalDate): boolean
+    }
+
+    enum RoleType {
+        EMPLOYEE
+        FACULTY_SECRETARY
+        DEAN
+        RECTOR_SECRETARY
+        RECTOR
+        SYSTEM_ADMIN
+        GDPR_OFFICER
+    }
+
+    class Organization {
+        -id: Long
+        -name: String
+        -nameUk: String
+        -code: String
+        -orgType: OrganizationType
+        -parent: Organization
+        -depth: int
+        -reviewWorkingDays: Integer
+        -active: boolean
+        +enclosingFaculty(): Organization
+    }
+
+    enum OrganizationType {
+        UNIVERSITY
+        COLLEGE
+        FACULTY
+        SPECIALITY
+        DEPARTMENT
+    }
+}
+
+package "delegation" <<Rectangle>> {
+
+    class RoleDelegation {
+        -id: Long
+        -delegator: User
+        -delegate: User
+        -roleType: RoleType
+        -organization: Organization
+        -validFrom: LocalDate
+        -validTo: LocalDate
+        -reason: String
+        -revokedAt: Instant
+        -revokedBy: User
+        +stateOn(day: LocalDate): DelegationState
+        +isCurrentOn(day: LocalDate): boolean
+    }
+
+    enum DelegationState {
+        ACTIVE
+        UPCOMING
+        EXPIRED
+        REVOKED
+    }
+}
+
+package "award" <<Rectangle>> {
+
+    class Award {
+        -id: Long
+        -owner: User
+        -organization: Organization
+        -recipientOrganizationId: Long
+        -category: AwardCategory
+        -title: String
+        -titleUk: String
+        -description: String
+        -descriptionUk: String
+        -awardingOrganization: String
+        -awardDate: LocalDate
+        -status: AwardStatus
+        -verificationBadge: boolean
+        -visibility: AwardVisibility
+        -source: AwardSource
+        -documentCheck: DocumentCheckStatus
+        -documentConfidence: BigDecimal
+        -impactScore: Integer
+        -externalUrl: String
+        -createdAt: Instant
+        -updatedAt: Instant
+        -version: Long
+        +isDraft(): boolean
+    }
+
+    enum AwardStatus {
+        DRAFT
+        PENDING
+        APPROVED
+        REJECTED
+        ARCHIVED
+    }
+
+    class AwardCategory {
+        -id: Long
+        -name: String
+        -nameUk: String
+        -description: String
+        -level: RecognitionLevel
+        -parent: AwardCategory
+        -sortOrder: int
+        -active: boolean
+        -system: boolean
+    }
+
+    enum RecognitionLevel {
+        SPECIALITY (FACULTY_SECRETARY, 10)
+        DEPARTMENT (FACULTY_SECRETARY, 20)
+        COLLEGE (FACULTY_SECRETARY, 30)
+        FACULTY (FACULTY_SECRETARY, 40)
+        UNIVERSITY (FACULTY_SECRETARY, 50)
+        LOCAL (FACULTY_SECRETARY, 60)
+        REGIONAL (FACULTY_SECRETARY, 70)
+        NATIONAL (RECTOR_SECRETARY, 80)
+        INTERNATIONAL (RECTOR_SECRETARY, 100)
+        --
+        +minimumApproval(): ApprovalLevel
+        +baseScore(): int
+    }
+
+    class AwardVersion <<immutable>> {
+        -id: Long
+        -awardId: Long
+        -number: long
+        -action: VersionAction
+        -actor: User
+        -snapshot: AwardSnapshot
+        -changedFields: String[]
+        -createdAt: Instant
+    }
+
+    enum VersionAction {
+        BASELINE
+        CREATED
+        UPDATED
+        SUBMITTED
+        DECIDED
+        CORRECTED
+    }
+
+    enum AwardVisibility {
+        PRIVATE
+        UNIVERSITY
+        PUBLIC
+    }
+
+    class AwardSnapshot <<record>> {
+        title, titleUk, description, descriptionUk
+        awardingOrganization, awardDate, categoryId
+        status, impactScore, verificationBadge
+        externalUrl, organizationId
+    }
+
+    class AwardRequest {
+        -id: Long
+        -award: Award
+        -submitter: User
+        -currentReviewer: User
+        -status: RequestStatus
+        -currentLevel: ApprovalLevel
+        -submittedAt: Instant
+        -deadline: Instant
+        -overdueNoticedAt: Instant
+        -overdueNoticedLevel: ApprovalLevel
+        -completedAt: Instant
+        -rejectionReason: String
+        -version: Long
+    }
+
+    enum RequestStatus {
+        SUBMITTED
+        IN_REVIEW
+        ESCALATED
+        APPROVED
+        REJECTED
+        RETURNED
+        EXPIRED
+        WITHDRAWN
+    }
+
+    enum ApprovalLevel {
+        FACULTY_SECRETARY
+        DEAN
+        RECTOR_SECRETARY
+        RECTOR
+    }
+
+    class ReviewDecision <<immutable>> {
+        -id: Long
+        -requestId: Long
+        -reviewer: User
+        -decision: ReviewDecisionType
+        -level: ApprovalLevel
+        -comments: String
+        -delegator: User
+        -decidedAt: Instant
+    }
+
+    class ReviewTemplate {
+        -id: Long
+        -decision: ReviewDecisionType
+        -titleUk: String
+        -titleEn: String
+        -bodyUk: String
+        -bodyEn: String
+        -sortOrder: int
+        -active: boolean
+    }
+
+    enum ReviewDecisionType {
+        APPROVED
+        REJECTED
+        ESCALATED
+        RETURNED
+    }
+}
+
+package "document" <<Rectangle>> {
+
+    class Document {
+        -id: Long
+        -award: Award
+        -fileName: String
+        -format: DocumentFormat
+        -mimeType: String
+        -size: long
+        -storageBucket: String
+        -storageKey: String
+        -checksum: String
+        -type: DocumentType
+        -description: String
+        -shownToColleagues: boolean
+        -uploadedAt: Instant
+        -uploadedBy: User
+        -processingStatus: DocumentProcessingStatus
+        -processedAt: Instant
+        -confidenceScore: BigDecimal
+        -parsedMetadata: Map<String, Object>
+        +verify(): void
+        +startReading(metadata): void
+        +finishReading(status, confidence, metadata): void
+    }
+
+    enum DocumentProcessingStatus {
+        PENDING
+        PROCESSING
+        COMPLETED
+        MANUAL_REVIEW
+        FAILED
+        SKIPPED
+        VERIFIED
+    }
+
+    enum DocumentFormat {
+        PDF
+        JPEG
+        PNG
+        WEBP
+    }
+
+    enum DocumentType {
+        CERTIFICATE
+        DIPLOMA
+        SUPPORTING_DOCUMENT
+        PHOTO
+    }
+
+    note bottom of Document
+        Лише метадані; файл — це об'єкт у MinIO
+        (awards/<award>/<UUID>). Ще не відображено: request_id.
+        Читання OCR (епік 3) — у parsedMetadata; позначки рецензентів
+        (ocr_field_reviews), голоси за псевдоніми (ocr_alias_votes),
+        пороги й підгонки моделі дублікатів пишуться через JDBC
+        і сутностей JPA не мають. Award.documentCheckModel
+        (V061) так само записується лише через JDBC.
+    end note
+}
+
+package "audit" <<Rectangle>> {
+
+    class AuditLog {
+        -id: Long
+        -userId: Long
+        -actionType: String
+        -entityType: String
+        -entityId: Long
+        -previous: Map
+        -details: Map
+        -ipAddress: InetAddress
+        -userAgent: String
+        -correlationId: UUID
+        -createdAt: Instant
+    }
+}
+
+package "notification" <<Rectangle>> {
+
+    class Notification {
+        -id: Long
+        -userId: Long
+        -type: NotificationType
+        -channel: NotificationChannel
+        -payload: Map
+        -dedupeKey: String
+        -read: boolean
+        -referenceType: String
+        -referenceId: Long
+        -sentAt: Instant
+        -readAt: Instant
+        -expiresAt: Instant
+        -deliveryStatus: DeliveryStatus
+        -deliveredAt: Instant
+    }
+
+    class NotificationPreference {
+        -id: Long
+        -userId: Long
+        -type: NotificationType
+        -emailEnabled: boolean
+        -inAppEnabled: boolean
+    }
+
+    enum NotificationType {
+        AWARD_APPROVED
+        AWARD_REJECTED
+        AWARD_RETURNED
+        AWARD_ESCALATED
+        AWARD_CORRECTED
+        REVIEW_OVERDUE
+        REVIEW_TAKEN_OVER
+        ROLE_ASSIGNED
+        ROLE_REVOKED
+        DELEGATION_CREATED
+        DELEGATION_REVOKED
+    }
+
+    enum NotificationChannel {
+        IN_APP
+        EMAIL
+    }
+
+    enum DeliveryStatus {
+        SENDING
+        SENT
+        FAILED
+    }
+}
+
+package "gdpr (лише таблиці, читаються й пишуться через JDBC)" <<Rectangle>> {
+
+    class ConsentRecord <<table>> {
+        -userId: Long
+        -consentType: String
+        -consentVersion: String
+        -granted: boolean
+    }
+
+    class LegalHold <<table>> {
+        -userId: Long
+        -placedBy: Long
+        -liftedBy: Long
+        -reason: String
+    }
+
+    class ErasureRequest <<table>> {
+        -userId: Long
+        -status: String
+        -origin: String
+        -scheduledFor: Instant
+    }
+
+    class RetentionRun <<table>> {
+        -status: String
+        -results: Map
+    }
+}
+
+' Зв'язки
+User "*" --> "1" Organization : належить до
+User --> AccountStatus
+User "1" <-- "*" UserRole : має
+UserRole --> RoleType
+UserRole "*" --> "1" Organization : в області
+Organization "0..1" <-- "*" Organization : батьківська
+Organization --> OrganizationType
+RoleDelegation "*" --> "2" User : делегант, делегат
+RoleDelegation "*" --> "1" Organization : в області
+RoleDelegation --> DelegationState
+
+Award "*" --> "1" User : власник
+Award "*" --> "1" Organization : подано в
+Award "*" --> "0..1" AwardCategory : категорія
+Award --> AwardStatus
+Award --> AwardVisibility
+Award "*" --> "0..1" Organization : отримує
+AwardCategory --> RecognitionLevel
+AwardCategory "0..1" <-- "*" AwardCategory : батьківська
+RecognitionLevel --> ApprovalLevel : мінімальне затвердження
+Award "1" <-- "*" AwardVersion : версії
+AwardVersion --> VersionAction
+AwardVersion *-- AwardSnapshot
+Award "1" <-- "0..1" AwardRequest : запит
+AwardRequest --> RequestStatus
+AwardRequest --> ApprovalLevel : поточний рівень
+AwardRequest "1" <-- "*" ReviewDecision : рішення
+ReviewDecision --> ReviewDecisionType
+ReviewDecision "*" --> "1" User : рецензент
+ReviewDecision "*" --> "0..1" User : делегант
+AwardRequest "*" --> "0..1" User : поточний рецензент
+
+Award "1" <-- "*" Document : докази
+Document "*" --> "1" User : завантажив
+Document --> DocumentFormat
+Document --> DocumentType
+ConsentRecord ..> User
+LegalHold ..> User : обліковий запис, посадовці
+ErasureRequest ..> User
+Notification "*" --> "1" User : одержувач
+Notification --> NotificationType
+Notification --> NotificationChannel
+Notification --> DeliveryStatus
+NotificationPreference "*" --> "1" User : обирає
+NotificationPreference --> NotificationType
+
+@enduml

@@ -1,0 +1,38 @@
+# jakoubs-javi-pkg_chess_ai.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. jakoubs-javi-pkg_chess_ai
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Jakoubs/javi/blob/dc4ce66fb7efadf05c65fbe0b263640168926d89/diagrams/generated/pkg_chess_ai.puml
+..raw uri.. https://raw.githubusercontent.com/Jakoubs/javi/dc4ce66fb7efadf05c65fbe0b263640168926d89/diagrams/generated/pkg_chess_ai.puml
+..local path.. test-data/jakoubs-javi-pkg_chess_ai.puml
+..diagram type.. uml:class
+..from repository.. Jakoubs/javi
+..path in repository.. diagrams/generated/pkg_chess_ai.puml
+..commit.. dc4ce66fb7efadf05c65fbe0b263640168926d89
+..license.. MIT
+..copyright holder.. Jakobus
+..repository owner.. Jakoubs
+..retrieved.. 2026-12-14
+..sha256.. a21828667861c110a857d0f22e9f1098dd5d1ee542fc71fb2f2a811a467948f6
+..size bytes.. 1888
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. hide-show
+..uses feature.. interfaces
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. objects
+..uses feature.. packages
+..uses feature.. skinparam
+
+Jakoubs/javi ..has type.. Source Repository
+..uri.. https://github.com/Jakoubs/javi
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

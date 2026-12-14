@@ -1,0 +1,41 @@
+# miguelanbm-taller1p2-sgb-diagrama_clases.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. miguelanbm-taller1p2-sgb-diagrama_clases
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/MiguelAnBM/Taller1P2-SGB-/blob/803f1bb5c851c4ed6850dfc381d3a632277c4c03/docs/Diagrama_Clases.puml
+..raw uri.. https://raw.githubusercontent.com/MiguelAnBM/Taller1P2-SGB-/803f1bb5c851c4ed6850dfc381d3a632277c4c03/docs/Diagrama_Clases.puml
+..local path.. test-data/miguelanbm-taller1p2-sgb-diagrama_clases.puml
+..diagram type.. uml:class
+..from repository.. MiguelAnBM/Taller1P2-SGB-
+..path in repository.. docs/Diagrama_Clases.puml
+..commit.. 803f1bb5c851c4ed6850dfc381d3a632277c4c03
+..license.. MIT
+..copyright holder.. Antomaker
+..repository owner.. MiguelAnBM
+..retrieved.. 2026-12-14
+..sha256.. 45dc7656119d936835a165b5b7eb917cbe1891a9fe285fb5000a0c0a6933f005
+..size bytes.. 8500
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+
+MiguelAnBM/Taller1P2-SGB- ..has type.. Source Repository
+..uri.. https://github.com/MiguelAnBM/Taller1P2-SGB-
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

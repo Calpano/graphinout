@@ -1,0 +1,33 @@
+# slott56-unlearning-sql-database.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. slott56-unlearning-sql-database
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/slott56/unlearning-sql/blob/fd6963f6d39c5a5773bce0be90d13f61182b7def/docs/database.uml
+..raw uri.. https://raw.githubusercontent.com/slott56/unlearning-sql/fd6963f6d39c5a5773bce0be90d13f61182b7def/docs/database.uml
+..local path.. test-data/slott56-unlearning-sql-database.puml
+..diagram type.. uml:class
+..from repository.. slott56/unlearning-sql
+..path in repository.. docs/database.uml
+..commit.. fd6963f6d39c5a5773bce0be90d13f61182b7def
+..license.. MIT
+..copyright holder.. S.Lott
+..repository owner.. slott56
+..retrieved.. 2026-12-14
+..sha256.. 40e0a614b8bf40ed7090d2d7690e957f2657fa548283f62644800017c1565c11
+..size bytes.. 626
+..uses feature.. association-class
+..uses feature.. cardinalities
+..uses feature.. hide-show
+..uses feature.. members
+
+slott56/unlearning-sql ..has type.. Source Repository
+..uri.. https://github.com/slott56/unlearning-sql
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

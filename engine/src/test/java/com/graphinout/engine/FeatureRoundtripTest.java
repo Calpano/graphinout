@@ -108,10 +108,15 @@ class FeatureRoundtripTest {
             // plantuml-class-diagram — a relationship's colon text is its *relation* (the DDot predicate / CJ edge
             // type), so PlantUML edges have no label channel separate from the type: a CJ edge label round-trips as a
             // typed edge, not as a label. Hence edge-labels is partial (text survives, reclassified as the type).
+            // A package is a node holding a graph of its content (a relationship can point at a package), so
+            // nested-graphs-in-nodes is full; a CJ graph in a graph is written as a package too and so comes back as
+            // a node holding that graph: nested-graphs-in-graphs is partial (the nesting survives, one level deeper).
+            // An association class `(A, B) .. C` is the one three-ended relation: hyperedges is partial.
             new Claims("plantuml", of(
                     "nodes", "undirected-edges", "directed-edges", "mixed-directionality-edges",
-                    "multiple-graphs-per-document", "nested-graphs-in-graphs", "node-labels",
-                    "attributes-on-nodes", "typed-edges"), of("attributes-on-edges", "edge-labels")),
+                    "multiple-graphs-per-document", "nested-graphs-in-nodes", "node-labels",
+                    "attributes-on-nodes", "typed-edges"),
+                    of("attributes-on-edges", "edge-labels", "nested-graphs-in-graphs", "hyperedges")),
             // mermaid-flowchart
             new Claims("mermaid", of(
                     "nodes", "undirected-edges", "directed-edges", "mixed-directionality-edges",

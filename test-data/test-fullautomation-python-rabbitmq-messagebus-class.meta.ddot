@@ -1,0 +1,41 @@
+# test-fullautomation-python-rabbitmq-messagebus-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. test-fullautomation-python-rabbitmq-messagebus-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/test-fullautomation/python-rabbitmq-messagebus/blob/de9f717d5fdfba7ccbb95323ab9e95bc4e616b72/docs/diagrams/class.puml
+..raw uri.. https://raw.githubusercontent.com/test-fullautomation/python-rabbitmq-messagebus/de9f717d5fdfba7ccbb95323ab9e95bc4e616b72/docs/diagrams/class.puml
+..local path.. test-data/test-fullautomation-python-rabbitmq-messagebus-class.puml
+..diagram type.. uml:class
+..from repository.. test-fullautomation/python-rabbitmq-messagebus
+..path in repository.. docs/diagrams/class.puml
+..commit.. de9f717d5fdfba7ccbb95323ab9e95bc4e616b72
+..license.. Apache-2.0
+..repository owner.. test-fullautomation
+..retrieved.. 2026-12-14
+..sha256.. d8e4a9074e807a23471dcc1bf5826f21b81ab31c8813b22a3dd0fcca4415386a
+..size bytes.. 9911
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+test-fullautomation/python-rabbitmq-messagebus ..has type.. Source Repository
+..uri.. https://github.com/test-fullautomation/python-rabbitmq-messagebus
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

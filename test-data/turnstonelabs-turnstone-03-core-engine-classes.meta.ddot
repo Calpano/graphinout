@@ -1,0 +1,39 @@
+# turnstonelabs-turnstone-03-core-engine-classes.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. turnstonelabs-turnstone-03-core-engine-classes
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/turnstonelabs/turnstone/blob/824c00d4269eb8989a55d24e006fcadfd9077705/docs/diagrams/03-core-engine-classes.puml
+..raw uri.. https://raw.githubusercontent.com/turnstonelabs/turnstone/824c00d4269eb8989a55d24e006fcadfd9077705/docs/diagrams/03-core-engine-classes.puml
+..local path.. test-data/turnstonelabs-turnstone-03-core-engine-classes.puml
+..diagram type.. uml:class
+..from repository.. turnstonelabs/turnstone
+..path in repository.. docs/diagrams/03-core-engine-classes.puml
+..commit.. 824c00d4269eb8989a55d24e006fcadfd9077705
+..license.. Apache-2.0
+..repository owner.. turnstonelabs
+..retrieved.. 2026-12-14
+..sha256.. 45303de8054c266e41e977c5cf68c62701d9414d0ce22b12fb40c400a07bed55
+..size bytes.. 14901
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+turnstonelabs/turnstone ..has type.. Source Repository
+..uri.. https://github.com/turnstonelabs/turnstone
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html

@@ -1,0 +1,38 @@
+# khalilghimaji-projet-web-mobile-gl4-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. khalilghimaji-projet-web-mobile-gl4-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/khalilghimaji/Projet-Web-Mobile-GL4/blob/3685e40782d270e782aa4a2254117d290381c9e2/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/khalilghimaji/Projet-Web-Mobile-GL4/3685e40782d270e782aa4a2254117d290381c9e2/class-diagram.puml
+..local path.. test-data/khalilghimaji-projet-web-mobile-gl4-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. khalilghimaji/Projet-Web-Mobile-GL4
+..path in repository.. class-diagram.puml
+..commit.. 3685e40782d270e782aa4a2254117d290381c9e2
+..license.. MIT
+..copyright holder.. Dhouibi Mohamed Aziz
+..repository owner.. khalilghimaji
+..retrieved.. 2026-12-14
+..sha256.. b8e1131221459fb2c9085c2b1b801d49dd58ffdeb78d8a67ad1a747fcc92b21f
+..size bytes.. 2985
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. preprocessor
+..uses feature.. stereotypes
+
+khalilghimaji/Projet-Web-Mobile-GL4 ..has type.. Source Repository
+..uri.. https://github.com/khalilghimaji/Projet-Web-Mobile-GL4
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

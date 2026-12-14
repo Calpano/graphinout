@@ -1,0 +1,38 @@
+# pocokhc-simple_distributed_rl-class_runner.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. pocokhc-simple_distributed_rl-class_runner
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/pocokhc/simple_distributed_rl/blob/b9291ae9bb9b7374e9a961a31eee6792b11c1efb/diagrams/class_runner.pu
+..raw uri.. https://raw.githubusercontent.com/pocokhc/simple_distributed_rl/b9291ae9bb9b7374e9a961a31eee6792b11c1efb/diagrams/class_runner.pu
+..local path.. test-data/pocokhc-simple_distributed_rl-class_runner.puml
+..diagram type.. uml:class
+..from repository.. pocokhc/simple_distributed_rl
+..path in repository.. diagrams/class_runner.pu
+..commit.. b9291ae9bb9b7374e9a961a31eee6792b11c1efb
+..license.. MIT
+..copyright holder.. poco_cpp
+..repository owner.. pocokhc
+..retrieved.. 2026-12-14
+..sha256.. 529eab9a46b93c424e019e8fd3bc7404d1e970067f6797b68343ff0f45402e58
+..size bytes.. 1308
+..uses feature.. abstract-classes
+..uses feature.. circles
+..uses feature.. comments
+..uses feature.. dotted-names
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. notes
+..uses feature.. packages
+
+pocokhc/simple_distributed_rl ..has type.. Source Repository
+..uri.. https://github.com/pocokhc/simple_distributed_rl
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

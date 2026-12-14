@@ -1,0 +1,44 @@
+# tiago-monteirox-clinica-medica-api-classes.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. tiago-monteirox-clinica-medica-api-classes
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/Tiago-Monteirox/clinica-medica-api/blob/a2e2f7f2b5cf828e739074dbe2f96d3a0a75832c/docs/diagramas/classes.puml
+..raw uri.. https://raw.githubusercontent.com/Tiago-Monteirox/clinica-medica-api/a2e2f7f2b5cf828e739074dbe2f96d3a0a75832c/docs/diagramas/classes.puml
+..local path.. test-data/tiago-monteirox-clinica-medica-api-classes.puml
+..diagram type.. uml:class
+..from repository.. Tiago-Monteirox/clinica-medica-api
+..path in repository.. docs/diagramas/classes.puml
+..commit.. a2e2f7f2b5cf828e739074dbe2f96d3a0a75832c
+..license.. MIT
+..copyright holder.. Tiago Monteiro
+..repository owner.. Tiago-Monteirox
+..retrieved.. 2026-12-14
+..sha256.. 3c28e4bac39ecbcd137b07623858573b5fafae84f1ca17021ad85457a2ac0dd6
+..size bytes.. 15597
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+Tiago-Monteirox/clinica-medica-api ..has type.. Source Repository
+..uri.. https://github.com/Tiago-Monteirox/clinica-medica-api
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,41 @@
+# tsorren-semanticumldiff-demo_complete.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. tsorren-semanticumldiff-demo_complete
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/tsorren/SemanticUMLDiff/blob/26774c541bd0532aea867be1b5d7073fb14f74cc/docs/demo_complete.puml
+..raw uri.. https://raw.githubusercontent.com/tsorren/SemanticUMLDiff/26774c541bd0532aea867be1b5d7073fb14f74cc/docs/demo_complete.puml
+..local path.. test-data/tsorren-semanticumldiff-demo_complete.puml
+..diagram type.. uml:class
+..from repository.. tsorren/SemanticUMLDiff
+..path in repository.. docs/demo_complete.puml
+..commit.. 26774c541bd0532aea867be1b5d7073fb14f74cc
+..license.. MIT
+..copyright holder.. tsorren
+..repository owner.. tsorren
+..retrieved.. 2026-12-14
+..sha256.. afec9a80f415135a63ef3790b94bae6709b42baadbafeb0a6cfbc15e4deba9ad
+..size bytes.. 5158
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. enums
+..uses feature.. interfaces
+..uses feature.. left-to-right
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. style
+
+tsorren/SemanticUMLDiff ..has type.. Source Repository
+..uri.. https://github.com/tsorren/SemanticUMLDiff
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,37 @@
+# zd4ve-projlab-error521-classes.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. zd4ve-projlab-error521-classes
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/ZD4ve/projlab-error521/blob/3fd64662cfaa6af7c2b50136174240c0c0143047/SeqAndClassDiagrams/classes.puml
+..raw uri.. https://raw.githubusercontent.com/ZD4ve/projlab-error521/3fd64662cfaa6af7c2b50136174240c0c0143047/SeqAndClassDiagrams/classes.puml
+..local path.. test-data/zd4ve-projlab-error521-classes.puml
+..diagram type.. uml:class
+..from repository.. ZD4ve/projlab-error521
+..path in repository.. SeqAndClassDiagrams/classes.puml
+..commit.. 3fd64662cfaa6af7c2b50136174240c0c0143047
+..license.. MIT
+..copyright holder.. David Zoller
+..repository owner.. ZD4ve
+..retrieved.. 2026-12-14
+..sha256.. bd79994b5a225f2889b905912ca0eb638de8163952a02840177975ac5f0e83ad
+..size bytes.. 2415
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. lollipops
+..uses feature.. members
+..uses feature.. modifiers
+
+ZD4ve/projlab-error521 ..has type.. Source Repository
+..uri.. https://github.com/ZD4ve/projlab-error521
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

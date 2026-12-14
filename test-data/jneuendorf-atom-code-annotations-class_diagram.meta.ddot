@@ -1,0 +1,34 @@
+# jneuendorf-atom-code-annotations-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. jneuendorf-atom-code-annotations-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/jneuendorf/atom-code-annotations/blob/2e2a48e8ff49b02bfca5ef75c39041ca97a2229f/class_diagram.plantuml
+..raw uri.. https://raw.githubusercontent.com/jneuendorf/atom-code-annotations/2e2a48e8ff49b02bfca5ef75c39041ca97a2229f/class_diagram.plantuml
+..local path.. test-data/jneuendorf-atom-code-annotations-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. jneuendorf/atom-code-annotations
+..path in repository.. class_diagram.plantuml
+..commit.. 2e2a48e8ff49b02bfca5ef75c39041ca97a2229f
+..license.. MIT
+..copyright holder.. Jim Neuendorf (jneuendorf)
+..repository owner.. jneuendorf
+..retrieved.. 2026-12-14
+..sha256.. abcb6f8097a8af2f94253db8e4956a10248d23314f4eb478b656fd0b719ad60d
+..size bytes.. 665
+..uses feature.. cardinalities
+..uses feature.. dotted-names
+..uses feature.. hide-show
+..uses feature.. packages
+..uses feature.. together
+
+jneuendorf/atom-code-annotations ..has type.. Source Repository
+..uri.. https://github.com/jneuendorf/atom-code-annotations
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

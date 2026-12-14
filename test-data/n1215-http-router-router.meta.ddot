@@ -1,0 +1,37 @@
+# n1215-http-router-router.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. n1215-http-router-router
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/n1215/http-router/blob/54a3a769e90eb8b252c2cfaad4f3ff84e727c0db/doc/router.puml
+..raw uri.. https://raw.githubusercontent.com/n1215/http-router/54a3a769e90eb8b252c2cfaad4f3ff84e727c0db/doc/router.puml
+..local path.. test-data/n1215-http-router-router.puml
+..diagram type.. uml:class
+..from repository.. n1215/http-router
+..path in repository.. doc/router.puml
+..commit.. 54a3a769e90eb8b252c2cfaad4f3ff84e727c0db
+..license.. MIT
+..copyright holder.. n1215
+..repository owner.. n1215
+..retrieved.. 2026-12-14
+..sha256.. 705ae015e741bf5096ba902d183470e79c12a88127a9d203bd7ff92de2a512f5
+..size bytes.. 1416
+..uses feature.. abstract-classes
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+
+n1215/http-router ..has type.. Source Repository
+..uri.. https://github.com/n1215/http-router
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

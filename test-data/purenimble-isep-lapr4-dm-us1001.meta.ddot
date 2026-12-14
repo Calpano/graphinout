@@ -1,0 +1,38 @@
+# purenimble-isep-lapr4-dm-us1001.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. purenimble-isep-lapr4-dm-us1001
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/PureNimble/ISEP-LAPR4/blob/e84fa9d6cbc591781625f423942ee2216ca9aa84/docs/sprintb/us_1001/02.analysis/puml/DM-US1001.puml
+..raw uri.. https://raw.githubusercontent.com/PureNimble/ISEP-LAPR4/e84fa9d6cbc591781625f423942ee2216ca9aa84/docs/sprintb/us_1001/02.analysis/puml/DM-US1001.puml
+..local path.. test-data/purenimble-isep-lapr4-dm-us1001.puml
+..diagram type.. uml:class
+..from repository.. PureNimble/ISEP-LAPR4
+..path in repository.. docs/sprintb/us_1001/02.analysis/puml/DM-US1001.puml
+..commit.. e84fa9d6cbc591781625f423942ee2216ca9aa84
+..license.. MIT
+..copyright holder.. PureNimble
+..repository owner.. PureNimble
+..retrieved.. 2026-12-14
+..sha256.. dd6b5f5b4543e47c6f83e79fc690646826fcc3cfed8d98b5d7a7bf06778d01d5
+..size bytes.. 2144
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. entities
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. title
+
+PureNimble/ISEP-LAPR4 ..has type.. Source Repository
+..uri.. https://github.com/PureNimble/ISEP-LAPR4
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

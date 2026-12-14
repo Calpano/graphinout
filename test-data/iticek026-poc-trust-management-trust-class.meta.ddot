@@ -1,0 +1,38 @@
+# iticek026-poc-trust-management-trust-class.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. iticek026-poc-trust-management-trust-class
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/iticek026/poc-trust-management/blob/82edd80005d75a818d761e57f5e85a7c11e3b395/diagrams/trust-class.puml
+..raw uri.. https://raw.githubusercontent.com/iticek026/poc-trust-management/82edd80005d75a818d761e57f5e85a7c11e3b395/diagrams/trust-class.puml
+..local path.. test-data/iticek026-poc-trust-management-trust-class.puml
+..diagram type.. uml:class
+..from repository.. iticek026/poc-trust-management
+..path in repository.. diagrams/trust-class.puml
+..commit.. 82edd80005d75a818d761e57f5e85a7c11e3b395
+..license.. MIT
+..copyright holder.. Daniel Vojnar
+..repository owner.. iticek026
+..retrieved.. 2026-12-14
+..sha256.. 9bc6814e7a1305eecc7d86e26dfa31eed9a8e2c26e0894fa0915fcdf65fc8d7f
+..size bytes.. 2582
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. separator
+..uses feature.. skinparam
+
+iticek026/poc-trust-management ..has type.. Source Repository
+..uri.. https://github.com/iticek026/poc-trust-management
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

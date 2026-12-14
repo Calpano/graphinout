@@ -1,0 +1,44 @@
+# danielbrown1998-pet_keeper_lite-class_diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. danielbrown1998-pet_keeper_lite-class_diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/DanielBrown1998/pet_keeper_lite/blob/722d2e082ff6227fb4b5d4e490df853e477cbcaf/docs/uml/class_diagram.puml
+..raw uri.. https://raw.githubusercontent.com/DanielBrown1998/pet_keeper_lite/722d2e082ff6227fb4b5d4e490df853e477cbcaf/docs/uml/class_diagram.puml
+..local path.. test-data/danielbrown1998-pet_keeper_lite-class_diagram.puml
+..diagram type.. uml:class
+..from repository.. DanielBrown1998/pet_keeper_lite
+..path in repository.. docs/uml/class_diagram.puml
+..commit.. 722d2e082ff6227fb4b5d4e490df853e477cbcaf
+..license.. MIT
+..copyright holder.. Daniel Brown Rodrigues Mingozzi dos Passos
+..repository owner.. DanielBrown1998
+..retrieved.. 2026-12-14
+..sha256.. 52fa021eed0294ca49bcc022c3c780d8bdf0d476216e1330400378b9c849e57c
+..size bytes.. 17283
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. enums
+..uses feature.. generics
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. nested-packages
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+DanielBrown1998/pet_keeper_lite ..has type.. Source Repository
+..uri.. https://github.com/DanielBrown1998/pet_keeper_lite
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

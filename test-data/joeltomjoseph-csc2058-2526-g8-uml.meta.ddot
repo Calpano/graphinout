@@ -1,0 +1,41 @@
+# joeltomjoseph-csc2058-2526-g8-uml.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. joeltomjoseph-csc2058-2526-g8-uml
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/joeltomjoseph/CSC2058-2526-G8/blob/a1ec555288aad91375e93631702d5e591d16755b/uml.puml
+..raw uri.. https://raw.githubusercontent.com/joeltomjoseph/CSC2058-2526-G8/a1ec555288aad91375e93631702d5e591d16755b/uml.puml
+..local path.. test-data/joeltomjoseph-csc2058-2526-g8-uml.puml
+..diagram type.. uml:class
+..from repository.. joeltomjoseph/CSC2058-2526-G8
+..path in repository.. uml.puml
+..commit.. a1ec555288aad91375e93631702d5e591d16755b
+..license.. MIT
+..copyright holder.. CO₂ Countdown Group 8
+..repository owner.. joeltomjoseph
+..retrieved.. 2026-12-14
+..sha256.. 284dc6e8f09ab94dee3b9977a87a6f0ba7d5228e0d1181335e709acc91733752
+..size bytes.. 4392
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. enums
+..uses feature.. hide-show
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. notes
+..uses feature.. package-links
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. style
+
+joeltomjoseph/CSC2058-2526-G8 ..has type.. Source Repository
+..uri.. https://github.com/joeltomjoseph/CSC2058-2526-G8
+..license.. MIT
+
+MIT ..has type.. Licence
+..label.. MIT License
+..uri.. https://spdx.org/licenses/MIT.html

@@ -1,0 +1,193 @@
+@startuml RD
+set separator ::
+
+skinparam packageStyle rectangle
+skinparam packageBorderColor  #B3B3B3
+skinparam packageBorderThickness 1
+
+package "Home Assistant" as HA {
+    metaclass configEntries.ConfigFlow #F1D2D2 ##[bold]CC3333 {
+        + async_show_form(\n\tstep_id: str, \n\tdata_schema: Schema, \n\terrors: dict[str, str], \n\tdescription_placeholders: Mapping[str, str], \n\tlast_step: bool, \n\tpreview: str\n\t) -> ConfigFlowResult
+    }
+    
+    metaclass SensorEntity #D2F1D2 ##[bold]33CC33 {}
+    metaclass ConfigEntry #DFDFFF ##[bold]555599 {
+        +entry_id
+    }
+    metaclass HomeAssistant #D2F1D2 ##[bold]33CC33 {}
+    metaclass AddConfigEntryEntitiesCallback #D2F1D2 ##[bold]33CC33 {}
+    metaclass DataUpdateCoordinator #F1D2D2 ##[bold]CC3333 {}
+}
+
+hide SensorEntity members
+hide HomeAssistant members
+hide AddConfigEntryEntitiesCallback members
+hide DataUpdateCoordinator members
+
+package "providers.py" as providers {
+    abstract class ElectricityPriceScraper {
+        +provider_name() -> str
+        +url() -> str
+        +parse_prices(data: Any) -> Any
+        +scrape_prices() -> Any
+        +{static} extract_numbers(input_text: str) -> list[str]
+    }
+
+    class GenIScraper #D2F1D2 ##[bold]33CC33 {
+        +provider_name() -> str
+        +url() -> str
+        +parse_prices(data: str) -> list[float]
+    }
+
+    class EnergijaPlusScraper #D2F1D2 ##[bold]33CC33 {
+        +provider_name() -> str
+        +url() -> str
+        +parse_prices(data: Any) -> list[float]
+        +scrape_prices() -> Any
+    }
+
+    class DenmarkStromligningScraper #D2F1D2 ##[bold]33CC33 {
+        +provider_name() -> str
+        +url() -> str
+        +parse_prices(data: data: dict[str, Any]) -> list[tuple[datetime, float]]
+        +scrape_prices() -> list[tuple[datetime, float]]
+    }
+    GenIScraper --|> ElectricityPriceScraper
+    EnergijaPlusScraper --|> ElectricityPriceScraper
+    DenmarkStromligningScraper --|> ElectricityPriceScraper
+}
+
+package "config_flow.py" {
+    class KronotermHub #DFDFFF ##[bold]555599 {
+        #device_id: str 
+        #device_port: str
+        
+        +<<Constructor>> __init__(device_id: str, device_port: str) -> None
+        +validate_device() -> bool
+        
+        +{static} validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, Any]
+    }
+    
+    class ConfigFlow #F1D2D2 ##[bold]CC3333 {
+        +VERSION: int
+        
+        +async_step_user(user_input: dict[str, Any] | None) -> ConfigFlowResult
+    }
+    ConfigFlow ..> "1" KronotermHub : "kreira"
+    ConfigFlow -up-> "1" HA::configEntries.ConfigFlow : "nastavlja"
+
+    class OptionsFlowHandler #F1D2D2 ##[bold]CC3333 {
+        #_country: str
+
+        +<<Constructor>> __init__(config_entry: config_entries.ConfigEntry) -> None
+        +async_step_init(user_input: dict[str, Any]) -> config_entries.ConfigFlowResult
+    }
+    OptionsFlowHandler --|> HA::configEntries.ConfigFlow
+}
+
+package "coordinator.py" {
+    class KronotermElectricityUsageCoordinator #F1D2D2 ##[bold]CC3333 {
+        +testing: bool
+        +device_port: str
+        +device_address: int
+        +client: AsyncModbusSerialClient
+        
+        +<<Constructor>> __init__(hass: HomeAssistant, config: dict) -> None
+        #_check_port_exists(port: str) -> bool            
+        #_check_port_permissions(port: str) -> bool
+        #_raise_update_failed(message: str, error: Exception) -> None
+        #_async_update_data() -> dict                     
+        #_validate_response(response, data_type: str) -> None
+    }
+    KronotermElectricityUsageCoordinator .down.> "1" HomeAssistant
+    KronotermElectricityUsageCoordinator -down-|> DataUpdateCoordinator
+    
+    class KronotermElectricityPricesCoordinator #F1D2D2 ##[bold]CC3333 {
+        +config_entry: ConfigEntry
+        +scraper: ElectricityPriceScraper
+
+        +<<Constructor>> __init__(hass: HomeAssistant) -> None            
+        #_handle_options_update(hass: HomeAssistant, entry: ConfigEntry) -> None
+        #_update_scraper_instance() -> None
+        #_async_update_data() -> dict[str, Any]                     
+    }
+    KronotermElectricityPricesCoordinator ..> ConfigEntry
+    KronotermElectricityPricesCoordinator .down.> "1" HomeAssistant
+    KronotermElectricityPricesCoordinator -down-|> DataUpdateCoordinator
+    KronotermElectricityPricesCoordinator --* providers::ElectricityPriceScraper
+}
+
+package "sensor.py" {
+    class KronotermElectricityUsageSensor #D2F1D2 ##[bold]33CC33 {
+        #_coordinator: KronotermElectricityUsageCoordinator
+        #_attr_unique_id: str
+        #_attr_has_entity_name: bool
+        #_attr_native_unit_of_measurement: str
+        #_attr_device_class: SensorDeviceClass
+        #_attr_state_class: SensorStateClass
+        
+        +<<Constructor>> __init__(coordinator: KronotermElectricityUsageCoordinator) -> None
+        +async_added_to_hass() -> None
+        #_handle_coordinator_update() -> None
+    }
+    KronotermElectricityUsageSensor -down-o "1" KronotermElectricityUsageCoordinator : "posluša"
+    KronotermElectricityUsageSensor -right-|> SensorEntity
+
+    class KronotermElectricityPricesSensor #D2F1D2 ##[bold]33CC33 {
+        #_coordinator: KronotermElectricityPricesCoordinator
+        #_attr_unique_id: str
+        #_attr_has_entity_name: bool
+        #_attr_device_class: SensorDeviceClass
+        #_attr_state_class: SensorStateClass
+        #_attr_native_unit_of_measurement: str
+        
+        +<<Constructor>> __init__(coordinator: KronotermElectricityPricesCoordinator) -> None
+        +async_added_to_hass() -> None
+        +_get_current_price() -> float
+        #_handle_coordinator_update() -> None
+    }
+    KronotermElectricityPricesSensor -down-o "1" KronotermElectricityPricesCoordinator : "posluša" 
+    KronotermElectricityPricesSensor -down-|>  SensorEntity 
+
+    class AsyncSetupEntry #F1D2D2 ##[bold]CC3333 {
+        +{static} async_setup_entry(\n\thass: HomeAssistant, \n\tentry: ConfigEntry, \n\tasync_add_entities: AddConfigEntryEntitiesCallback\n\t) -> None
+    }
+    AsyncSetupEntry .left.> "1" HomeAssistant
+    AsyncSetupEntry .right.> "1" ConfigEntry
+    AsyncSetupEntry .right.> "1" AddConfigEntryEntitiesCallback
+
+    class KronotermElectricityUsageWhSensor #D2F1D2 ##[bold]33CC33 {
+        #_coordinator: KronotermElectricityUsageCoordinator
+        #_attr_unique_id: str: str
+        #_accumulated_energy: float
+        #_last_update_time: datetime
+        #_attr_has_entity_name: bool
+        #_attr_native_unit_of_measurement: str
+        #_attr_device_class: SensorDeviceClass
+        #_attr_state_class: SensorStateClass
+        
+        +<<Constructor>> __init__(coordinator: KronotermElectricityUsageCoordinator, entry: ConfigEntry) -> None
+        +def name() -> str
+        +def native_value() -> float | None
+        +def extra_state_attributes() -> Mapping[str, Any] | None
+        +def available() -> bool:
+        +async def async_added_to_hass() -> None
+        #def _handle_coordinator_update() -> None
+    }
+    KronotermElectricityUsageWhSensor --o "1" KronotermElectricityUsageCoordinator : "posluša"
+    KronotermElectricityUsageWhSensor -right-|> SensorEntity
+
+}
+
+package "init.py" {
+    class Init #F1D2D2 ##[bold]CC3333 {
+        +{static} async_setup_entry(\n\thass: HomeAssistant, \n\tentry: ConfigEntry\n\t) -> bool
+        +{static} async_unload_entry(\n\thass: HomeAssistant, \n\tentry: ConfigEntry\n\t) -> bool
+        #{static} _async_update_listener(\n\thass: HomeAssistant, \n\tentry: ConfigEntry\n\t) -> None
+    }
+    Init -left-> "1" HomeAssistant : "inicializira"
+    Init .up.> "1" ConfigEntry : "sprejme" 
+    Init -up-* "1" KronotermElectricityUsageCoordinator : "potrebuje"
+    Init -up-* "1" KronotermElectricityPricesCoordinator : "potrebuje"
+}
+@enduml

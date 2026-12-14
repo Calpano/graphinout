@@ -1,0 +1,43 @@
+# jeffreypalermo-microsoft-agent-framework-demo-class-diagram.puml -- provenance and licence
+#
+# ddot.it syntax: https://ddot.it/syntax.html
+# Third-party file, kept byte-for-byte as fetched; see README.adoc in this folder.
+
+ddot.it/this ..label.. jeffreypalermo-microsoft-agent-framework-demo-class-diagram
+..has type.. Test Input File
+..is part of.. PlantUML Class Diagram Test Data
+..uri.. https://github.com/jeffreypalermo/Microsoft-agent-framework-demo/blob/cbbf2eaffea17a702e3a7c19fb05b238f8f4d9f1/docs/class-diagram.puml
+..raw uri.. https://raw.githubusercontent.com/jeffreypalermo/Microsoft-agent-framework-demo/cbbf2eaffea17a702e3a7c19fb05b238f8f4d9f1/docs/class-diagram.puml
+..local path.. test-data/jeffreypalermo-microsoft-agent-framework-demo-class-diagram.puml
+..diagram type.. uml:class
+..from repository.. jeffreypalermo/Microsoft-agent-framework-demo
+..path in repository.. docs/class-diagram.puml
+..commit.. cbbf2eaffea17a702e3a7c19fb05b238f8f4d9f1
+..license.. Apache-2.0
+..repository owner.. jeffreypalermo
+..retrieved.. 2026-12-14
+..sha256.. 6ec6b007c947ce28f8aadbc2cbea30fa4876dad899db8f5f0d4a96b423527477
+..size bytes.. 4283
+..uses feature.. abstract-classes
+..uses feature.. cardinalities
+..uses feature.. comments
+..uses feature.. interfaces
+..uses feature.. link-labels
+..uses feature.. members
+..uses feature.. modifiers
+..uses feature.. namespace
+..uses feature.. nested-packages
+..uses feature.. notes
+..uses feature.. packages
+..uses feature.. skinparam
+..uses feature.. stereotypes
+..uses feature.. theme
+..uses feature.. title
+
+jeffreypalermo/Microsoft-agent-framework-demo ..has type.. Source Repository
+..uri.. https://github.com/jeffreypalermo/Microsoft-agent-framework-demo
+..license.. Apache-2.0
+
+Apache-2.0 ..has type.. Licence
+..label.. Apache License 2.0
+..uri.. https://spdx.org/licenses/Apache-2.0.html
