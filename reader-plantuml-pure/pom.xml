@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <artifactId>graphinout</artifactId>
+        <groupId>com.graphinout</groupId>
+        <version>0.2.6-SNAPSHOT</version>
+    </parent>
+    <artifactId>reader-plantuml-pure</artifactId>
+    <name>reader-plantuml-pure</name>
+    <description>
+        A parser for PlantUML class diagrams, written in the j2cl-translatable subset of Java: Java 8 syntax, only JRE
+        classes j2cl emulates, and regular expressions only via gwt-regexp (in the syntax JavaScript and Java share).
+        PlantUML itself (MIT) is used only in the tests, as the oracle.
+    </description>
+    <properties>
+        <!-- j2cl: Java 8 syntax and JRE. See foundation-pure/j2cl.adoc -->
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
+        <maven.compiler.release>8</maven.compiler.release>
+        <!-- the tests do not go to j2cl -->
+        <maven.compiler.testSource>25</maven.compiler.testSource>
+        <maven.compiler.testTarget>25</maven.compiler.testTarget>
+        <maven.compiler.testRelease>25</maven.compiler.testRelease>
+    </properties>
+    <dependencies>
+        <!-- j2cl-compatible copies of the jspecify annotations (the managed foundation-pure leaves them out) -->
+        <dependency><groupId>com.graphinout</groupId><artifactId>foundation-emulation</artifactId></dependency>
+        <dependency><groupId>com.graphinout</groupId><artifactId>foundation-pure</artifactId></dependency>
+        <dependency><groupId>org.gwtproject.regexp</groupId><artifactId>gwt-regexp</artifactId></dependency>
+
+        <!-- Test Dependencies -->
+        <dependency><groupId>net.sourceforge.plantuml</groupId><artifactId>plantuml-mit</artifactId><version>1.2026.10</version><scope>test</scope></dependency>
+        <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+        <dependency><groupId>com.google.truth</groupId><artifactId>truth</artifactId><scope>test</scope></dependency>
+    </dependencies>
+    <build>
+        <resources>
+            <!-- bundle sources with the main jar, so they are visible to j2cl -->
+            <resource>
+                <directory>src/main/java</directory>
+                <includes>
+                    <include>**/*.java</include>
+                </includes>
+                <filtering>false</filtering>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+            </resource>
+            <!-- these <resources> replace the parent's: repeat its LICENSE entry -->
+            <resource>
+                <directory>${project.build.directory}/license</directory>
+                <filtering>false</filtering>
+            </resource>
+        </resources>
+    </build>
+</project>

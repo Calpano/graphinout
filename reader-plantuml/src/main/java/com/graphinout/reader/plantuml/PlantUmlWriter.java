@@ -188,6 +188,18 @@ public class PlantUmlWriter implements GioWriter {
         sb.append("@startuml\n");
         // Nesting is written out as blocks, so a dot in a name is part of the name, never a package path
         sb.append("set separator none\n");
+        // what the diagram as a whole says
+        IJsonValue data = graph.jsonValue();
+        if ("true".equals(stringProperty(data, "plantuml:allowmixing"))) {
+            sb.append("allowmixing\n");
+        }
+        if ("left-to-right".equals(stringProperty(data, "plantuml:direction"))) {
+            sb.append("left to right direction\n");
+        }
+        String title = stringProperty(data, "plantuml:title");
+        if (title != null && title.indexOf('\n') < 0) {
+            sb.append("title ").append(title).append('\n');
+        }
         nodeLines.forEach(l -> sb.append(l).append('\n'));
         Map<String, ICjNode> topNodes = new java.util.HashMap<>();
         graph.nodes().forEach(n -> topNodes.putIfAbsent(n.id(), n));
@@ -319,6 +331,9 @@ public class PlantUmlWriter implements GioWriter {
         String arrow = PlantUmlReader.STYLE_LOLLIPOP.equals(style) ? "-()"  // provided interface
                 : PlantUmlReader.STYLE_SOCKET.equals(style) ? "-("           // required interface
                 : arrowFor(kind, navProp(e), style, directed);
+        if ("true".equals(edgeProperty(e, "plantuml:hidden"))) {
+            arrow = hidden(arrow); // only for the layout
+        }
         String cardFrom = edgeProperty(e, PlantUmlReader.PROP_CARD_FROM);
         String cardTo = edgeProperty(e, PlantUmlReader.PROP_CARD_TO);
         StringBuilder out = new StringBuilder(endpointRef(endpoints, st[0], true, names)).append(' ');
@@ -334,6 +349,21 @@ public class PlantUmlWriter implements GioWriter {
             out.append(" : ").append(escapeNewlines(colon));
         }
         return out.toString();
+    }
+
+    /** The arrow with the line option {@code hidden}: {@code --> } is {@code -[hidden]->}. */
+    private static String hidden(String arrow) {
+        int open = arrow.indexOf('[');
+        if (open >= 0) {
+            return arrow.substring(0, open + 1) + "hidden," + arrow.substring(open + 1);
+        }
+        for (int i = 0; i + 1 < arrow.length(); i++) {
+            char c = arrow.charAt(i);
+            if ((c == '-' || c == '.') && arrow.charAt(i + 1) == c) {
+                return arrow.substring(0, i + 1) + "[hidden]" + arrow.substring(i + 1);
+            }
+        }
+        return arrow;
     }
 
     /**
@@ -386,10 +416,12 @@ public class PlantUmlWriter implements GioWriter {
     private static String packageHead(ICjNode n, Names names) {
         String id = n.id();
         String label = firstLabel(n.labelEntries());
-        StringBuilder head = new StringBuilder("package ");
-        head.append(names.decl(id, label));
         String style = stringProperty(n.jsonValue(), PlantUmlReader.PROP_PACKAGE_STYLE);
-        if (style != null && !style.isEmpty()) {
+        // as a stereotype, `<<Component>>` and `<<Actor>>` are no shape: these go by their keyword
+        boolean keyword = "component".equals(style) || "actor".equals(style);
+        StringBuilder head = new StringBuilder(keyword ? style + " " : "package ");
+        head.append(names.decl(id, label));
+        if (style != null && !style.isEmpty() && !keyword) {
             head.append(" <<").append(Character.toUpperCase(style.charAt(0))).append(style.substring(1)).append(">>");
         }
         String stereotypes = stringProperty(n.jsonValue(), PlantUmlReader.PROP_STEREOTYPE);
@@ -422,6 +454,19 @@ public class PlantUmlWriter implements GioWriter {
             return "note as " + names.ref(id) + "\n" + (label == null ? "" : label + "\n") + "end note";
         }
         String kind = stringProperty(n.jsonValue(), "uml:kind");
+        if ("ASSOCIATION".equals(kind)) {
+            return "<> " + names.decl(id, label); // the diamond of an n-ary association
+        }
+        if ("JSON".equals(kind)) {
+            String json = stringProperty(n.jsonValue(), "plantuml:json");
+            return "json " + names.decl(id, label) + " " + (json == null ? "{}" : json);
+        }
+        if ("DESCRIPTION".equals(kind)) {
+            // `() X` and the other elements of description diagrams: `component X`, `actor X`, ...
+            String symbol = stringProperty(n.jsonValue(), "plantuml:symbol");
+            String head = symbol == null || "interface".equals(symbol) ? "()" : symbol;
+            return head + " " + names.decl(id, label) + stereotypesOf(n);
+        }
         String keyword = kind != null ? KIND_KEYWORD.getOrDefault(kind, "class") : "class";
         StringBuilder head = new StringBuilder(keyword).append(' ').append(names.decl(id, label));
         String generic = stringProperty(n.jsonValue(), PlantUmlReader.PROP_GENERIC);
@@ -442,19 +487,22 @@ public class PlantUmlWriter implements GioWriter {
         String assign = "MAP".equals(kind) ? " => " : " = ";
         if (json != null && json.isObject()) {
             json.asObject().forEach((key, value) -> {
-                if (RESERVED_KEYS.contains(key)) {
-                    return;
+                if (RESERVED_KEYS.contains(key) || key.startsWith("plantuml:")) {
+                    return; // presentation is no member
                 }
                 bodyLines.add(key + assign + scalarString(value));
             });
         }
         bodyLines.addAll(mapRowLinks.stream().sorted().toList());
-        // Verbatim UML members captured on read.
-        String members = stringProperty(json, "uml:members");
-        if (members != null && !members.isBlank()) {
-            for (String member : members.split("\n")) {
-                bodyLines.add(member);
-            }
+        // The UML members, structured on read.
+        IJsonValue members = json != null && json.isObject() ? json.asObject().get(PlantUmlReader.PROP_MEMBERS) : null;
+        if (members != null && members.isArray()) {
+            members.asArray().forEach(member -> {
+                String memberLine = memberLine(member);
+                if (memberLine != null) {
+                    bodyLines.add(memberLine);
+                }
+            });
         }
         if (bodyLines.isEmpty()) {
             return head.toString();
@@ -465,6 +513,68 @@ public class PlantUmlWriter implements GioWriter {
         }
         block.append('}');
         return block.toString();
+    }
+
+    private static String stereotypesOf(ICjNode n) {
+        String stereotypes = stringProperty(n.jsonValue(), PlantUmlReader.PROP_STEREOTYPE);
+        StringBuilder b = new StringBuilder();
+        if (stereotypes != null) {
+            for (String stereotype : stereotypes.split(", ")) {
+                b.append(" ").append(stereotype(stereotype));
+            }
+        }
+        return b.toString();
+    }
+
+    /** One member of {@link PlantUmlReader#PROP_MEMBERS} as a line in the body of a class. */
+    private static @Nullable String memberLine(IJsonValue member) {
+        if (!member.isObject()) {
+            return member.isString() ? member.asString() : null;
+        }
+        String text = stringProperty(member, "text");
+        if (text != null) {
+            return text; // as written
+        }
+        // composed from its parts: as from another format
+        String kind = stringProperty(member, "kind");
+        if ("separator".equals(kind)) {
+            String line = stringProperty(member, "line");
+            line = line == null ? "--" : line;
+            String title = stringProperty(member, "title");
+            return title == null || title.isEmpty() ? line : line + " " + title + " " + line;
+        }
+        StringBuilder b = new StringBuilder();
+        String name = stringProperty(member, "name");
+        String parameters = stringProperty(member, "parameters");
+        String type = stringProperty(member, "type");
+        String body = (name == null ? "" : name)
+                + ("method".equals(kind) ? "(" + (parameters == null ? "" : parameters) + ")" : "")
+                + (type == null ? "" : " : " + type);
+        boolean looksLikeMethod = body.indexOf('(') >= 0;
+        if ("field".equals(kind) && looksLikeMethod) {
+            b.append("{field} ");
+        }
+        if (isTrue(member, "static")) {
+            b.append("{static} ");
+        }
+        if (isTrue(member, "abstract")) {
+            b.append("{abstract} ");
+        }
+        String visibility = stringProperty(member, "visibility");
+        if (visibility != null) {
+            b.append(visibility);
+        }
+        b.append(body);
+        String url = stringProperty(member, "url");
+        if (url != null) {
+            b.append(" [[").append(url).append("]]");
+        }
+        return b.toString();
+    }
+
+    private static boolean isTrue(IJsonValue object, String key) {
+        IJsonValue v = object.asObject().get(key);
+        return v != null && v.isBoolean() && v.asBoolean();
     }
 
     /** {@code <<name>>}; with spaces when the name itself starts or ends with an angle bracket ({@code << <&wrench> >>}). */

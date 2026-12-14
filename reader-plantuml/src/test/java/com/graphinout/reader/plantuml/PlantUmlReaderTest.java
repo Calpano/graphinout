@@ -505,4 +505,77 @@ class PlantUmlReaderTest {
         assertThat(out).contains("class \"two\\nlines\" as C");
     }
 
+
+    @Test
+    @DisplayName("members are structured: kind, visibility, modifiers, name, parameters, type, and the text as written")
+    void structuredMembers() throws IOException {
+        String puml = """
+                @startuml
+                class A {
+                  - count : int
+                  + {static} run(x : int) : void
+                  -- events --
+                  {abstract} String name
+                }
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        IJsonValue members = node(doc, "A").jsonValue().asObject().get(PlantUmlReader.PROP_MEMBERS);
+        assertThat(members.isArray()).isTrue();
+        List<String> shown = new java.util.ArrayList<>();
+        members.asArray().forEach(m -> shown.add(prop(m, "kind") + " " + prop(m, "visibility") + " " + prop(m, "name")
+                + " " + prop(m, "parameters") + " " + prop(m, "type") + " " + prop(m, "text")));
+        assertThat(shown).containsExactly(
+                "field - count null int - count : int",
+                "method + run x : int void + {static} run(x : int) : void",
+                "separator null null null null -- events --",
+                "field null name null String {abstract} String name").inOrder();
+        IJsonValue run = members.asArray().get(1);
+        assertThat(run.asObject().get("static").asBoolean()).isTrue();
+        assertThat(roundtrip(puml)).contains("class A {\n- count : int\n+ {static} run(x : int) : void\n-- events --\n"
+                + "{abstract} String name\n}");
+    }
+
+    @Test
+    @DisplayName("presentation is plantuml:* data: colors, urls, the title, hidden links")
+    void presentationData() throws IOException {
+        ICjDocument doc = read("""
+                @startuml
+                title Shapes
+                left to right direction
+                class A [[http://example.com/a]] #pink
+                class B
+                A -[hidden]-> B
+                A -[#red,dashed]up-> B
+                @enduml
+                """);
+        assertThat(prop(doc.graphs().findFirst().orElseThrow().jsonValue(), "plantuml:title")).isEqualTo("Shapes");
+        assertThat(prop(doc.graphs().findFirst().orElseThrow().jsonValue(), "plantuml:direction")).isEqualTo("left-to-right");
+        assertThat(prop(node(doc, "A").jsonValue(), "plantuml:color")).isEqualTo("#pink");
+        assertThat(prop(node(doc, "A").jsonValue(), "plantuml:url")).isEqualTo("http://example.com/a");
+        List<String> edges = doc.edgesAll().map(e -> e.edgeType().type() + " hidden=" + prop(e.data().jsonValue(), "plantuml:hidden")
+                + " dir=" + prop(e.data().jsonValue(), "plantuml:direction")).sorted().toList();
+        assertThat(edges).containsExactly("association hidden=true dir=null", "dependency hidden=null dir=up");
+    }
+
+    @Test
+    @DisplayName("the reader never opens what an !include names: it is reported, and the rest is read")
+    void includeIsReported() throws IOException {
+        List<String> problems = new java.util.ArrayList<>();
+        CjWriter2CjDocumentWriter docWriter = new CjWriter2CjDocumentWriter();
+        PlantUmlReader reader = new PlantUmlReader();
+        reader.setContentErrorHandler(e -> problems.add(e.getMessage()));
+        reader.read(SingleInputSource.of("test.puml", """
+                @startuml
+                !include /etc/passwd
+                !$x = %getenv("HOME")
+                class A
+                @enduml
+                """), new CjStream2CjWriter(docWriter, true));
+        assertThat(nodeIds(docWriter.resultDoc())).containsExactly("A");
+        assertThat(problems).hasSize(2);
+        assertThat(problems.get(0)).contains("Not read");
+        assertThat(problems.get(1)).contains("Not evaluated");
+    }
+
 }

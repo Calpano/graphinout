@@ -51,6 +51,7 @@
         <module>reader-rdf</module>
         <module>reader-tgf</module>
         <module>reader-ddot</module>
+        <module>reader-plantuml-pure</module>
         <module>reader-plantuml</module>
         <module>reader-structurizr-dsl</module>
         <module>reader-mermaid</module>
