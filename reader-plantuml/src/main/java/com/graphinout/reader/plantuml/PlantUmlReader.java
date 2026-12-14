@@ -39,8 +39,8 @@ import java.util.regex.Pattern;
 /**
  * Reads PlantUML <b>class diagrams</b> into the Connected JSON model. Classes, interfaces, enums, objects, … become
  * nodes (with a {@code uml:kind} property, an optional display label, {@code uml:stereotype}, {@code uml:generic} and
- * {@code uml:members}); notes become nodes of type {@value #NOTE_TYPE} with their text as label; packages become nested
- * graphs; relationships become typed edges (with cardinalities as {@code card-from}/{@code card-to}). Uses the PlantUML
+ * {@code uml:members}); notes become nodes of type {@value #NOTE_TYPE} with their text as label; a package becomes a
+ * node that holds a graph of its content (so a relationship can point at the package); relationships become typed edges (with cardinalities as {@code card-from}/{@code card-to}). Uses the PlantUML
  * library only to <em>parse</em> (no rendering, so no Graphviz needed).
  *
  * <p>Relationship classification and the source-&gt;target orientation are chosen so that {@link PlantUmlWriter}
@@ -68,6 +68,8 @@ public class PlantUmlReader implements GioReader {
     public static final String PROP_GENERIC = "uml:generic";
     /** The endpoint type of the association class in {@code (A, B) .. C}: one undirected edge A, B, C, with C so typed. */
     public static final String ASSOCIATION_CLASS = "association-class";
+    /** Package data: its drawing style {@code <<Frame>>}, {@code <<Folder>>}, … as {@code frame}, {@code folder}, … */
+    public static final String PROP_PACKAGE_STYLE = "uml:package-style";
     /** Edge data: the cardinality written at the source / target end, {@code A "1" --> "*" B}. */
     public static final String PROP_CARD_FROM = "card-from";
     public static final String PROP_CARD_TO = "card-to";
@@ -252,9 +254,13 @@ public class PlantUmlReader implements GioReader {
             edges.add(classify(link, ids));
         }
 
-        // emit (CJ order within a graph: nodes, then edges, then sub-graphs)
+        // emit (CJ order within a graph: nodes, then edges). A package is a node too, holding a graph of its content,
+        // so a link to a package is an edge to that node.
         cjStream.graphStart(cjStream.createGraphChunk());
         emitLeafNodes(cjStream, leafsByGroup.get(root), ids);
+        for (Entity pkg : packagesByParent.getOrDefault(root, List.of())) {
+            emitPackage(cjStream, pkg, packagesByParent, leafsByGroup, ids);
+        }
         for (String[] e : edges) {
             emitEdge(cjStream, e);
         }
@@ -267,9 +273,6 @@ public class PlantUmlReader implements GioReader {
                 reportWarn("Skipping an association class PlantUML did not give two ends and one class");
             }
         });
-        for (Entity pkg : packagesByParent.getOrDefault(root, List.of())) {
-            emitPackage(cjStream, pkg, packagesByParent, leafsByGroup, ids);
-        }
         cjStream.graphEnd();
     }
 
@@ -317,17 +320,42 @@ public class PlantUmlReader implements GioReader {
         return ids;
     }
 
-    /** Emit a PlantUML package/namespace as a nested CJ sub-graph, recursing into sub-packages. */
+    /**
+     * Emit a PlantUML package/namespace as a node that holds a graph of its content, recursing into sub-packages. The
+     * package is a node so that a relationship can point at it ({@code A --> pkg}).
+     */
     private void emitPackage(ICjStream cjStream, Entity group, Map<Entity, List<Entity>> packagesByParent,
                              Map<Entity, List<Entity>> leafsByGroup, Map<Entity, String> ids) {
-        var graph = cjStream.createGraphChunk();
-        graph.id(ids.get(group));
-        cjStream.graphStart(graph);
+        var node = cjStream.createNodeChunk();
+        node.id(ids.get(group));
+        String display = displayString(group.getDisplay());
+        if (display != null && !display.equals(group.getName())) {
+            node.addLabelWithoutLanguage(display);
+        }
+        addStereotype(node, group);
+        if (group.getUSymbol() != null) {
+            // `package X <<Frame>>` (or `folder X`): PlantUML keeps the shape, not a stereotype
+            String style = group.getUSymbol().getClass().getSimpleName().replaceFirst("^USymbol", "");
+            node.addProperty(PROP_PACKAGE_STYLE, style.toLowerCase(java.util.Locale.ROOT));
+        }
+        cjStream.nodeStart(node);
+        cjStream.graphStart(cjStream.createGraphChunk());
         emitLeafNodes(cjStream, leafsByGroup.get(group), ids);
         for (Entity child : packagesByParent.getOrDefault(group, List.of())) {
             emitPackage(cjStream, child, packagesByParent, leafsByGroup, ids);
         }
         cjStream.graphEnd();
+        cjStream.nodeEnd();
+    }
+
+    private static void addStereotype(com.graphinout.base.cj.document.ICjNodeChunkMutable node, Entity entity) {
+        Stereotype stereotype = entity.getStereotype();
+        if (stereotype != null) {
+            List<String> names = stereotype.getMultipleLabels();
+            if (names != null && !names.isEmpty()) {
+                node.addProperty(PROP_STEREOTYPE, String.join(", ", names));
+            }
+        }
     }
 
     private void emitLeafNodes(ICjStream cjStream, @Nullable List<Entity> leafs, Map<Entity, String> ids) {
@@ -363,13 +391,7 @@ public class PlantUmlReader implements GioReader {
             if (generic != null && !generic.isBlank()) {
                 node.addProperty(PROP_GENERIC, generic.trim());
             }
-            Stereotype stereotype = entity.getStereotype();
-            if (stereotype != null) {
-                List<String> names = stereotype.getMultipleLabels();
-                if (names != null && !names.isEmpty()) {
-                    node.addProperty(PROP_STEREOTYPE, String.join(", ", names));
-                }
-            }
+            addStereotype(node, entity);
             List<CharSequence> body = entity.getBodier().getRawBody();
             if (body != null && !body.isEmpty()) {
                 List<String> umlMembers = new ArrayList<>();

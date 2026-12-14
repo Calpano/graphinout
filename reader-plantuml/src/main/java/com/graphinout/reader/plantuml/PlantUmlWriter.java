@@ -117,10 +117,10 @@ public class PlantUmlWriter implements GioWriter {
         return sb.toString();
     }
 
-    /** All edges of a graph including those inside its sub-graphs (edges reference node ids globally). */
+    /** All edges of a graph including those inside its sub-graphs and packages (edges reference node ids globally). */
     private static java.util.stream.Stream<ICjEdge> edgesRecursive(ICjGraph graph) {
         return java.util.stream.Stream.concat(graph.edges(),
-                graph.graphs().flatMap(PlantUmlWriter::edgesRecursive));
+                graph.graphsNestedNonRecursive().flatMap(PlantUmlWriter::edgesRecursive));
     }
 
     private static @Nullable String renderEdge(ICjEdge e) {
@@ -198,22 +198,54 @@ public class PlantUmlWriter implements GioWriter {
         return line + ">"; // directed
     }
 
-    /** Render a graph's direct nodes as declarations and its sub-graphs as `package <id> { ... }` blocks (sorted). */
+    /**
+     * Render a graph's direct nodes as declarations, and as {@code package <id> { ... }} blocks both a node that holds
+     * a graph (how the reader models a package) and a sub-graph (sorted).
+     */
     private static List<String> renderGraph(ICjGraph graph) {
         List<String> lines = new ArrayList<>();
-        graph.nodes().forEach(n -> lines.add(nodeDecl(n)));
-        graph.graphs().forEach(sub -> {
-            StringBuilder pkg = new StringBuilder("package ").append(sub.id()).append(" {\n");
-            for (String line : renderGraph(sub)) {
-                for (String inner : line.split("\n")) {
-                    pkg.append("  ").append(inner).append('\n');
-                }
+        graph.nodes().forEach(n -> {
+            List<ICjGraph> content = n.graphs().toList();
+            if (content.isEmpty()) {
+                lines.add(nodeDecl(n));
+            } else {
+                lines.add(packageBlock(packageHead(n), content));
             }
-            pkg.append('}');
-            lines.add(pkg.toString());
         });
+        graph.graphs().forEach(sub -> lines.add(packageBlock("package " + sub.id(), List.of(sub))));
         lines.sort(String::compareTo);
         return lines;
+    }
+
+    private static String packageHead(ICjNode n) {
+        String id = n.id();
+        String label = firstLabel(n.labelEntries());
+        StringBuilder head = new StringBuilder("package ");
+        head.append(label != null && !label.equals(lastSegment(id)) ? "\"" + escapeNewlines(label) + "\" as " + id : id);
+        String style = stringProperty(n.jsonValue(), PlantUmlReader.PROP_PACKAGE_STYLE);
+        if (style != null && !style.isEmpty()) {
+            head.append(" <<").append(Character.toUpperCase(style.charAt(0))).append(style.substring(1)).append(">>");
+        }
+        String stereotypes = stringProperty(n.jsonValue(), PlantUmlReader.PROP_STEREOTYPE);
+        if (stereotypes != null) {
+            for (String stereotype : stereotypes.split(", ")) {
+                head.append(" <<").append(stereotype).append(">>");
+            }
+        }
+        return head.toString();
+    }
+
+    private static String packageBlock(String head, List<ICjGraph> content) {
+        StringBuilder pkg = new StringBuilder(head).append(" {\n");
+        List<String> inner = new ArrayList<>();
+        content.forEach(g -> inner.addAll(renderGraph(g)));
+        inner.sort(String::compareTo);
+        for (String line : inner) {
+            for (String part : line.split("\n")) {
+                pkg.append("  ").append(part).append('\n');
+            }
+        }
+        return pkg.append('}').toString();
     }
 
     private static String nodeDecl(ICjNode n) {

@@ -33,11 +33,14 @@ class PlantUmlReaderTest {
         return doc.nodesAll().map(ICjNode::id).collect(Collectors.toCollection(TreeSet::new));
     }
 
-    /** Each graph as {@code id[node, …]}, so the nesting shows. */
-    static Set<String> graphs(ICjDocument doc) {
-        return doc.graphsAll()
-                .map(g -> g.id() + g.nodes().map(ICjNode::id).sorted().toList() + "<" + g.graphs().map(ICjGraph::id).sorted().toList())
-                .collect(Collectors.toCollection(TreeSet::new));
+    /** The first graph as a tree: a node that holds a graph (a package) shows as {@code id{…}}, siblings sorted. */
+    static String tree(ICjDocument doc) {
+        return tree(doc.graphs().findFirst().orElseThrow());
+    }
+
+    static String tree(ICjGraph graph) {
+        return graph.nodes().map(n -> n.id() + n.graphs().map(PlantUmlReaderTest::tree).map(t -> "{" + t + "}")
+                .collect(Collectors.joining())).sorted().collect(Collectors.joining(", "));
     }
 
     /** Every edge endpoint names a node that exists: no edge dangles. */
@@ -67,8 +70,7 @@ class PlantUmlReaderTest {
     @DisplayName("a class with a dotted name is a node, inside the packages its name implies")
     void dottedName() throws IOException {
         ICjDocument doc = read("@startuml\nclass a.b.C\nclass a.D\nC --> D\n@enduml\n");
-        assertThat(nodeIds(doc)).containsExactly("C", "D");
-        assertThat(graphs(doc)).containsExactly("null[]<[a]", "a[D]<[b]", "b[C]<[]");
+        assertThat(tree(doc)).isEqualTo("a{D, b{C}}");
         assertNoDanglingEdges(doc);
     }
 
@@ -90,8 +92,7 @@ class PlantUmlReaderTest {
                 Z --> X
                 @enduml
                 """);
-        assertThat(nodeIds(doc)).containsExactly("X", "Y", "Z");
-        assertThat(graphs(doc)).containsExactly("null[Y]<[P]", "P[]<[Q]", "Q[X]<[R]", "R[Z]<[]");
+        assertThat(tree(doc)).isEqualTo("P{Q{R{Z}, X}}, Y");
         assertNoDanglingEdges(doc);
         roundtrip(PlantUmlWriter.toPlantUml(doc));
     }
@@ -113,18 +114,48 @@ class PlantUmlReaderTest {
                 @enduml
                 """;
         ICjDocument doc = read(puml);
-        assertThat(nodeIds(doc)).containsExactly("B", "p1.A", "p2.A");
+        assertThat(tree(doc)).isEqualTo("B, p1{p1.A}, p2{p2.A}");
         assertNoDanglingEdges(doc);
         ICjDocument again = read(roundtrip(puml));
-        assertThat(nodeIds(again)).isEqualTo(nodeIds(doc));
-        assertThat(graphs(again)).isEqualTo(graphs(doc));
+        assertThat(tree(again)).isEqualTo(tree(doc));
     }
 
     @Test
     @DisplayName("a package and a class with the same name get different ids")
     void packageNamedLikeClass() throws IOException {
         ICjDocument doc = read("@startuml\npackage P {\n  class P\n}\n@enduml\n");
-        assertThat(graphs(doc)).containsExactly("null[]<[P]", "P[P.P]<[]");
+        assertThat(tree(doc)).isEqualTo("P{P.P}");
+    }
+
+    @Test
+    @DisplayName("a package is a node holding a graph of its content, so a link to the package is an edge to it")
+    void linkToPackage() throws IOException {
+        String puml = """
+                @startuml
+                package "Domain Model" as dom <<Frame>> {
+                  class Order
+                }
+                package infra <<Layer>> {
+                }
+                class App
+                App --> dom
+                dom ..> infra
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertThat(tree(doc)).isEqualTo("App, dom{Order}, infra{}");
+        assertNoDanglingEdges(doc);
+        assertThat(doc.edgesAll().count()).isEqualTo(2);
+        ICjNode dom = node(doc, "dom");
+        assertThat(dom.labelEntries().getFirst().value()).isEqualTo("Domain Model");
+        assertThat(prop(dom.jsonValue(), PlantUmlReader.PROP_PACKAGE_STYLE)).isEqualTo("frame");
+        assertThat(prop(node(doc, "infra").jsonValue(), PlantUmlReader.PROP_STEREOTYPE)).isEqualTo("Layer");
+
+        String out = roundtrip(puml);
+        assertThat(out).contains("package \"Domain Model\" as dom <<Frame>> {");
+        assertThat(out).contains("package infra <<Layer>> {");
+        assertThat(out).contains("App --> dom");
+        assertThat(tree(read(out))).isEqualTo(tree(doc));
     }
 
     @Test
