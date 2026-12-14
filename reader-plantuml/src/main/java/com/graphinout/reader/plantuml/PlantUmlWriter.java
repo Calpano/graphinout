@@ -33,10 +33,14 @@ import java.util.Map;
 public class PlantUmlWriter implements GioWriter {
 
     /** uml:kind (LeafType name) -> PlantUML keyword. */
-    private static final Map<String, String> KIND_KEYWORD = Map.of(
-            "CLASS", "class", "INTERFACE", "interface", "ABSTRACT_CLASS", "abstract class",
-            "ENUM", "enum", "ANNOTATION", "annotation", "PROTOCOL", "protocol",
-            "STRUCT", "struct", "EXCEPTION", "exception", "ENTITY", "entity");
+    private static final Map<String, String> KIND_KEYWORD = Map.ofEntries(
+            Map.entry("CLASS", "class"), Map.entry("INTERFACE", "interface"),
+            Map.entry("ABSTRACT_CLASS", "abstract class"), Map.entry("ENUM", "enum"),
+            Map.entry("ANNOTATION", "annotation"), Map.entry("PROTOCOL", "protocol"), Map.entry("STRUCT", "struct"),
+            Map.entry("EXCEPTION", "exception"), Map.entry("ENTITY", "entity"), Map.entry("OBJECT", "object"),
+            Map.entry("MAP", "map"), Map.entry("DATACLASS", "dataclass"), Map.entry("RECORD", "record"),
+            Map.entry("METACLASS", "metaclass"), Map.entry("STEREOTYPE", "stereotype"), Map.entry("CIRCLE", "circle"),
+            Map.entry("STATE_CHOICE", "diamond"));
 
     /** UML relationship type -> {leftGlyph (source end), base line, rightGlyph (target end)}. The base line is solid
      * (`--`) or dashed (`..`); a {@code style} (dotted/bold) overrides it, and a {@code nav} adds open arrow heads. */
@@ -57,7 +61,8 @@ public class PlantUmlWriter implements GioWriter {
             "generalization", "realization", "composition", "aggregation", "crowfoot", "nested", "not-navigable");
 
     /** Data keys that the writer/reader handle specially and must not be re-emitted as generic members. */
-    private static final java.util.Set<String> RESERVED_KEYS = java.util.Set.of("uml:kind", "uml:members");
+    private static final java.util.Set<String> RESERVED_KEYS = java.util.Set.of("uml:kind", "uml:members",
+            PlantUmlReader.PROP_STEREOTYPE, PlantUmlReader.PROP_GENERIC);
 
     @Override
     public ICjStream createCjStream(OutputSink outputSink) {
@@ -120,6 +125,16 @@ public class PlantUmlWriter implements GioWriter {
 
     private static @Nullable String renderEdge(ICjEdge e) {
         List<ICjEndpoint> endpoints = e.endpoints().toList();
+        if (endpoints.size() == 3) {
+            // `(A, B) .. C`: an association A, B with C as its association class
+            List<ICjEndpoint> ends = endpoints.stream()
+                    .filter(ep -> !PlantUmlReader.ASSOCIATION_CLASS.equals(ep.type())).toList();
+            if (ends.size() == 2) {
+                String associationClass = endpoints.stream()
+                        .filter(ep -> PlantUmlReader.ASSOCIATION_CLASS.equals(ep.type())).findFirst().orElseThrow().node();
+                return "(" + ends.get(0).node() + ", " + ends.get(1).node() + ") .. " + associationClass;
+            }
+        }
         String[] st = sourceTarget(endpoints);
         if (st == null) {
             return null;
@@ -142,9 +157,19 @@ public class PlantUmlWriter implements GioWriter {
 
         boolean directed = endpoints.stream().anyMatch(ICjEndpoint::isDirected);
         String arrow = arrowFor(kind, navProp(e), styleProp(e), directed);
-        StringBuilder out = new StringBuilder(st[0]).append(' ').append(arrow).append(' ').append(st[1]);
+        String cardFrom = edgeProperty(e, PlantUmlReader.PROP_CARD_FROM);
+        String cardTo = edgeProperty(e, PlantUmlReader.PROP_CARD_TO);
+        StringBuilder out = new StringBuilder(st[0]).append(' ');
+        if (cardFrom != null) {
+            out.append('"').append(cardFrom).append("\" ");
+        }
+        out.append(arrow).append(' ');
+        if (cardTo != null) {
+            out.append('"').append(cardTo).append("\" ");
+        }
+        out.append(st[1]);
         if (colon != null && !colon.isEmpty()) {
-            out.append(" : ").append(colon);
+            out.append(" : ").append(escapeNewlines(colon));
         }
         return out.toString();
     }
@@ -192,13 +217,27 @@ public class PlantUmlWriter implements GioWriter {
     }
 
     private static String nodeDecl(ICjNode n) {
-        String kind = stringProperty(n.jsonValue(), "uml:kind");
-        String keyword = kind != null ? KIND_KEYWORD.getOrDefault(kind, "class") : "class";
         String id = n.id();
         String label = firstLabel(n.labelEntries());
-        String head = (label != null && !label.equals(id))
-                ? keyword + " \"" + label + "\" as " + id   // display name / alias
-                : keyword + " " + id;
+        if (n.types().anyMatch(t -> PlantUmlReader.NOTE_TYPE.equals(t.type()))) {
+            return "note as " + id + "\n" + (label == null ? "" : label + "\n") + "end note";
+        }
+        String kind = stringProperty(n.jsonValue(), "uml:kind");
+        String keyword = kind != null ? KIND_KEYWORD.getOrDefault(kind, "class") : "class";
+        String name = (label != null && !label.equals(lastSegment(id)))
+                ? "\"" + escapeNewlines(label) + "\" as " + id   // display name / alias
+                : id;
+        StringBuilder head = new StringBuilder(keyword).append(' ').append(name);
+        String generic = stringProperty(n.jsonValue(), PlantUmlReader.PROP_GENERIC);
+        if (generic != null) {
+            head.append('<').append(generic).append('>');
+        }
+        String stereotypes = stringProperty(n.jsonValue(), PlantUmlReader.PROP_STEREOTYPE);
+        if (stereotypes != null) {
+            for (String stereotype : stereotypes.split(", ")) {
+                head.append(" <<").append(stereotype).append(">>");
+            }
+        }
 
         List<String> bodyLines = new ArrayList<>();
         // Generic (non-UML) node data becomes `key = value` member lines (parsed back into data on read).
@@ -219,7 +258,7 @@ public class PlantUmlWriter implements GioWriter {
             }
         }
         if (bodyLines.isEmpty()) {
-            return head;
+            return head.toString();
         }
         StringBuilder block = new StringBuilder(head).append(" {\n");
         for (String line : bodyLines) {
@@ -227,6 +266,18 @@ public class PlantUmlWriter implements GioWriter {
         }
         block.append('}');
         return block.toString();
+    }
+
+    /** PlantUML writes a line break inside a label as the two characters {@code \\n}. */
+    private static String escapeNewlines(String s) {
+        return s.replace("\n", "\\n");
+    }
+
+    /** {@code C} for {@code a.b.C}: the reader keeps a qualified id only where the short name is ambiguous, and
+     * compares the display name with the short name. */
+    private static String lastSegment(String id) {
+        int dot = id.lastIndexOf('.');
+        return dot < 0 ? id : id.substring(dot + 1);
     }
 
     private static String scalarString(@Nullable IJsonValue value) {

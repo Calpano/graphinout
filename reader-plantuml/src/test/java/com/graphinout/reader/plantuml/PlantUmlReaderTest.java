@@ -1,0 +1,275 @@
+package com.graphinout.reader.plantuml;
+
+import com.graphinout.base.cj.document.ICjDocument;
+import com.graphinout.base.cj.document.ICjEdge;
+import com.graphinout.base.cj.document.ICjGraph;
+import com.graphinout.base.cj.document.ICjNode;
+import com.graphinout.base.cj.stream.CjStream2CjWriter;
+import com.graphinout.base.cj.writer.CjWriter2CjDocumentWriter;
+import com.graphinout.base.input.SingleInputSource;
+import com.graphinout.foundation.pure.json.document.IJsonValue;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
+import static com.google.common.truth.Truth.assertThat;
+
+/** What the reader keeps of a class diagram: every class wherever it is declared, notes, and the UML details. */
+class PlantUmlReaderTest {
+
+    static ICjDocument read(String puml) throws IOException {
+        CjWriter2CjDocumentWriter docWriter = new CjWriter2CjDocumentWriter();
+        new PlantUmlReader().read(SingleInputSource.of("test.puml", puml), new CjStream2CjWriter(docWriter, true));
+        return docWriter.resultDoc();
+    }
+
+    static Set<String> nodeIds(ICjDocument doc) {
+        return doc.nodesAll().map(ICjNode::id).collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    /** Each graph as {@code id[node, …]}, so the nesting shows. */
+    static Set<String> graphs(ICjDocument doc) {
+        return doc.graphsAll()
+                .map(g -> g.id() + g.nodes().map(ICjNode::id).sorted().toList() + "<" + g.graphs().map(ICjGraph::id).sorted().toList())
+                .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    /** Every edge endpoint names a node that exists: no edge dangles. */
+    static void assertNoDanglingEdges(ICjDocument doc) {
+        Set<String> ids = nodeIds(doc);
+        doc.edgesAll().flatMap(ICjEdge::endpoints).forEach(ep -> assertThat(ids).contains(ep.node()));
+    }
+
+    static @Nullable String prop(@Nullable IJsonValue json, String key) {
+        if (json == null || !json.isObject()) return null;
+        IJsonValue v = json.resolve(key);
+        return (v != null && v.isString()) ? v.asString() : null;
+    }
+
+    static ICjNode node(ICjDocument doc, String id) {
+        return doc.nodesAll().filter(n -> id.equals(n.id())).findFirst().orElseThrow(() -> new AssertionError("no node " + id));
+    }
+
+    static String roundtrip(String puml) throws IOException {
+        String out1 = PlantUmlWriter.toPlantUml(read(puml));
+        String out2 = PlantUmlWriter.toPlantUml(read(out1));
+        assertThat(out2).isEqualTo(out1);
+        return out1;
+    }
+
+    @Test
+    @DisplayName("a class with a dotted name is a node, inside the packages its name implies")
+    void dottedName() throws IOException {
+        ICjDocument doc = read("@startuml\nclass a.b.C\nclass a.D\nC --> D\n@enduml\n");
+        assertThat(nodeIds(doc)).containsExactly("C", "D");
+        assertThat(graphs(doc)).containsExactly("null[]<[a]", "a[D]<[b]", "b[C]<[]");
+        assertNoDanglingEdges(doc);
+    }
+
+    @Test
+    @DisplayName("a package inside a package keeps its classes")
+    void nestedPackages() throws IOException {
+        ICjDocument doc = read("""
+                @startuml
+                package P {
+                  package Q {
+                    class X
+                    package R {
+                      class Z
+                    }
+                  }
+                }
+                class Y
+                X --> Y
+                Z --> X
+                @enduml
+                """);
+        assertThat(nodeIds(doc)).containsExactly("X", "Y", "Z");
+        assertThat(graphs(doc)).containsExactly("null[Y]<[P]", "P[]<[Q]", "Q[X]<[R]", "R[Z]<[]");
+        assertNoDanglingEdges(doc);
+        roundtrip(PlantUmlWriter.toPlantUml(doc));
+    }
+
+    @Test
+    @DisplayName("two classes with one name in two packages are two nodes")
+    void sameNameInTwoPackages() throws IOException {
+        String puml = """
+                @startuml
+                package p1 {
+                  class A
+                }
+                package p2 {
+                  class A
+                }
+                class B
+                p1.A --> p2.A
+                B --> p1.A
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertThat(nodeIds(doc)).containsExactly("B", "p1.A", "p2.A");
+        assertNoDanglingEdges(doc);
+        ICjDocument again = read(roundtrip(puml));
+        assertThat(nodeIds(again)).isEqualTo(nodeIds(doc));
+        assertThat(graphs(again)).isEqualTo(graphs(doc));
+    }
+
+    @Test
+    @DisplayName("a package and a class with the same name get different ids")
+    void packageNamedLikeClass() throws IOException {
+        ICjDocument doc = read("@startuml\npackage P {\n  class P\n}\n@enduml\n");
+        assertThat(graphs(doc)).containsExactly("null[]<[P]", "P[P.P]<[]");
+    }
+
+    @Test
+    @DisplayName("a note is a node of type note, with its text as label, and its link is an edge")
+    void notes() throws IOException {
+        String puml = """
+                @startuml
+                class A
+                note as N1
+                line1
+                line2
+                end note
+                note left of A : hi
+                N1 .. A
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        ICjNode n1 = node(doc, "N1");
+        assertThat(n1.types().map(t -> t.type()).toList()).containsExactly(PlantUmlReader.NOTE_TYPE);
+        assertThat(n1.labelEntries().getFirst().value()).isEqualTo("line1\nline2");
+        assertThat(prop(n1.jsonValue(), "uml:kind")).isNull();
+        assertThat(nodeIds(doc)).hasSize(3); // A, N1 and the note left of A
+        assertThat(doc.edgesAll().count()).isEqualTo(2);
+        assertNoDanglingEdges(doc);
+
+        String out = roundtrip(puml);
+        assertThat(out).contains("note as N1\nline1\nline2\nend note");
+        assertThat(read(out).nodesAll().filter(n -> n.types().findAny().isPresent()).count()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("stereotypes and generics are node data")
+    void stereotypesAndGenerics() throws IOException {
+        String puml = """
+                @startuml
+                class "Big" as Foo<T> <<S>>
+                class Bar<K,V> <<One>> <<Two>>
+                class Baz <<entity>> {
+                  +id
+                }
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertThat(prop(node(doc, "Foo").jsonValue(), PlantUmlReader.PROP_GENERIC)).isEqualTo("T");
+        assertThat(prop(node(doc, "Foo").jsonValue(), PlantUmlReader.PROP_STEREOTYPE)).isEqualTo("S");
+        assertThat(prop(node(doc, "Bar").jsonValue(), PlantUmlReader.PROP_GENERIC)).isEqualTo("K,V");
+        assertThat(prop(node(doc, "Bar").jsonValue(), PlantUmlReader.PROP_STEREOTYPE)).isEqualTo("One, Two");
+        assertThat(prop(node(doc, "Baz").jsonValue(), PlantUmlReader.PROP_STEREOTYPE)).isEqualTo("entity");
+
+        String out = roundtrip(puml);
+        assertThat(out).contains("class \"Big\" as Foo<T> <<S>>");
+        assertThat(out).contains("class Bar<K,V> <<One>> <<Two>>");
+    }
+
+    @Test
+    @DisplayName("cardinalities stay at their end, also when the arrow is turned around")
+    void cardinalities() throws IOException {
+        String puml = """
+                @startuml
+                class A
+                class B
+                A "1" *-- "many" B : owns
+                B "0..1" <-- A
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        List<String> edges = doc.edgesAll()
+                .map(e -> e.endpoints().map(ep -> ep.node()).toList() + " " + prop(e.data().jsonValue(), PlantUmlReader.PROP_CARD_FROM)
+                        + "/" + prop(e.data().jsonValue(), PlantUmlReader.PROP_CARD_TO))
+                .sorted().toList();
+        // `B "0..1" <-- A` reads as A --> B, with 0..1 at B, the target
+        assertThat(edges).containsExactly("[A, B] 1/many", "[A, B] null/0..1");
+
+        String out = roundtrip(puml);
+        assertThat(out).contains("A \"1\" *-- \"many\" B : owns");
+        assertThat(out).contains("A --> \"0..1\" B");
+    }
+
+    @Test
+    @DisplayName("objects, maps and the other class-like kinds are nodes")
+    void otherKinds() throws IOException {
+        String puml = """
+                @startuml
+                object o1 {
+                  name = "Bob"
+                }
+                map m {
+                  k => v
+                }
+                dataclass D
+                record R
+                metaclass M
+                stereotype St
+                circle C
+                diamond Di
+                o1 --> m
+                D --> Di
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertThat(nodeIds(doc)).containsExactly("C", "D", "Di", "M", "R", "St", "m", "o1");
+        assertThat(prop(node(doc, "o1").jsonValue(), "uml:kind")).isEqualTo("OBJECT");
+        assertThat(prop(node(doc, "Di").jsonValue(), "uml:kind")).isEqualTo("STATE_CHOICE");
+        assertThat(doc.edgesAll().count()).isEqualTo(2);
+        String out = roundtrip(puml);
+        assertThat(out).contains("object o1 {");
+        assertThat(out).contains("diamond Di");
+    }
+
+    @Test
+    @DisplayName("an association class is one edge: the two ends, and the class as a typed third endpoint")
+    void associationClass() throws IOException {
+        String puml = """
+                @startuml
+                class Student
+                class Course
+                class Enrollment
+                class Grade
+                (Student, Course) .. Enrollment
+                (Student, Course) .. Grade
+                @enduml
+                """;
+        ICjDocument doc = read(puml);
+        assertNoDanglingEdges(doc);
+        List<String> edges = doc.edgesAll()
+                .map(e -> e.edgeType().type() + e.endpoints().map(ep -> ep.node() + (ep.type() == null ? "" : ":" + ep.type())).sorted().toList())
+                .sorted().toList();
+        assertThat(edges).containsExactly(
+                "association[Course, Enrollment:association-class, Student]",
+                "association[Course, Grade:association-class, Student]");
+        // CJ endpoints are unordered: the ends come back sorted
+        String out = roundtrip(puml);
+        assertThat(out).contains("(Course, Student) .. Enrollment");
+    }
+
+    @Test
+    @DisplayName("a multi-line label keeps its line break")
+    void multiLineLabel() throws IOException {
+        String puml = "@startuml\nclass A\nclass B\nA --> B : line1\\nline2\nclass \"two\\nlines\" as C\n@enduml\n";
+        ICjDocument doc = read(puml);
+        assertThat(doc.edgesAll().findFirst().orElseThrow().edgeType().type()).isEqualTo("line1\nline2");
+        assertThat(node(doc, "C").labelEntries().getFirst().value()).isEqualTo("two\nlines");
+        String out = roundtrip(puml);
+        assertThat(out).contains("A --> B : line1\\nline2");
+        assertThat(out).contains("class \"two\\nlines\" as C");
+    }
+
+}

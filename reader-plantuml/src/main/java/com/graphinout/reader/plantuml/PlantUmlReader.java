@@ -13,6 +13,7 @@ import net.sourceforge.plantuml.SourceStringReader;
 import net.sourceforge.plantuml.security.SecurityProfile;
 import net.sourceforge.plantuml.security.SecurityUtils;
 import net.sourceforge.plantuml.abel.Entity;
+import net.sourceforge.plantuml.abel.GroupType;
 import net.sourceforge.plantuml.abel.LeafType;
 import net.sourceforge.plantuml.abel.Link;
 import net.sourceforge.plantuml.classdiagram.ClassDiagram;
@@ -20,6 +21,7 @@ import net.sourceforge.plantuml.core.Diagram;
 import net.sourceforge.plantuml.decoration.LinkDecor;
 import net.sourceforge.plantuml.decoration.LinkType;
 import net.sourceforge.plantuml.klimt.creole.Display;
+import net.sourceforge.plantuml.stereo.Stereotype;
 import net.sourceforge.plantuml.text.StringLocated;
 import org.jspecify.annotations.Nullable;
 
@@ -35,9 +37,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Reads PlantUML <b>class diagrams</b> into the Connected JSON model. Classes/interfaces/enums become nodes (with a
- * {@code uml:kind} property and an optional display label); relationships become directed, typed edges (with a
- * {@code uml:rel} property). Uses the PlantUML library only to <em>parse</em> (no rendering, so no Graphviz needed).
+ * Reads PlantUML <b>class diagrams</b> into the Connected JSON model. Classes, interfaces, enums, objects, … become
+ * nodes (with a {@code uml:kind} property, an optional display label, {@code uml:stereotype}, {@code uml:generic} and
+ * {@code uml:members}); notes become nodes of type {@value #NOTE_TYPE} with their text as label; packages become nested
+ * graphs; relationships become typed edges (with cardinalities as {@code card-from}/{@code card-to}). Uses the PlantUML
+ * library only to <em>parse</em> (no rendering, so no Graphviz needed).
  *
  * <p>Relationship classification and the source-&gt;target orientation are chosen so that {@link PlantUmlWriter}
  * reproduces an arrow that re-parses to the same model (stable round-trip). Each {@code @startuml .. @enduml} block
@@ -49,10 +53,24 @@ public class PlantUmlReader implements GioReader {
     public static final GioFileFormat FORMAT = new GioFileFormat(FORMAT_ID, "PlantUML Class Diagram", //
             ".puml", ".plantuml", ".pu", ".iuml");
 
-    /** Leaf types we treat as class-diagram nodes. */
-    private static final Set<LeafType> CLASS_KINDS = EnumSet.of(LeafType.CLASS, LeafType.INTERFACE,
+    /** Leaf types we treat as class-diagram nodes (their kind rides as {@code uml:kind}). */
+    static final Set<LeafType> CLASS_KINDS = EnumSet.of(LeafType.CLASS, LeafType.INTERFACE,
             LeafType.ABSTRACT_CLASS, LeafType.ENUM, LeafType.ANNOTATION, LeafType.PROTOCOL, LeafType.STRUCT,
-            LeafType.EXCEPTION, LeafType.ENTITY);
+            LeafType.EXCEPTION, LeafType.ENTITY, LeafType.OBJECT, LeafType.MAP, LeafType.DATACLASS, LeafType.RECORD,
+            LeafType.METACLASS, LeafType.STEREOTYPE, LeafType.CIRCLE, LeafType.STATE_CHOICE);
+
+    /** The CJ node type of a PlantUML note. Notes are nodes too, but not classes: they carry a type instead of a kind. */
+    public static final String NOTE_TYPE = "note";
+
+    /** Node data: the class's stereotypes {@code <<a>> <<b>>}, as {@code a, b}. */
+    public static final String PROP_STEREOTYPE = "uml:stereotype";
+    /** Node data: the class's generic parameters {@code Foo<K,V>}, as {@code K,V}. */
+    public static final String PROP_GENERIC = "uml:generic";
+    /** The endpoint type of the association class in {@code (A, B) .. C}: one undirected edge A, B, C, with C so typed. */
+    public static final String ASSOCIATION_CLASS = "association-class";
+    /** Edge data: the cardinality written at the source / target end, {@code A "1" --> "*" B}. */
+    public static final String PROP_CARD_FROM = "card-from";
+    public static final String PROP_CARD_TO = "card-to";
 
     /** A generic node-data member line: {@code key = value} (the encoding {@link PlantUmlWriter} uses for CJ data). */
     private static final Pattern DATA_MEMBER = Pattern.compile("^([A-Za-z_][\\w:.-]*)\\s*=\\s*(.*)$");
@@ -177,70 +195,180 @@ public class PlantUmlReader implements GioReader {
 
     /** Emit one PlantUML class diagram (one {@code @startuml} block) as a single top-level CJ graph. */
     private void emitDiagram(ICjStream cjStream, ClassDiagram cd) {
+        Entity root = cd.getRootGroup();
+
+        // the package tree. PlantUML's getChildrenGroups only answers for the root, so walk the parent links instead.
+        Map<Entity, List<Entity>> packagesByParent = new LinkedHashMap<>();
+        List<Entity> packages = new ArrayList<>();
+        for (Entity group : cd.groups()) {
+            if (group == root || group.getGroupType() == GroupType.ROOT) {
+                continue;
+            }
+            packages.add(group);
+            packagesByParent.computeIfAbsent(containerOf(group, root), k -> new ArrayList<>()).add(group);
+        }
+
+        // the leafs that become nodes, by the package that holds them
+        Map<Entity, List<Entity>> leafsByGroup = new LinkedHashMap<>();
+        List<Entity> nodeLeafs = new ArrayList<>();
+        for (Entity leaf : cd.leafs()) {
+            if (!isNode(leaf)) {
+                if (isPoint(leaf)) {
+                    continue; // an association class's point: becomes part of an edge below
+                }
+                reportWarn("Skipping unsupported " + leaf.getLeafType() + " '" + leaf.getName() + "'");
+                continue;
+            }
+            nodeLeafs.add(leaf);
+            leafsByGroup.computeIfAbsent(containerOf(leaf, root), k -> new ArrayList<>()).add(leaf);
+        }
+        Map<Entity, String> ids = ids(nodeLeafs, packages);
+
         // relationships (all emitted at the top graph; CJ edges reference node ids globally, across packages)
         List<String[]> edges = new ArrayList<>();
+        // `(A, B) .. C`: PlantUML makes a point with solid links to A and B and a dashed one to C
+        Map<Entity, List<Entity>> associationEnds = new LinkedHashMap<>();
+        Map<Entity, List<Entity>> associationClasses = new LinkedHashMap<>();
         for (Link link : cd.getLinks()) {
             if (link.getType().getStyle().isInvisible()) {
                 continue; // layout-only link
             }
-            String[] e = classify(link);
-            if (e != null) {
-                edges.add(e);
-            }
-        }
-
-        // group class leafs by their containing package (getParentContainer); null/root => top level
-        Entity root = cd.getRootGroup();
-        Map<Entity, List<Entity>> leafsByGroup = new LinkedHashMap<>();
-        for (Entity leaf : cd.leafs()) {
-            if (!CLASS_KINDS.contains(leaf.getLeafType())) {
+            Entity e1 = link.getEntity1();
+            Entity e2 = link.getEntity2();
+            if (e1 != null && e2 != null && (isPoint(e1) || isPoint(e2))) {
+                if (isPoint(e1) && isPoint(e2)) {
+                    continue; // two association classes on one association: only layout
+                }
+                Entity point = isPoint(e1) ? e1 : e2;
+                Entity other = point == e1 ? e2 : e1;
+                boolean dashed = link.getType().getStyle().toString().startsWith("DASHED");
+                (dashed ? associationClasses : associationEnds).computeIfAbsent(point, k -> new ArrayList<>()).add(other);
                 continue;
             }
-            Entity container = leaf.getParentContainer();
-            leafsByGroup.computeIfAbsent(container == null ? root : container, k -> new ArrayList<>()).add(leaf);
+            if (e1 == null || e2 == null || !ids.containsKey(e1) || !ids.containsKey(e2)) {
+                // an end we do not emit (e.g. an association-class point): an edge to it would dangle
+                continue;
+            }
+            edges.add(classify(link, ids));
         }
 
         // emit (CJ order within a graph: nodes, then edges, then sub-graphs)
         cjStream.graphStart(cjStream.createGraphChunk());
-        emitLeafNodes(cjStream, leafsByGroup.get(root));
+        emitLeafNodes(cjStream, leafsByGroup.get(root), ids);
         for (String[] e : edges) {
             emitEdge(cjStream, e);
         }
-        for (Entity pkg : cd.getChildrenGroups(root)) {
-            emitPackage(cjStream, cd, pkg, leafsByGroup);
+        associationEnds.forEach((point, ends) -> {
+            List<Entity> classes = associationClasses.getOrDefault(point, List.of());
+            if (ends.size() == 2 && classes.size() == 1 && ids.containsKey(ends.get(0)) && ids.containsKey(ends.get(1))
+                    && ids.containsKey(classes.getFirst())) {
+                emitAssociationClass(cjStream, ids.get(ends.get(0)), ids.get(ends.get(1)), ids.get(classes.getFirst()));
+            } else {
+                reportWarn("Skipping an association class PlantUML did not give two ends and one class");
+            }
+        });
+        for (Entity pkg : packagesByParent.getOrDefault(root, List.of())) {
+            emitPackage(cjStream, pkg, packagesByParent, leafsByGroup, ids);
         }
         cjStream.graphEnd();
     }
 
-    /** Emit a PlantUML package/namespace as a nested CJ sub-graph (id = package name), recursing into sub-packages. */
-    private void emitPackage(ICjStream cjStream, ClassDiagram cd, Entity group, Map<Entity, List<Entity>> leafsByGroup) {
+    private static boolean isPoint(Entity entity) {
+        return entity.getLeafType() == LeafType.POINT_FOR_ASSOCIATION;
+    }
+
+    /** {@code (a, b) .. c}: one undirected association a, b, whose third endpoint c is typed {@value #ASSOCIATION_CLASS}. */
+    private void emitAssociationClass(ICjStream cjStream, String a, String b, String c) {
+        var edge = cjStream.createEdgeChunk();
+        edge.addEndpoint(ep -> ep.node(a).direction(CjDirection.UNDIR));
+        edge.addEndpoint(ep -> ep.node(b).direction(CjDirection.UNDIR));
+        edge.addEndpoint(ep -> ep.node(c).direction(CjDirection.UNDIR).type(ASSOCIATION_CLASS));
+        edge.edgeType(ICjElementType.of("association"));
+        cjStream.edgeStart(edge);
+        cjStream.edgeEnd();
+    }
+
+    private static boolean isNode(Entity leaf) {
+        return CLASS_KINDS.contains(leaf.getLeafType()) || leaf.getLeafType() == LeafType.NOTE;
+    }
+
+    private static Entity containerOf(Entity entity, Entity root) {
+        Entity container = entity.getParentContainer();
+        return container == null ? root : container;
+    }
+
+    /**
+     * The CJ id of each node and package: its short name, as written, while no other node or package in the diagram
+     * has that name; otherwise PlantUML's qualified name ({@code p1.A}, which PlantUML also accepts as a reference).
+     * So two classes {@code A} in packages {@code p1} and {@code p2} keep apart, and the common case stays readable.
+     */
+    private static Map<Entity, String> ids(List<Entity> leafs, List<Entity> packages) {
+        Map<String, Integer> nameCount = new java.util.HashMap<>();
+        List<Entity> all = new ArrayList<>(leafs);
+        all.addAll(packages);
+        for (Entity e : all) {
+            nameCount.merge(e.getName(), 1, Integer::sum);
+        }
+        Map<Entity, String> ids = new java.util.HashMap<>();
+        for (Entity e : all) {
+            String name = e.getName();
+            ids.put(e, nameCount.get(name) > 1 ? e.getQuark().toString() : name);
+        }
+        return ids;
+    }
+
+    /** Emit a PlantUML package/namespace as a nested CJ sub-graph, recursing into sub-packages. */
+    private void emitPackage(ICjStream cjStream, Entity group, Map<Entity, List<Entity>> packagesByParent,
+                             Map<Entity, List<Entity>> leafsByGroup, Map<Entity, String> ids) {
         var graph = cjStream.createGraphChunk();
-        graph.id(group.getName());
+        graph.id(ids.get(group));
         cjStream.graphStart(graph);
-        emitLeafNodes(cjStream, leafsByGroup.get(group));
-        for (Entity child : cd.getChildrenGroups(group)) {
-            emitPackage(cjStream, cd, child, leafsByGroup);
+        emitLeafNodes(cjStream, leafsByGroup.get(group), ids);
+        for (Entity child : packagesByParent.getOrDefault(group, List.of())) {
+            emitPackage(cjStream, child, packagesByParent, leafsByGroup, ids);
         }
         cjStream.graphEnd();
     }
 
-    private void emitLeafNodes(ICjStream cjStream, @Nullable List<Entity> leafs) {
+    private void emitLeafNodes(ICjStream cjStream, @Nullable List<Entity> leafs, Map<Entity, String> ids) {
         if (leafs == null) {
             return;
         }
         for (Entity entity : leafs) {
-            String id = entity.getName();
+            String id = ids.get(entity);
             var node = cjStream.createNodeChunk();
             node.id(id);
+            LeafType kind = entity.getLeafType();
+            if (kind == LeafType.NOTE) {
+                // a note: its text is its label
+                node.addType(ICjElementType.of(NOTE_TYPE));
+                String text = displayString(entity.getDisplay());
+                if (text != null) {
+                    node.addLabelWithoutLanguage(text);
+                }
+                cjStream.nodeStart(node);
+                cjStream.nodeEnd();
+                continue;
+            }
             // A plain `class Foo` carries no information worth recording: dropping the default CLASS kind keeps a bare
             // node bare (no mechanical `uml:kind = CLASS` triple). Non-default kinds (INTERFACE, ENUM, …) are kept.
-            LeafType kind = entity.getLeafType();
             if (kind != LeafType.CLASS) {
                 node.addProperty("uml:kind", kind.name());
             }
             String display = displayString(entity.getDisplay());
-            if (display != null && !display.equals(id)) {
+            if (display != null && !display.equals(entity.getName())) {
                 node.addLabelWithoutLanguage(display);  // an `as` alias / quoted display name
+            }
+            String generic = entity.getGeneric();
+            if (generic != null && !generic.isBlank()) {
+                node.addProperty(PROP_GENERIC, generic.trim());
+            }
+            Stereotype stereotype = entity.getStereotype();
+            if (stereotype != null) {
+                List<String> names = stereotype.getMultipleLabels();
+                if (names != null && !names.isEmpty()) {
+                    node.addProperty(PROP_STEREOTYPE, String.join(", ", names));
+                }
             }
             List<CharSequence> body = entity.getBodier().getRawBody();
             if (body != null && !body.isEmpty()) {
@@ -273,6 +401,8 @@ public class PlantUmlReader implements GioReader {
         final String line = e[5];        // UML kind kept as `line` when a label/stereotype takes the predicate slot
         final String nav = e[6];         // navigability/direction marker: undirected|both (plain) or to|from|both (decorated)
         final String style = e[7];       // presentation styling: dotted|bold (UML has no such relation)
+        final String cardFrom = e[8];    // cardinality at the source end
+        final String cardTo = e[9];      // cardinality at the target end
         var edge = cjStream.createEdgeChunk();
         if (undirected) {
             edge.addEndpoint(ep -> ep.node(src).direction(CjDirection.UNDIR));
@@ -293,6 +423,12 @@ public class PlantUmlReader implements GioReader {
         if (style != null) {
             edge.addProperty("style", style);
         }
+        if (cardFrom != null) {
+            edge.addProperty(PROP_CARD_FROM, cardFrom);
+        }
+        if (cardTo != null) {
+            edge.addProperty(PROP_CARD_TO, cardTo);
+        }
         if (label != null) {
             edge.addLabelWithoutLanguage(label);
         }
@@ -301,7 +437,8 @@ public class PlantUmlReader implements GioReader {
     }
 
     /**
-     * Classify a relationship into {@code [source, target, predicate, label, undirected, line, nav, style]} using
+     * Classify a relationship into {@code [source, target, predicate, label, undirected, line, nav, style, cardFrom,
+     * cardTo]} using
      * <b>standard UML relationship names</b> as the type.
      *
      * <ul>
@@ -320,14 +457,11 @@ public class PlantUmlReader implements GioReader {
      * <p>A relationship <em>name</em> (a «stereotype» or textual label) becomes the predicate and the UML kind rides as
      * the {@code line} property — dropped when it is the default {@code association}; otherwise the kind is the predicate.
      *
-     * @return the tuple, or {@code null} if the link has no endpoints.
+     * @param ids the CJ id of each entity; both ends of the link must be in it
      */
-    private String @Nullable [] classify(Link link) {
+    private String[] classify(Link link, Map<Entity, String> ids) {
         Entity e1 = link.getEntity1();
         Entity e2 = link.getEntity2();
-        if (e1 == null || e2 == null) {
-            return null;
-        }
         LinkType lt = link.getType();
         // PlantUML numbers the decorations opposite to the entities: decor1 sits at the entity2 end, decor2 at entity1.
         LinkDecor atE2 = lt.getDecor1();
@@ -354,6 +488,7 @@ public class PlantUmlReader implements GioReader {
         String src;
         String tgt;
         boolean undirected;
+        boolean reversed = false; // source is entity2
         String nav = null;
 
         String shapeE1 = decorationShape(atE1);
@@ -368,8 +503,9 @@ public class PlantUmlReader implements GioReader {
             boolean decorAtTarget = !("diamond-filled".equals(shape) || "diamond-hollow".equals(shape));
             Entity source = decorAtTarget ? otherEnd : decorEnd;
             Entity target = decorAtTarget ? decorEnd : otherEnd;
-            src = source.getName();
-            tgt = target.getName();
+            src = ids.get(source);
+            tgt = ids.get(target);
+            reversed = source != e1;
             undirected = false;
             // Navigability open arrow(s) coexisting with the structural decoration.
             boolean arrowAtTarget = (target == e2 ? atE2 : atE1) == LinkDecor.ARROW;
@@ -377,8 +513,8 @@ public class PlantUmlReader implements GioReader {
             nav = (arrowAtTarget && arrowAtSource) ? "both" : arrowAtTarget ? "to" : arrowAtSource ? "from" : null;
         } else {
             // Plain link family: solid ⇒ association, dashed ⇒ dependency; direction from the open arrow side.
-            src = e1.getName();
-            tgt = e2.getName();
+            src = ids.get(e1);
+            tgt = ids.get(e2);
             type = dashed ? "dependency" : "association";
             boolean a2End = (atE2 == LinkDecor.ARROW); // arrow at entity2 end ⇒ e1 -> e2
             boolean a1End = (atE1 == LinkDecor.ARROW); // arrow at entity1 end ⇒ e2 -> e1
@@ -390,6 +526,7 @@ public class PlantUmlReader implements GioReader {
             } else if (a1End) {
                 undirected = false;
                 String t = src; src = tgt; tgt = t; // `A <-- B` ⇒ `B --> A`
+                reversed = true;
             } else {
                 undirected = true;
                 nav = "undirected"; // `A -- B`
@@ -405,7 +542,16 @@ public class PlantUmlReader implements GioReader {
             predicate = type;
             line = null;
         }
-        return new String[]{src, tgt, predicate, null, undirected ? "1" : "0", line, nav, style};
+        // PlantUML's first quantifier is written at entity1, the second at entity2
+        String q1 = blankToNull(link.getQuantifier1());
+        String q2 = blankToNull(link.getQuantifier2());
+        String cardFrom = reversed ? q2 : q1;
+        String cardTo = reversed ? q1 : q2;
+        return new String[]{src, tgt, predicate, null, undirected ? "1" : "0", line, nav, style, cardFrom, cardTo};
+    }
+
+    private static @Nullable String blankToNull(@Nullable String s) {
+        return s == null || s.isBlank() ? null : s.trim();
     }
 
     /** The structural decoration shape at an end, or {@code null} for NONE/ARROW/exotic decors (the plain-link family). */
@@ -441,11 +587,12 @@ public class PlantUmlReader implements GioReader {
         if (display == null || Display.isNull(display) || display.isWhite()) {
             return null;
         }
-        String s = display.toString().trim();
-        // Display.toString() wraps lines like "[likes]"; strip the surrounding brackets for a single line.
-        if (s.startsWith("[") && s.endsWith("]")) {
-            s = s.substring(1, s.length() - 1).trim();
+        // one string, lines joined by a newline (Display.toString() would give "[line1, line2]")
+        List<String> lines = new ArrayList<>();
+        for (CharSequence line : display.asList()) {
+            lines.add(line.toString());
         }
+        String s = String.join("\n", lines).strip();
         return s.isEmpty() ? null : s;
     }
 
