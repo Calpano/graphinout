@@ -1,0 +1,21 @@
+' Synthetic: diagram-wide commands that no file in test-data/ uses.
+' Each `expect` line names an element (graph, node:<id>, edge:<endpoint ids, sorted>), a data key and its value.
+' expect graph plantuml:assume = dark
+' expect graph plantuml:option = handwritten true
+' expect graph plantuml:rotate = true
+' expect graph plantuml:page = 2x3
+' expect graph plantuml:minwidth = 300
+' expect graph plantuml:remove = $gone
+' expect graph plantuml:restore = $back
+@startuml
+!assume transparent dark
+!option handwritten true
+rotate
+page 2x3
+minwidth 300
+class A $gone
+class B $back
+A --> B
+remove $gone
+restore $back
+@enduml

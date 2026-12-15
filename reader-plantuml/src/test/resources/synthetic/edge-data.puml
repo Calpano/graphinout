@@ -1,0 +1,22 @@
+' Synthetic: what a relation can carry beyond the cardinalities.
+' expect edge:A,B plantuml:role-from = owner
+' expect edge:A,B plantuml:role-to = items
+' expect edge:A,B card-from = 1
+' expect edge:A,B card-to = *
+' expect edge:C,D plantuml:qualifier-to = key
+' expect edge:E,F plantuml:url = https://example.org/rel
+' expect edge:E,F uml:stereotype = uses
+' expect edge:G,H plantuml:inside = 0
+' expect edge:I,J plantuml:weight = 2
+' expect edge:K,L plantuml:constraint = xor
+' expect edge:K,M plantuml:constraint = xor
+@startuml
+A "1"/owner --> "*"/items B
+C --> [key] D
+E --> F [[https://example.org/rel]] <<uses>>
+G -0-> H
+@2 I --> J
+K --> L
+K --> M
+constraint on links : xor
+@enduml

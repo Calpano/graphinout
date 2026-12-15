@@ -1,0 +1,9 @@
+' Synthetic: an association class whose links carry more than the plain `(A, B) .. C`.
+' expect edge:A,B,C plantuml:couple-line = DASHED
+' expect edge:A,B,C plantuml:class-decor-point = ARROW
+' expect edge:A,B,C plantuml:class-card = 1
+' expect edge:A,B,C plantuml:class-label = grade
+@startuml
+A .. B
+(A, B) <.. "1" C : grade
+@enduml

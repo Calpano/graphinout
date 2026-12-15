@@ -1,0 +1,14 @@
+' Synthetic: sprites, and a sprite in a class's spot.
+' expect graph plantuml:sprite = dot [4x4/16]\nFFFF\nF00F\nF00F\nFFFF\nbox <svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>
+' expect node:Marked plantuml:spotSprite = dot
+' expect node:Marked uml:stereotype = Marked
+@startuml
+sprite $dot [4x4/16] {
+FFFF
+F00F
+F00F
+FFFF
+}
+sprite $box <svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>
+class Marked <<($dot) Marked>>
+@enduml

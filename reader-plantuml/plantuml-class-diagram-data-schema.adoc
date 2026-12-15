@@ -1,0 +1,284 @@
+= PlantUML Class Diagram: CJ Data Schema
+:toc:
+:source-highlighter: rouge
+
+What `PlantUmlReader` puts into the `data` of the CJ document, graphs, nodes and edges, as JSON Schema (2020-12).
+`PlantUmlWriter` reads the same keys back.
+
+== Conventions
+
+Keys come in three groups:
+
+* *No prefix* (`line`, `nav`, `style`, `card-from`, `card-to`): the meaning of a relation, shared with the other UML readers (ddot).
+* *`uml:`*: UML content that PlantUML has no monopoly on: kind, stereotypes, generics, members.
+* *`plantuml:`*: how PlantUML draws or wrote it. A reader of another format may ignore these keys and lose no meaning.
+
+Every value is a string, except `uml:members` and `plantuml:member-notes`, which are arrays of objects.
+Flags are the string `"true"` and are left out when false.
+Keys that PlantUML allows more than once (`skinparam`, `hide`, `sprite`, ...) hold all values written, in order, joined by a line break (`\n`).
+
+Only keys with a value are written: every key is optional.
+
+== Document
+
+The document carries no data.
+Each diagram (each `@startuml` block, and each page of one after `newpage`) is a top-level graph.
+
+[source,json]
+----
+{ "$id": "plantuml-class-diagram/document-data", "type": "object", "maxProperties": 0 }
+----
+
+== Graph
+
+The data of the diagram as a whole: what is set once for the drawing.
+The graph of a package (inside its package node) carries no data.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plantuml-class-diagram/graph-data",
+  "type": "object",
+  "properties": {
+    "plantuml:title":       { "type": "string", "description": "`title`, multi-line block included" },
+    "plantuml:caption":     { "type": "string" },
+    "plantuml:header":      { "type": "string" },
+    "plantuml:footer":      { "type": "string" },
+    "plantuml:legend":      { "type": "string" },
+    "plantuml:mainframe":   { "type": "string" },
+    "plantuml:direction":   { "enum": ["left-to-right", "top-to-bottom"] },
+    "plantuml:allowmixing": { "const": "true" },
+    "plantuml:separator":   { "type": "string", "description": "`set separator X`; `none` makes dotted names flat" },
+    "plantuml:scale":       { "type": "string", "description": "as written: `2`, `1.5`, `200 width`, ..." },
+    "plantuml:minwidth":    { "type": "string" },
+    "plantuml:rotate":      { "const": "true" },
+    "plantuml:page":        { "type": "string", "pattern": "^\\d+x\\d+$" },
+    "plantuml:skin":        { "type": "string" },
+    "plantuml:theme":       { "type": "string", "description": "the name only; a theme `from` a file or URL is not read" },
+    "plantuml:assume":      { "type": "string" },
+    "plantuml:pragma":      { "$ref": "#/$defs/lines", "description": "`!pragma NAME VALUE`, one per line" },
+    "plantuml:option":      { "$ref": "#/$defs/lines" },
+    "plantuml:skinparam":   { "$ref": "#/$defs/lines", "description": "`KEY VALUE`; a `skinparam X { ... }` block as `XKey Value` lines" },
+    "plantuml:style":       { "$ref": "#/$defs/lines", "description": "`<style>` blocks and one-line styles, as written" },
+    "plantuml:sprite":      { "$ref": "#/$defs/lines", "description": "inline sprites, name first; sprite files are not read" },
+    "plantuml:hide":        { "$ref": "#/$defs/lines", "description": "the argument of each `hide`" },
+    "plantuml:show":        { "$ref": "#/$defs/lines" },
+    "plantuml:remove":      { "$ref": "#/$defs/lines" },
+    "plantuml:restore":     { "$ref": "#/$defs/lines" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "lines": { "type": "string", "description": "one value per line, in the order written" }
+  }
+}
+----
+
+== Node
+
+A node is one of three things:
+
+* a *class* (of any kind: interface, enum, map, json, object, a described element such as `component`),
+* a *note* (CJ node type `note`; the label is its text),
+* a *package* (holds a graph; `namespace`, `folder`, `frame`, ... are packages too).
+
+A class that holds inner classes also holds a graph, and then always has `uml:kind`, so it is not taken for a package.
+
+Two sources of node data are open: the rows of a `map` (`key => value`), and fields written `key = value` (no visibility, no modifiers, not in an enum).
+Both become node data under their own key, as text.
+A map row's key can be any text (`[ID]`, `1`, `[[https://example.org label]]`).
+So node data allows further string keys, but none in the `uml:` and `plantuml:` namespaces: those are reserved.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plantuml-class-diagram/node-data",
+  "type": "object",
+  "properties": {
+    "uml:kind": {
+      "description": "Not written for a plain class without inner classes (CLASS is the default) and for packages and notes.",
+      "enum": ["CLASS", "ABSTRACT_CLASS", "INTERFACE", "ENUM", "ANNOTATION", "ENTITY", "CIRCLE", "STATE_CHOICE",
+               "PROTOCOL", "STRUCT", "EXCEPTION", "METACLASS", "STEREOTYPE", "DATACLASS", "RECORD",
+               "MAP", "JSON", "OBJECT", "ASSOCIATION",
+               "DESCRIPTION", "PORTIN", "PORTOUT", "USECASE", "USECASE_BUSINESS", "STATE"]
+    },
+    "uml:stereotype":    { "type": "string", "description": "`<<a>> <<b>>` as `a, b`" },
+    "uml:generic":       { "type": "string", "description": "`Foo<K,V>` as `K,V`" },
+    "uml:package-style": {
+      "description": "A package's shape, when not the default. `namespace` is `plantuml:namespace` instead.",
+      "enum": ["package", "rectangle", "hexagon", "node", "artifact", "folder", "file", "frame", "cloud", "action",
+               "process", "database", "storage", "component", "card", "queue", "stack",
+               "actor_awesome", "actor_hollow", "actor_stickman", "actor_stickman_business", "agent", "archimate",
+               "boundary", "collections", "component_rectangle", "component1", "component2", "control",
+               "entity_domain", "group", "interface", "label", "partition", "person", "usecase", "usecase_business"]
+    },
+    "uml:members": { "type": "array", "items": { "$ref": "#/$defs/member" } },
+
+    "plantuml:namespace":    { "const": "true", "description": "the package was declared `namespace`" },
+    "plantuml:static":       { "const": "true", "description": "declared `static class`" },
+    "plantuml:symbol":       { "type": "string", "description": "for kind DESCRIPTION: the element keyword (`component`, `actor`, `database`, ...); `interface` for `()` " },
+    "plantuml:json":         { "type": "string", "description": "the body of a `json` entity, as written" },
+    "plantuml:member-notes": { "type": "array", "items": { "$ref": "#/$defs/memberNote" } },
+    "plantuml:position":     { "enum": ["left", "right", "top", "bottom"], "description": "a note: `note left of X`, as written" },
+    "plantuml:together":     { "type": "string", "description": "the `together` block the node was declared in" },
+
+    "plantuml:color":       { "type": "string", "description": "background, as written: `#pink`, `#red/blue`, ..." },
+    "plantuml:line-color":  { "type": "string", "description": "`##blue`" },
+    "plantuml:line-style":  { "type": "string", "description": "`##[dashed]`: `dashed`, `dotted`, `bold`" },
+    "plantuml:url":         { "type": "string", "description": "the content of `[[...]]`, brackets removed" },
+    "plantuml:visibility":  { "enum": ["-", "#", "~", "+"], "description": "`-class Foo`" },
+    "plantuml:tags":        { "type": "string", "description": "`$a $b` as `a b`" },
+    "plantuml:spot":        { "type": "string", "description": "`<< (S,#color) >>`: the letter in the circle" },
+    "plantuml:spotColor":   { "type": "string" },
+    "plantuml:spotSprite":  { "type": "string" }
+  },
+  "patternProperties": {
+    "^(?!uml:|plantuml:)": { "type": "string", "description": "a map row (any text as key) or a `key = value` field" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "member": {
+      "description": "A line in a class body. `text` is the line as written, trimmed; the other keys are its parts.",
+      "type": "object",
+      "required": ["kind", "text"],
+      "properties": {
+        "kind":       { "enum": ["field", "method", "separator"] },
+        "text":       { "type": "string" },
+        "visibility": { "enum": ["-", "#", "~", "+", "*"], "description": "`*`: mandatory (IE notation)" },
+        "static":     { "const": true },
+        "abstract":   { "const": true },
+        "name":       { "type": "string", "description": "a method: before `(`; a field: before `:`, else the last word" },
+        "parameters": { "type": "string", "description": "a method: between the parentheses, as written" },
+        "type":       { "type": "string", "description": "after `:`, or before the name (`int count`)" },
+        "url":        { "type": "string" },
+        "line":       { "enum": ["--", "==", "..", "__"], "description": "a separator" },
+        "title":      { "type": "string", "description": "a separator: `-- title --`" }
+      },
+      "if": { "properties": { "kind": { "const": "separator" } } },
+      "then": { "required": ["line"], "properties": { "visibility": false, "static": false, "abstract": false, "name": false, "parameters": false, "type": false, "url": false } },
+      "else": { "required": ["name"], "properties": { "line": false, "title": false } },
+      "additionalProperties": false
+    },
+    "memberNote": {
+      "description": "`note left of A::m`: a note on one member.",
+      "type": "object",
+      "required": ["side", "member", "text"],
+      "properties": {
+        "side":   { "enum": ["left", "right"] },
+        "member": { "type": "string" },
+        "text":   { "type": "string" },
+        "top":    { "const": true, "description": "written at the top level, while the class is in a package" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
+----
+
+Note that `static` and `abstract` in a member are JSON booleans, as is `top` in a member note: these sit inside arrays, not as flat data.
+
+== Edge
+
+The edge type is the relation's name: its label or `<<stereotype>>` if it has one, else its UML name (`association`, `dependency`, `generalization`, `realization`, `composition`, `aggregation`, `crowfoot`, `nested`, `not-navigable`).
+A named relation keeps its UML name in `line`, unless that is plain `association`.
+
+Directed edges go from source (`in`) to target (`out`); undirected edges come with their ends sorted by node id.
+
+An association class `(A, B) .. C` is one undirected `association` edge with three endpoints: A, B, and C, whose endpoint type is `association-class`.
+Its `plantuml:couple-*` and `plantuml:class-*` keys tell how the two links were written.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plantuml-class-diagram/edge-data",
+  "type": "object",
+  "properties": {
+    "line":      { "$ref": "#/$defs/umlName", "description": "the UML kind of a named relation" },
+    "nav":       { "enum": ["to", "from", "both", "undirected"], "description": "open arrows beside a shape, or an undirected/both-ways plain line" },
+    "style":     { "enum": ["dotted", "bold", "lollipop", "socket"] },
+    "card-from": { "type": "string", "description": "the text in quotes at the source end, usually a cardinality" },
+    "card-to":   { "type": "string" },
+
+    "uml:stereotype": { "type": "string", "description": "a stereotype written on the arrow, beside its label" },
+
+    "plantuml:role-from":      { "type": "string" },
+    "plantuml:role-to":        { "type": "string" },
+    "plantuml:qualifier-from": { "type": "string", "description": "`[key]`" },
+    "plantuml:qualifier-to":   { "type": "string" },
+    "plantuml:decor-from":     { "$ref": "#/$defs/exoticDecor" },
+    "plantuml:decor-to":       { "$ref": "#/$defs/exoticDecor" },
+    "plantuml:dashed":         { "const": "true", "description": "a dashed composition, aggregation, ..." },
+    "plantuml:reversed":       { "const": "true", "description": "a directed edge written from target to source" },
+    "plantuml:label-stereotype": { "const": "true", "description": "the type was written as the label `: <<type>>`" },
+    "plantuml:hidden":         { "const": "true", "description": "only for the layout" },
+
+    "plantuml:direction":       { "enum": ["left", "right", "up", "down"] },
+    "plantuml:length":          { "type": "string", "pattern": "^\\d+$", "description": "the number of characters of the arrow body, when not 2" },
+    "plantuml:line-options":    { "type": "string", "description": "`-[#red,dashed,thickness=2]->` as `#red,dashed,thickness=2`" },
+    "plantuml:color":           { "type": "string" },
+    "plantuml:url":             { "type": "string" },
+    "plantuml:label-direction": { "enum": ["<", ">"] },
+    "plantuml:note":            { "type": "string", "description": "`note on link`" },
+    "plantuml:note-link":       { "const": "true", "description": "the dashed line from a note to what it notes" },
+    "plantuml:constraint":      { "type": "string", "description": "`<>` constraint on the last two links, with its text" },
+    "plantuml:inside":          { "type": "string" },
+    "plantuml:weight":          { "type": "string" },
+    "plantuml:visibility":      { "enum": ["-", "#", "~", "+"] },
+
+    "plantuml:couple-a":           { "type": "string", "description": "association class: the first of the couple, as written" },
+    "plantuml:couple-b":           { "type": "string" },
+    "plantuml:couple-card-a":      { "type": "string" },
+    "plantuml:couple-card-b":      { "type": "string" },
+    "plantuml:couple-decor-a":     { "$ref": "#/$defs/decor" },
+    "plantuml:couple-decor-b":     { "$ref": "#/$defs/decor" },
+    "plantuml:couple-label":       { "type": "string" },
+    "plantuml:couple-line":        { "enum": ["DASHED", "BOLD"], "description": "absent: SOLID" },
+    "plantuml:class-first":        { "const": "true", "description": "written `C .. (A, B)`" },
+    "plantuml:class-decor-point":  { "$ref": "#/$defs/decor" },
+    "plantuml:class-decor-class":  { "$ref": "#/$defs/decor" },
+    "plantuml:class-card":         { "type": "string" },
+    "plantuml:class-label":        { "type": "string" },
+    "plantuml:class-line":         { "enum": ["SOLID", "BOLD"], "description": "absent: DASHED" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "umlName": {
+      "enum": ["association", "dependency", "generalization", "realization", "composition", "aggregation",
+               "crowfoot", "nested", "not-navigable"]
+    },
+    "decor": {
+      "description": "PlantUML's LinkDecor names; NONE is never written.",
+      "enum": ["ARROW", "EXTENDS", "COMPOSITION", "AGGREGATION", "CROWFOOT", "PLUS", "NOT_NAVIGABLE", "PARENTHESIS",
+               "REDEFINES", "DEFINEDBY", "CIRCLE_CROWFOOT", "CIRCLE_LINE", "DOUBLE_LINE", "LINE_CROWFOOT",
+               "ARROW_TRIANGLE", "CIRCLE_CONNECT", "HALF_ARROW_UP", "HALF_ARROW_DOWN", "CIRCLE", "CIRCLE_FILL", "SQUARE"]
+    },
+    "exoticDecor": {
+      "description": "An end shape with no UML name: the relation's type comes from the line alone.",
+      "enum": ["REDEFINES", "DEFINEDBY", "CIRCLE_CROWFOOT", "CIRCLE_LINE", "DOUBLE_LINE", "LINE_CROWFOOT",
+               "ARROW_TRIANGLE", "CIRCLE_CONNECT", "HALF_ARROW_UP", "HALF_ARROW_DOWN", "CIRCLE", "CIRCLE_FILL", "SQUARE"]
+    }
+  }
+}
+----
+
+== Endpoint types
+
+[cols="1,3"]
+|===
+| Type | Meaning
+
+| `association-class` | The class C of an association class `(A, B) .. C`.
+|===
+
+Ports: a link at `Map::row` or `Class::member` ends at the port of that name; the node lists it in its ports.
+
+== Node types
+
+[cols="1,3"]
+|===
+| Type | Meaning
+
+| `note` | A PlantUML note. Its label is the text; it is linked to what it notes by an edge with `plantuml:note-link`.
+|===

@@ -1,0 +1,8 @@
+' Synthetic: a static class, and tags.
+' expect node:Inner plantuml:static = true
+' expect node:Tagged plantuml:tags = red blue
+@startuml
+static class Inner
+class Tagged $red $blue
+Inner --> Tagged
+@enduml
