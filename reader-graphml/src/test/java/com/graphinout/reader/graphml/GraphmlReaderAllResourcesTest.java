@@ -25,9 +25,9 @@ import java.util.List;
 import static com.graphinout.base.ReaderTests.testReadResourceToGraph;
 import static org.slf4j.LoggerFactory.getLogger;
 
-class GraphmlReaderTest2 extends AbstractReaderTest {
+class GraphmlReaderAllResourcesTest extends AbstractReaderTest {
 
-    private static final Logger log = getLogger(GraphmlReaderTest2.class);
+    private static final Logger log = getLogger(GraphmlReaderAllResourcesTest.class);
 
     protected List<ContentError> expectedErrors(String resourceName) {
         return switch (resourceName) {
@@ -69,7 +69,10 @@ class GraphmlReaderTest2 extends AbstractReaderTest {
         log.info("Recorded content errors: " + contentErrors);
     }
 
-    /** This test helps to pin-point issues with a specific resource */
+    /**
+     * A debugging aid: put the path of a troublesome file here and run it from the IDE. Disabled because the file named
+     * is an arbitrary one, which {@link GraphmlReaderContentErrorTest} reads anyway, with all others.
+     */
     @Test
     @Disabled("intended for local use to debug a specific resource")
     void testWithOneResource() throws IOException {

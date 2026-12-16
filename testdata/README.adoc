@@ -18,7 +18,7 @@ into every provider (`graphmlResources()`, `xmlResources()`, `cjResources*()`, �
 ====
 As migration has progressed, the external checkout is now *required* to run the full test suite.
 Several tests load migrated files by exact path (e.g. `XmlTest.testNamespaces`,
-`GraphmlReaderTest2`, `GioEngineCoreTest`) and will *fail* — not skip — without it.
+`GraphmlReaderAllResourcesTest`, `GioEngineCoreTest`) and will *fail* — not skip — without it.
 Parameterized providers still degrade gracefully (fewer cases), but the build as a whole needs the
 data repo checked out.
 ====

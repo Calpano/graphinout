@@ -27,6 +27,10 @@ public class GraphmlTest {
         // to `return`, which reported a PASS having asserted nothing and left no trace in the report; an
         // abort records a real skip with a reason instead. No coverage is lost: that these fixtures are
         // REJECTED is asserted in GraphmlReaderContentErrorTest#readAllGraphmlFiles.
+        // All are well-formed XML. What is invalid:
+        // - greek2, haitimap2: a line of "=====" as text directly inside <graphml>, before <graph>
+        // - synthetic/root: the root element is <myroot>, not <graphml>
+        // - yed-3.12.2/graph1_test: edge e1 has target n4, but there is no node n4
         Assumptions.assumeFalse(TestFileUtil.isInvalid(xmlResource, "graphml", "xml"),
                 () -> "fixture is tagged --INVALID; rejection is asserted in GraphmlReaderContentErrorTest: "
                         + xmlResource.getPath());

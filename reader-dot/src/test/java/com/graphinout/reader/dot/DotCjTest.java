@@ -21,6 +21,23 @@ import java.util.List;
 
 import static org.slf4j.LoggerFactory.getLogger;
 
+/**
+ * Round-trips every DOT fixture through CJ.
+ * <p>
+ * Both tests skip the fixtures tagged {@code --INVALIDdot}. Graphviz' own {@code dot} reports a syntax error for each:
+ * <ul>
+ *   <li>{@code edge-mid-attrs}: {@code A -> B [color=red] -> C}: an attribute list ends the statement, so it cannot
+ *       stand in the middle of an edge chain</li>
+ *   <li>{@code edge-multi-mid-attrs}: the same, twice in one chain</li>
+ *   <li>{@code node-attrs-before-edge}: {@code A [label="x"] -> B}: the same, after the first node</li>
+ *   <li>{@code group-with-subgraph}: <code>{ B, subgraph { C; D } }</code>: a comma list holds node ids, not
+ *       subgraphs</li>
+ *   <li>{@code gen12-html-gt-in-text}: {@code <<B>2 > 1</B>>}: unescaped {@code >} in the text of an HTML label</li>
+ *   <li>{@code gen15-html-attr-gt}: {@code <B title=">">}: unescaped {@code >} in an HTML attribute</li>
+ *   <li>{@code gen16-html-attr-lt}: {@code <B title="<">}: unescaped {@code <} in an HTML attribute</li>
+ *   <li>{@code simple2}: {@code A -- B} in a {@code digraph}, which only allows {@code ->}</li>
+ * </ul>
+ */
 class DotCjTest {
 
     private static final Logger log = getLogger(DotCjTest.class);

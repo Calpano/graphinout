@@ -50,6 +50,11 @@ public class Graphml2CjAndBackTest {
         XmlAssert.xAssertThatIsSameXml(xml_out, xml_in);
     }
 
+    /**
+     * A debugging aid: logs the CJ events each GraphML file gives. Disabled because it asserts nothing about them, only
+     * that nothing is thrown, and {@link #testAllXml_Graphml_Cj_Graphml_Xml} covers more: it reads the same files and
+     * also compares the result. Nothing is broken here: it passes when enabled (checked 2026-12-16).
+     */
     @ParameterizedTest(name = "{index}: {0}")
     @MethodSource("com.graphinout.testdata.TestFileProvider#graphmlResources")
     @DisplayName("Run XML->Graphml->Cj")

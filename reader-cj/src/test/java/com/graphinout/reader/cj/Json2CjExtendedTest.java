@@ -19,6 +19,17 @@ import static com.graphinout.base.input.SingleInputSourceOfString.inputSource;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+/**
+ * "Extended CJ": a looser input syntax than CJ, with {@code nodes} and {@code edges} at the top level instead of inside
+ * {@code graphs}, and aliases ({@code node}, {@code edge}, {@code from}/{@code to}, {@code source}/{@code target}).
+ * <p>
+ * {@link Json2CjWriter} does not support it. Do not just remove the {@code @Disabled}: most of these tests would then
+ * pass without proving anything. They only assert that nothing is thrown, while the writer silently drops top-level
+ * nodes and edges and gives an empty document. To enable them, first assert the resulting nodes and edges.
+ * <p>
+ * {@link #testCompleteExample()} also needs its file, which moved to the external corpus:
+ * {@code graph-test-data/json/connected-json5/example.connected.json5}.
+ */
 @Disabled("Extended CJ parsing is not implemented yet")
 class Json2CjExtendedTest {
 
