@@ -11,6 +11,7 @@ import com.graphinout.base.input.SingleInputSource;
 import com.graphinout.base.output.InMemoryOutputSink;
 import com.graphinout.testdata.TestFileUtil;
 import io.github.classgraph.Resource;
+import org.apache.jena.rdf.model.Model;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 
@@ -56,6 +57,22 @@ class RdfRoundTripTest {
 
         assertFalse(resultRdf.isEmpty(), "RDF output should not be empty");
         assertTrue(resultRdf.contains("knows") || resultRdf.contains("http://example.org/knows"), "RDF should contain the 'knows' predicate");
+    }
+
+    /** A blank node as {@code rdf:type} used to come back as the IRI {@code <_:...>}. */
+    @Test
+    void blankNodeAsType() throws IOException {
+        String turtle = """
+                @prefix ex: <http://example.org/> .
+                ex:a a _:t .
+                _:t ex:name "T" .
+                """;
+        CjWriter2CjDocumentWriter cj2document = new CjWriter2CjDocumentWriter();
+        new RdfTurtleReader().read(SingleInputSource.of("test.ttl", turtle), new CjStream2CjWriter(cj2document, true));
+
+        Model actual = CjDoc2RdfModel.cjDoc2Model(cj2document.resultDoc());
+
+        RdfAssert.xAssertThatIsSameRdf(actual, RdfModels.ofRdfSyntax(turtle, RdfFormats.RdfSyntax.TURTLE), null);
     }
 
 }

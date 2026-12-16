@@ -61,12 +61,6 @@ class Rdf2CjTest {
     @DisplayName("RDF <-> CJ")
     void testRdf2Cj2Rdf(String displayName, Resource res) throws IOException {
         assertNotNull(res, "Resource not found");
-        // dbpedia-berlin.jsonld (~8.9 MB) is excluded from the RDF<->CJ round-trip: RDF isomorphism
-        // on a graph this large is not reliably preserved (known reader limitation). It is still
-        // covered by testRdf2Cj (RDF->CJ) and testRdfResourceParsing.
-        org.junit.jupiter.api.Assumptions.assumeFalse(
-                res.getPath().endsWith("dbpedia-berlin.jsonld"),
-                "dbpedia-berlin.jsonld excluded from RDF<->CJ round-trip (large-graph isomorphism limitation)");
         RdfFormats.RdfSyntax rdfSyntax = RdfModels.syntaxFromPathName(res.getPath());
         Model rdfModelExpected = RdfModels.ofRdfSyntax(res.getContentAsString(), rdfSyntax);
 

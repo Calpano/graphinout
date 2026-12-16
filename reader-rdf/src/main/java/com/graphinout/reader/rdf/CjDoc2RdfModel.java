@@ -300,7 +300,7 @@ public class CjDoc2RdfModel {
 
         // Add node types
         cjNode.types().forEach(cjType -> {
-            Resource typeResource = rdfModel.createResource(CjUris.expandId(context, cjType.type()));
+            Resource typeResource = cjNodeId2rdfResource(context, cjType.type(), rdfModel); // a type can be a blank node
             rdfModel.add(rdfSubject, RDF.type, typeResource);
         });
 
