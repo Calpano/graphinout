@@ -29,6 +29,11 @@ Fixed::
 * GraphML reader: CJ labels, types and JSON data, and node `<default>` values, are decoded. A label `A &amp; B` was
   read as the literal text `A &amp; B`.
 * D2, ddot, Mermaid and TGF writers: a description used as label is decoded.
+* DOT reader: only `label` sets the label. `Label` did too, but DOT attribute names are case-sensitive.
+* DOT reader: quoted strings joined by `+` (`"a" + "b"`) are read. They were rejected.
+* DOT writer: an HTML-like edge label is written as `<...>`, not as a quoted string.
+* DOT writer: names that are DOT keywords (`node`, `graph`, ...) are quoted. A node `"node"` was written as a
+  default statement, others as a syntax error.
 
 == 0.2.5 — 2026-11-24
 

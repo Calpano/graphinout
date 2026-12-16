@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -19,6 +20,9 @@ public class CjDocument2Dot {
 
     private static final String DOT_RAW_KEY = "dot.raw";
     private static final String DOT_TYPE_KEY = "dot.type"; // "graph" or "digraph"
+
+    /** DOT's reserved words, case-independent. */
+    private static final Set<String> KEYWORDS = Set.of("node", "edge", "graph", "digraph", "subgraph", "strict");
 
     /** Prefix marking a DOT subgraph that holds a node's nested graph (nested-graphs-in-nodes). */
     public static final String NODE_CLUSTER_PREFIX = "cluster_nodegraph__";
@@ -306,8 +310,10 @@ public class CjDocument2Dot {
                         .map(this::endpointRef)
                         .collect(Collectors.joining(" " + op + " "));
                 List<String> attrs = toAttrList(e);
-                String lbl = firstLabel(e);
-                if (lbl != null) attrs.add("label=" + quote(lbl));
+                ICjLabelEntry labelEntry = firstLabelEntry(e);
+                if (labelEntry != null && labelEntry.value() != null) {
+                    attrs.add("label=" + (isHtmlLabel(labelEntry) ? labelEntry.value() : quote(labelEntry.value())));
+                }
                 String stmt = chain + (attrs.isEmpty() ? "" : " [" + String.join(", ", attrs) + "]") + ";";
                 line(stmt);
             }
@@ -413,6 +419,8 @@ public class CjDocument2Dot {
         }
 
         private boolean isValidDotId(String s) {
+            // a keyword must be quoted to be a name: `node [color=red]` sets a default, `"node" [color=red]` is a node
+            if (KEYWORDS.contains(s.toLowerCase(Locale.ROOT))) return false;
             // letter or underscore followed by letters, digits, or underscores OR purely numeric
             if (s.matches("[A-Za-z_][A-Za-z0-9_]*")) return true;
             return s.matches("[0-9]+");
@@ -459,13 +467,6 @@ public class CjDocument2Dot {
         private @Nullable ICjLabelEntry firstLabelEntry(ICjHasLabel hasLabel) {
             List<ICjLabelEntry> entries = hasLabel.labelEntries();
             return entries.isEmpty() ? null : entries.get(0);
-        }
-
-        private @Nullable String firstLabel(ICjHasLabel hasLabel) {
-            List<ICjLabelEntry> entries = hasLabel.labelEntries();
-            if (entries.isEmpty()) return null;
-            String v = entries.get(0).value();
-            return v;
         }
     }
 }

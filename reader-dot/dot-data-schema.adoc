@@ -1,0 +1,225 @@
+= DOT: CJ Data Schema
+:toc:
+:source-highlighter: rouge
+
+What `DotReader` puts into the `data` of the CJ document, graphs, nodes, edges, endpoints, ports and label entries, as JSON Schema (2020-12).
+`DotWriter` reads the same keys back.
+
+== Conventions
+
+There are two kinds of keys:
+
+* *DOT attributes*, under their own name, as written: `color`, `rankdir`, `penwidth`, ...
+DOT allows any name, so this set is open.
+The reader does not check names or values; the https://graphviz.org/doc/info/attrs.html[Graphviz attribute list] says what they mean.
+* *`dot.*`*: the reader's own notes, for what CJ has no other place for.
+These keys are reserved: the writer never writes them as attributes, so a DOT attribute with such a name is lost on writing.
+
+An attribute value is one of two things:
+
+* a *string*. Numbers and booleans are strings too: `penwidth=2` is `"2"`. Label escapes such as `\N` and `\l` are kept as written.
+An attribute without a value (`[flag]`) is `"true"`.
+* an *HTML-like string*, `<...>` in DOT: an object with the markup, without the outer angle brackets.
+
+When an attribute is set more than once on one object, the last value wins.
+
+The schemas below refer to this one:
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dot/attribute-value",
+  "oneOf": [
+    { "type": "string" },
+    {
+      "type": "object",
+      "required": ["type", "value"],
+      "properties": {
+        "type":  { "const": "html" },
+        "value": { "type": "string", "description": "`<<b>x</b>>` as `<b>x</b>`" }
+      },
+      "additionalProperties": false
+    }
+  ]
+}
+----
+
+== Document
+
+The reader puts no data on the document.
+Each `graph` or `digraph` in the file is a top-level graph.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dot/document-data",
+  "type": "object",
+  "maxProperties": 0
+}
+----
+
+== Graph
+
+The attributes of `graph [...]` statements and of assignments such as `rankdir=LR`.
+A graph's `label` is data like any other attribute, because a CJ graph has no DOT label entry.
+
+`strict` is not recorded: the reader applies it, by merging repeated edges.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dot/graph-data",
+  "type": "object",
+  "required": ["dot.type"],
+  "properties": {
+    "dot.type": { "enum": ["graph", "digraph"], "description": "the graph's keyword" }
+  },
+  "patternProperties": {
+    "^(?!dot\\.)": { "$ref": "attribute-value" }
+  },
+  "additionalProperties": false
+}
+----
+
+== Subgraph
+
+A graph inside a graph, or inside a node (a subgraph named `cluster_nodegraph\__NODE__graph__ID`, as `DotWriter` writes it).
+It has no `dot.type`: it is of the same kind as the top-level graph.
+
+Attributes a subgraph inherits are not repeated in its data.
+The one exception is the empty string: when an outer graph first sets an attribute _after_ the subgraph, the subgraph does not inherit it, and has `""` for it.
+So `""` and an absent key differ.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dot/subgraph-data",
+  "type": "object",
+  "patternProperties": {
+    "^(?!dot\\.)": { "$ref": "attribute-value" }
+  },
+  "additionalProperties": false
+}
+----
+
+== Node
+
+The node's own attributes, and the `node [...]` defaults in force where the node was first named.
+
+* `label` is not data, but the node's CJ label.
+* All data is on the node in the top-level graph. A subgraph that names the node lists it again by id only, without data.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dot/node-data",
+  "type": "object",
+  "properties": {
+    "label": false
+  },
+  "patternProperties": {
+    "^(?!dot\\.)": { "$ref": "attribute-value" }
+  },
+  "additionalProperties": false
+}
+----
+
+== Edge
+
+The edge's own attributes, and the `edge [...]` defaults in force.
+
+* `label` is not data, but the edge's CJ label.
+* `tailport` and `headport` are not data, but the port of the first or second endpoint, as in `a:p -> b:q`.
+* The edge's id, `e1`, `e2`, ..., is its position among the edges of its top-level graph.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dot/edge-data",
+  "type": "object",
+  "properties": {
+    "label": false,
+    "tailport": false,
+    "headport": false
+  },
+  "patternProperties": {
+    "^(?!dot\\.)": { "$ref": "attribute-value" }
+  },
+  "additionalProperties": false
+}
+----
+
+== Endpoint
+
+An endpoint has data only when Graphviz would ignore its port: the node does not declare it, and it is not a compass point either.
+The reader warns, and keeps the port here instead of in the endpoint's `port`.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dot/endpoint-data",
+  "type": "object",
+  "required": ["dot.port"],
+  "properties": {
+    "dot.port":    { "type": "string", "description": "`p` in `a:p` or `a:p:c`" },
+    "dot.compass": { "type": "string", "description": "`c` in `a:p:c`, as written; it need not be a compass point" }
+  },
+  "additionalProperties": false
+}
+----
+
+== Port
+
+A port the node declares (`<p>` in a record label, `PORT="p"` in an HTML label) has no data.
+A compass point an edge uses becomes a port too, marked with `dot.compass`.
+Its id is the compass point (`e`), or `p:e` when nested in port `p`.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dot/port-data",
+  "type": "object",
+  "properties": {
+    "dot.compass": { "enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw", "c", "_"], "description": "`c`: center, `_`: any side" }
+  },
+  "additionalProperties": false
+}
+----
+
+== Label entry
+
+The label of a node or an edge is one CJ label entry.
+An HTML-like label is marked, and unlike an HTML attribute value it keeps its outer angle brackets: `<<b>x</b>>`.
+
+[source,json]
+----
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dot/label-entry-data",
+  "type": "object",
+  "properties": {
+    "dot.html": { "const": true, "description": "a JSON boolean; absent for a plain label" }
+  },
+  "additionalProperties": false
+}
+----
+
+== Read by the writer only
+
+`DotWriter` also understands two keys that `DotReader` never writes:
+
+[cols="1,1,3"]
+|===
+| Key | On | Effect
+
+| `dot.raw` | document | DOT text, written as it is instead of the graphs.
+| `dot.syntheticDup` | node | A number above 1: the node statement is written twice.
+|===

@@ -81,12 +81,11 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
     }
 
     /**
-     * @param value the value with all backslash escapes removed (legacy; used for data and labels)
+     * @param value the value as written, without surrounding quotes and with only {@code \"} unescaped, so that
+     *              label escapes such as {@code \<} survive
      * @param html  true if the value was written as an HTML-like string {@code <...>}
-     * @param raw   the value as written, without surrounding quotes and with only {@code \"} unescaped, so that
-     *              record-label escapes such as {@code \<} survive
      */
-    private record Attr(String key, String value, boolean html, String raw) {}
+    private record Attr(String key, String value, boolean html) {}
 
     /** Port reference as written: {@code port[:compass]}. */
     private record PortRef(String port, @Nullable String compass) {
@@ -424,10 +423,10 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                     String token = s.substring(valStart, pos);
                     // only an unquoted <...> is HTML; a quoted "<f0> a|<f1> b" is a plain (record) string
                     boolean isHtml = token.startsWith("<");
-                    list.add(new Attr(key, val, isHtml, token.startsWith("\"") ? rawQuoted(token) : val));
+                    list.add(new Attr(key, val, isHtml));
                 } else {
                     // attributes without value -> store as key=true
-                    list.add(new Attr(key, "true", false, "true"));
+                    list.add(new Attr(key, "true", false));
                 }
                 // separators: comma or semicolon, optionally mixed and with whitespace/newlines
                 while (true) {
@@ -523,17 +522,30 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             return readId();
         }
 
-        /** The content of a quoted string token with only {@code \"} unescaped, as DOT defines it. */
-        private static String rawQuoted(String token) {
-            String inner = token.length() >= 2 && token.endsWith("\"") ? token.substring(1, token.length() - 1) : token.substring(1);
-            return inner.replace("\\\"", "\"");
-        }
-
         String readKeyword() {
             return readId();
         }
 
+        /** A quoted string, or several joined by {@code +}: {@code "a" + "b"} is {@code ab}. */
         String readQuotedString() {
+            StringBuilder out = new StringBuilder(readQuotedPart());
+            while (true) {
+                int end = pos;
+                skipWs();
+                if (!eof() && s.charAt(pos) == '+') {
+                    pos++;
+                    skipWs();
+                    if (!eof() && s.charAt(pos) == '"') {
+                        out.append(readQuotedPart());
+                        continue;
+                    }
+                }
+                pos = end;
+                return out.toString();
+            }
+        }
+
+        private String readQuotedPart() {
             skipWs();
             if (s.charAt(pos) != '"') throw new IllegalStateException("Expected '\\\"' at pos " + pos);
             pos++;
@@ -712,7 +724,9 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
             uniqueAttrs.put(a.key, a);
         }
         for (Attr a : uniqueAttrs.values()) {
-            if ("label".equalsIgnoreCase(a.key)) {
+            // exactly "label": attribute names are case-sensitive, unlike keywords, and
+            // Graphviz ignores a `Label`
+            if ("label".equals(a.key)) {
                 if (isGraph) {
                     // For graphs, keep label as data attribute so emitter prints
                     // graph [label=...]. putAttr stores an HTML one as a typed
@@ -962,7 +976,7 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
         nodeInfos.forEach((id, info) -> {
             Attr label = info.label;
             boolean html = label != null && label.html;
-            Set<String> declared = DotPorts.declaredPorts(label == null ? null : label.raw, html, info.shape);
+            Set<String> declared = DotPorts.declaredPorts(label == null ? null : label.value, html, info.shape);
             declaredByNode.put(id, declared);
             ICjNodeMutable owner = info.portOwner();
             Map<String, ICjPortMutable> ports = new LinkedHashMap<>();
@@ -1368,12 +1382,12 @@ public class DotLines2CjDocument extends BaseOutput implements ITextWriter {
                         }
                         d.add(maybeKey, value);
                     });
-                    declareGraphAttr(g, defaults, new Attr(maybeKey, value, htmlValue, value));
+                    declareGraphAttr(g, defaults, new Attr(maybeKey, value, htmlValue));
                     if (htmlValue) {
                         // `label = <...>` is the same thing as `[label=<...>]`, so
                         // it is stored the same way: a typed html value, whose
                         // shape carries what it was written as.
-                        putAttr(g, new Attr(maybeKey, value, true, value));
+                        putAttr(g, new Attr(maybeKey, value, true));
                     }
                     p.consumeOptionalSemicolon();
                     continue;

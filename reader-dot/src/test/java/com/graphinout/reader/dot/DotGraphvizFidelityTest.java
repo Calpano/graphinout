@@ -5,10 +5,13 @@ import com.graphinout.base.cj.document.ICjDocument;
 import com.graphinout.base.cj.document.ICjEdge;
 import com.graphinout.base.cj.document.ICjGraph;
 import com.graphinout.base.cj.document.ICjHasData;
+import com.graphinout.base.cj.document.ICjHasLabel;
+import com.graphinout.base.cj.document.ICjLabelEntry;
 import com.graphinout.base.cj.document.ICjNode;
 import com.graphinout.foundation.pure.json.document.IJsonObject;
 import com.graphinout.foundation.pure.json.document.IJsonValue;
 import com.graphinout.base.text.TextReader;
+import com.graphinout.base.text.TextWriterOnStringBuilder;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -401,6 +404,69 @@ class DotGraphvizFidelityTest {
             ICjDocument doc = read("digraph{ " + kw + " [color=red]; a -> b }");
             ICjGraph g = doc.graphs().findFirst().orElseThrow();
             g.nodes().forEach(n -> assertThat(dataString(n, "color")).isEqualTo("red"));
+        }
+    }
+
+    private static String write(ICjDocument doc) {
+        TextWriterOnStringBuilder out = new TextWriterOnStringBuilder();
+        CjDocument2Dot.toDotSyntax(doc, out);
+        return out.toString();
+    }
+
+    private static ICjNode node(ICjDocument doc, String id) {
+        return doc.graphs().findFirst().orElseThrow().nodes().filter(n -> id.equals(n.id())).findFirst().orElseThrow();
+    }
+
+    private static List<String> labels(ICjHasLabel hasLabel) {
+        return hasLabel.labelEntries().stream().map(ICjLabelEntry::value).toList();
+    }
+
+    /**
+     * Attribute names are case-sensitive, unlike keywords: {@code dot -Tplain} labels the nodes of
+     * {@code digraph{ a [Label=x]; b [label=mine, Label=other] }} {@code a} and {@code mine}.
+     */
+    @Test
+    void anUppercaseLabelIsNotTheLabel() {
+        ICjDocument doc = read("digraph{ a [Label=x]; b [label=mine, Label=other]; a -> b [label=e, LABEL=f] }");
+        assertThat(labels(node(doc, "a"))).isEmpty();
+        assertThat(dataString(node(doc, "a"), "Label")).isEqualTo("x");
+        assertThat(labels(node(doc, "b"))).containsExactly("mine");
+        assertThat(dataString(node(doc, "b"), "Label")).isEqualTo("other");
+        ICjEdge edge = doc.graphs().findFirst().orElseThrow().edges().findFirst().orElseThrow();
+        assertThat(labels(edge)).containsExactly("e");
+        assertThat(write(doc)).contains("Label=\"other\"");
+    }
+
+    /** {@code dot -Tplain} shows {@code xyz} for {@code digraph{ a [label="x" + "y" + "z"] }}. */
+    @Test
+    void quotedStringsJoinedByPlusAreOne() {
+        ICjDocument doc = read("digraph{ a [label=\"x\" + \"y\"\n + \"z\", shape=box]; \"b\" + \"c\" }");
+        assertThat(labels(node(doc, "a"))).containsExactly("xyz");
+        assertThat(dataString(node(doc, "a"), "shape")).isEqualTo("box");
+        assertThat(nodeIds(doc)).containsExactly("a", "bc").inOrder();
+    }
+
+    /** Written as {@code label="<<b>x</b>>"}, {@code dot} draws the markup as text. */
+    @Test
+    void anHtmlEdgeLabelIsWrittenAsHtml() {
+        assertThat(write(read("digraph{ a -> b [label=<<b>x</b>>] }"))).contains("label=<<b>x</b>>");
+        assertThat(write(read("digraph{ a -> b [label=\"<b>x</b>\"] }"))).contains("label=\"<b>x</b>\"");
+    }
+
+    /**
+     * A name that is a keyword must be quoted: {@code "node" [color=red]} is a red node, {@code node [color=red]} the
+     * default for all others, and {@code subgraph;} a syntax error.
+     */
+    @Test
+    void aNameThatIsAKeywordIsWrittenQuoted() {
+        for (String kw : List.of("node", "edge", "graph", "digraph", "subgraph", "strict", "Node", "GRAPH")) {
+            String q = '"' + kw + '"';
+            String written = write(read("digraph " + q + " { " + q + " [color=red]; " + q + " -> x; subgraph " + q + " { x } }"));
+            assertThat(written).contains("digraph " + q + " {");
+            assertThat(written).contains(q + " [color=\"red\"];");
+            assertThat(written).contains(q + " -> x;");
+            assertThat(written).contains("subgraph " + q + " {");
+            assertThat(nodeIds(read(written))).containsExactly(kw, "x").inOrder();
         }
     }
 }
