@@ -59,7 +59,7 @@ class PlantUmlSyntheticDataTest {
         ICjDocument doc = PlantUmlReaderTest.read(puml);
         List<String[]> expects = new ArrayList<>();
         for (String line : puml.split("\n")) {
-            Matcher m = EXPECT.matcher(line.strip());
+            Matcher m = EXPECT.matcher(line);
             if (m.matches()) {
                 expects.add(new String[]{m.group(1), m.group(2), m.group(3).replace("\\n", "\n")});
             }

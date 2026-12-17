@@ -613,7 +613,7 @@ public class PlantUmlWriter implements GioWriter {
         inner.sort(DECLARATION_ORDER);
         for (String line : inner) {
             for (String part : line.split("\n")) {
-                pkg.append("  ").append(part).append('\n');
+                pkg.append(part.isEmpty() ? "" : "  ").append(part).append('\n'); // an empty line stays empty
             }
         }
         return pkg.append('}').toString();
@@ -643,6 +643,10 @@ public class PlantUmlWriter implements GioWriter {
         String keyword = kind != null ? KIND_KEYWORD.getOrDefault(kind, "class") : "class";
         StringBuilder head = new StringBuilder(keyword).append(' ').append(names.decl(id, label));
         String generic = stringProperty(n.jsonValue(), PlantUmlReader.PROP_GENERIC);
+        String spaced = stringProperty(n.jsonValue(), "plantuml:generic");
+        if (generic != null && spaced != null && spaced.strip().equals(generic)) {
+            generic = spaced; // the same, with the spaces around it as written
+        }
         if (generic != null) {
             head.append('<').append(generic).append('>');
         }

@@ -92,6 +92,9 @@ class PlantUmlOracleTest {
                 if (hasDisplay(e.getLeafType().toString())) {
                     facts.add("D " + name(e) + " = " + text(e.getDisplay()));
                 }
+                if (e.getTogether() != null) {
+                    facts.add("T " + name(e));
+                }
                 facts.add("S " + name(e) + " = " + (e.getStereotype() == null ? "[]" : e.getStereotype().getMultipleLabels()));
                 if (e.getGeneric() != null) {
                     facts.add("G " + name(e) + " = " + e.getGeneric());
@@ -113,7 +116,10 @@ class PlantUmlOracleTest {
         }
         for (Entity g : cd.groups()) {
             if (g.getGroupType() == GroupType.PACKAGE) {
-                facts.add("P " + g.getQuark().toStringPoint());
+                facts.add("P " + g.getQuark().toStringPoint() + " "
+                        + (g.getStereotype() == null ? "[]" : g.getStereotype().getMultipleLabels())
+                        + (g.getUSymbol() == null ? "" : " shape") + (g.getLegend() == null ? "" : " legend")
+                        + (g.getTogether() == null ? "" : " together"));
             }
         }
         for (Link l : cd.getLinks()) {
@@ -134,7 +140,10 @@ class PlantUmlOracleTest {
         List<String> facts = new ArrayList<>();
         for (PumlEntity e : d.entities) {
             if (e.isPackage()) {
-                facts.add("P " + e.key());
+                facts.add("P " + e.key() + " " + e.stereotypes
+                        + (e.packageStyle == null || e.packageStyle.equals("namespace") ? "" : " shape")
+                        + (e.data.containsKey("plantuml:legend") ? " legend" : "")
+                        + (e.data.containsKey("plantuml:together") ? " together" : ""));
                 continue;
             }
             facts.add("E " + e.kind + " " + name(e));
@@ -142,6 +151,9 @@ class PlantUmlOracleTest {
                 if (hasDisplay(e.kind)) {
                     String display = e.display != null ? e.display : PumlEntity.NOTE.equals(e.kind) ? e.text : e.name();
                     facts.add("D " + name(e) + " = " + (display == null || display.isEmpty() ? "null" : display.replace("\n", "\\n")));
+                }
+                if (e.data.containsKey("plantuml:together")) {
+                    facts.add("T " + name(e));
                 }
                 facts.add("S " + name(e) + " = " + e.stereotypes);
                 if (e.generic != null) {

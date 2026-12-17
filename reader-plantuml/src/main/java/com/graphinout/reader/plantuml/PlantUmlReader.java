@@ -370,6 +370,9 @@ public class PlantUmlReader implements GioReader {
                 }
                 if (e.generic != null && !e.generic.isBlank()) {
                     node.addProperty(PROP_GENERIC, e.generic.strip());
+                    if (!e.generic.equals(e.generic.strip())) {
+                        node.addProperty("plantuml:generic", e.generic); // PlantUML shows the spaces of `A< T >`
+                    }
                 }
                 stereotype(node, e);
                 // `map M { k => v }`: a row is node data k: v. A linked row (`k *-> X`, `M::k --> X`) is port k
@@ -415,6 +418,7 @@ public class PlantUmlReader implements GioReader {
         /** The members, structured; a member {@code key = value} of no visibility is node data (CJ data as written). */
         private void members(ICjNodeChunkMutable node, PumlEntity e) {
             IJsonArrayMutable list = IJsonFactory.INSTANCE.createArrayMutable();
+            boolean shown = false;
             for (PumlMember m : e.members) {
                 if (PumlMember.TIP.equals(m.kind)) {
                     continue;
@@ -430,6 +434,11 @@ public class PlantUmlReader implements GioReader {
                 IJsonObjectMutable o = IJsonFactory.INSTANCE.createObjectMutable();
                 o.add("kind", m.kind);
                 o.add("text", m.written);
+                shown |= !PumlMember.EMPTY.equals(m.kind);
+                if (PumlMember.EMPTY.equals(m.kind)) {
+                    list.add(o);
+                    continue;
+                }
                 if (PumlMember.SEPARATOR.equals(m.kind)) {
                     o.add("line", m.separatorLine == null ? "--" : m.separatorLine);
                     if (!m.text.isEmpty()) {
@@ -458,7 +467,7 @@ public class PlantUmlReader implements GioReader {
                 }
                 list.add(o);
             }
-            if (list.size() > 0) {
+            if (shown) { // empty lines alone are no members
                 node.dataMutable(data -> data.add(PROP_MEMBERS, list));
             }
         }
@@ -730,6 +739,8 @@ public class PlantUmlReader implements GioReader {
             put(edge, "plantuml:url", link.url);
             put(edge, "plantuml:label-direction", link.labelDirection);
             put(edge, "plantuml:note", displayText(link.note));
+            put(edge, "plantuml:note-position", link.notePosition);
+            put(edge, "plantuml:note-color", link.noteColor);
             link.data.forEach(edge::addProperty);
         }
     }

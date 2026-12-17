@@ -21,7 +21,13 @@ public final class PumlMember {
      */
     public static final String TIP = "tip";
 
-    /** {@link #FIELD}, {@link #METHOD}, {@link #SEPARATOR} or {@link #TIP}. */
+    /**
+     * An empty line in the body; every one is kept. PlantUML gives it a row, but in a body without separators not
+     * before the first or after the last member.
+     */
+    public static final String EMPTY = "empty";
+
+    /** {@link #FIELD}, {@link #METHOD}, {@link #SEPARATOR}, {@link #EMPTY} or {@link #TIP}. */
     public final String kind;
     /** {@code -} private, {@code #} protected, {@code ~} package, {@code +} public, {@code *} mandatory (IE). */
     public final @Nullable String visibility;
@@ -56,6 +62,10 @@ public final class PumlMember {
         this.parameters = parameters;
         this.separatorLine = separatorLine;
         this.url = url;
+    }
+
+    static PumlMember empty() {
+        return new PumlMember(EMPTY, null, false, false, "", "", null, null, null, null, "");
     }
 
     /** A note on the member {@code member}. */

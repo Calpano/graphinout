@@ -32,7 +32,7 @@ Each diagram (each `@startuml` block, and each page of one after `newpage`) is a
 == Graph
 
 The data of the diagram as a whole: what is set once for the drawing.
-The graph of a package (inside its package node) carries no data.
+The graph of a package (inside its package node) carries no data; a legend written in a package is on its node.
 
 [source,json]
 ----
@@ -43,9 +43,13 @@ The graph of a package (inside its package node) carries no data.
   "properties": {
     "plantuml:title":       { "type": "string", "description": "`title`, multi-line block included" },
     "plantuml:caption":     { "type": "string" },
-    "plantuml:header":      { "type": "string" },
-    "plantuml:footer":      { "type": "string" },
-    "plantuml:legend":      { "type": "string" },
+    "plantuml:header":        { "type": "string" },
+    "plantuml:header-align":  { "$ref": "#/$defs/align" },
+    "plantuml:footer":        { "type": "string" },
+    "plantuml:footer-align":  { "$ref": "#/$defs/align" },
+    "plantuml:legend":        { "type": "string", "description": "a legend written inside a package is on the package's node instead" },
+    "plantuml:legend-align":  { "$ref": "#/$defs/align" },
+    "plantuml:legend-valign": { "enum": ["top", "bottom"] },
     "plantuml:mainframe":   { "type": "string" },
     "plantuml:direction":   { "enum": ["left-to-right", "top-to-bottom"] },
     "plantuml:allowmixing": { "const": "true" },
@@ -64,12 +68,15 @@ The graph of a package (inside its package node) carries no data.
     "plantuml:sprite":      { "$ref": "#/$defs/lines", "description": "inline sprites, name first; sprite files are not read" },
     "plantuml:hide":        { "$ref": "#/$defs/lines", "description": "the argument of each `hide`" },
     "plantuml:show":        { "$ref": "#/$defs/lines" },
+    "plantuml:hide-show":   { "$ref": "#/$defs/lines", "description": "both, in the order written, as `hide ARG` and `show ARG`: the last one wins" },
     "plantuml:remove":      { "$ref": "#/$defs/lines" },
-    "plantuml:restore":     { "$ref": "#/$defs/lines" }
+    "plantuml:restore":     { "$ref": "#/$defs/lines" },
+    "plantuml:remove-restore": { "$ref": "#/$defs/lines", "description": "both, in the order written" }
   },
   "additionalProperties": false,
   "$defs": {
-    "lines": { "type": "string", "description": "one value per line, in the order written" }
+    "lines": { "type": "string", "description": "one value per line, in the order written" },
+    "align": { "enum": ["left", "right", "center"], "description": "absent: not written" }
   }
 }
 ----
@@ -121,7 +128,11 @@ So node data allows further string keys, but none in the `uml:` and `plantuml:` 
     "plantuml:json":         { "type": "string", "description": "the body of a `json` entity, as written" },
     "plantuml:member-notes": { "type": "array", "items": { "$ref": "#/$defs/memberNote" } },
     "plantuml:position":     { "enum": ["left", "right", "top", "bottom"], "description": "a note: `note left of X`, as written" },
-    "plantuml:together":     { "type": "string", "description": "the `together` block the node was declared in" },
+    "plantuml:together":     { "type": "string", "description": "the `together` block the node was first named in, directly (not in a package in it)" },
+    "plantuml:generic":      { "type": "string", "description": "`uml:generic` with the spaces around it, if any: `Foo< T >` as ` T `" },
+    "plantuml:legend":        { "type": "string", "description": "a package: the legend written in it" },
+    "plantuml:legend-align":  { "enum": ["left", "right", "center"] },
+    "plantuml:legend-valign": { "enum": ["top", "bottom"] },
 
     "plantuml:color":       { "type": "string", "description": "background, as written: `#pink`, `#red/blue`, ..." },
     "plantuml:line-color":  { "type": "string", "description": "`##blue`" },
@@ -139,11 +150,11 @@ So node data allows further string keys, but none in the `uml:` and `plantuml:` 
   "additionalProperties": false,
   "$defs": {
     "member": {
-      "description": "A line in a class body. `text` is the line as written, trimmed; the other keys are its parts.",
+      "description": "A line in a class body. `text` is the line as written, trimmed; the other keys are its parts. An `empty` line has none.",
       "type": "object",
       "required": ["kind", "text"],
       "properties": {
-        "kind":       { "enum": ["field", "method", "separator"] },
+        "kind":       { "enum": ["field", "method", "separator", "empty"] },
         "text":       { "type": "string" },
         "visibility": { "enum": ["-", "#", "~", "+", "*"], "description": "`*`: mandatory (IE notation)" },
         "static":     { "const": true },
@@ -157,7 +168,11 @@ So node data allows further string keys, but none in the `uml:` and `plantuml:` 
       },
       "if": { "properties": { "kind": { "const": "separator" } } },
       "then": { "required": ["line"], "properties": { "visibility": false, "static": false, "abstract": false, "name": false, "parameters": false, "type": false, "url": false } },
-      "else": { "required": ["name"], "properties": { "line": false, "title": false } },
+      "else": {
+        "if": { "properties": { "kind": { "const": "empty" } } },
+        "then": { "maxProperties": 2 },
+        "else": { "required": ["name"], "properties": { "line": false, "title": false } }
+      },
       "additionalProperties": false
     },
     "memberNote": {
@@ -221,6 +236,8 @@ Its `plantuml:couple-*` and `plantuml:class-*` keys tell how the two links were 
     "plantuml:url":             { "type": "string" },
     "plantuml:label-direction": { "enum": ["<", ">"] },
     "plantuml:note":            { "type": "string", "description": "`note on link`" },
+    "plantuml:note-position":   { "enum": ["left", "right", "top", "bottom"], "description": "`note left on link`; absent: bottom" },
+    "plantuml:note-color":      { "type": "string", "description": "`note on link #pink`" },
     "plantuml:note-link":       { "const": "true", "description": "the dashed line from a note to what it notes" },
     "plantuml:constraint":      { "type": "string", "description": "`<>` constraint on the last two links, with its text" },
     "plantuml:inside":          { "type": "string" },

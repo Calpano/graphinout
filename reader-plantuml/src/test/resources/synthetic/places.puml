@@ -1,0 +1,46 @@
+' Synthetic: empty member lines, spaced generics, and where notes on links, headers, footers and legends are put.
+' Each `expect` line names an element (graph, node:<id>, edge:<endpoint ids, sorted>), a data key and its value.
+' expect graph plantuml:header = H
+' expect graph plantuml:header-align = left
+' expect graph plantuml:footer = F
+' expect graph plantuml:footer-align = center
+' expect graph plantuml:legend = Whole
+' expect graph plantuml:legend-align = right
+' expect graph plantuml:legend-valign = top
+' expect graph plantuml:hide-show = show A members\nhide members
+' expect graph plantuml:remove-restore = remove $x\nrestore $y
+' expect node:P plantuml:legend = Part
+' expect node:P plantuml:legend-align = left
+' expect node:P uml:stereotype = Component
+' expect node:B uml:generic = T, U
+' expect node:B plantuml:generic =  T, U 
+' expect edge:A,B plantuml:note = hello
+' expect edge:A,B plantuml:note-position = left
+' expect edge:A,B plantuml:note-color = #pink
+@startuml
+left header : H
+center footer
+F
+end footer
+legend top right
+Whole
+end legend
+class A $x {
+  a
+
+  b()
+}
+class B < T, U > $y
+A --> B
+note left on link #pink : hello
+package P <<Component>> {
+  class C
+  legend left
+  Part
+  end legend
+}
+show A members
+hide members
+remove $x
+restore $y
+@enduml

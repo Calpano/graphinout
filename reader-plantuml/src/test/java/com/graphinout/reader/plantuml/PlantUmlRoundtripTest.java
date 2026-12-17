@@ -155,4 +155,15 @@ class PlantUmlRoundtripTest {
         }
     }
 
+    /** Empty lines among members, the spaces of a generic, and a stereotype that looks like a shape are written back. */
+    @Test
+    void roundtripEmptyLinesSpacesAndPackageStereotype() throws IOException {
+        String input = "@startuml\npackage P <<Component>> {\nclass A < T > {\n  a\n\n  b()\n}\nclass B {\n\n}\n}\n@enduml\n";
+        String out1 = PlantUmlWriter.toPlantUml(read(input));
+        assertTrue(out1.contains("package P <<Component>> {"), out1);
+        assertTrue(out1.contains("class A< T > {\n  a\n\n  b()\n  }"), out1);
+        assertTrue(out1.contains("class B\n"), out1);
+        assertEquals(out1, PlantUmlWriter.toPlantUml(read(out1)));
+    }
+
 }

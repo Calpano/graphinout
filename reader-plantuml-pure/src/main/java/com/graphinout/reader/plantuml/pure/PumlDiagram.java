@@ -51,6 +51,9 @@ public final class PumlDiagram {
     /** The group new entities go to: the innermost open package. */
     PumlEntity.Quark current = root;
 
+    /** The {@code together} block entities are made in, if one is the innermost open block. */
+    @Nullable String together;
+
     /** Append {@code value} to the diagram data {@code key}, on a new line if there is some already. */
     void addData(String key, String value) {
         String old = data.get(key);
@@ -154,6 +157,9 @@ public final class PumlDiagram {
             return quark.entity;
         }
         PumlEntity e = new PumlEntity(quark, kind);
+        if (together != null) {
+            e.data.put("plantuml:together", together); // an entity made before stays where it was
+        }
         entities.add(e);
         if (!PumlEntity.PACKAGE.equals(kind)) {
             lastEntity = e;

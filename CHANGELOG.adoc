@@ -10,25 +10,71 @@ bumps and "minor/doc/WIP" commits are omitted.
 == Unreleased
 
 Added::
+* CJ: `ICjEdgeChunk.endpointsOrdered()` returns an edge's endpoints in the order they were added. `endpoints()` still
+  sorts them by node id, so existing callers see no change. The order matters for undirected edges, whose ends carry
+  no direction: in DOT, `graph { b -- a }` has `b` as its tail. The default implementation returns `endpoints()`, so
+  other implementations of the interface still compile.
+* PlantUML: class diagrams are now parsed by our own parser, preprocessor included, instead of the PlantUML library. It
+  is in the new module `reader-plantuml-pure`, written in the Java subset that J2CL can translate. The PlantUML library
+  is no longer a runtime dependency; tests use it to compare results. `!include`, `%getenv()` and other access to files,
+  URLs or the environment are reported, never executed.
+* PlantUML reader and writer: notes, stereotypes, generics, cardinalities, objects, maps with their rows and ports,
+  JSON blocks, lollipops and sockets, inner classes, and association classes (`(A, B) .. C`, one edge with three
+  endpoints).
+* PlantUML reader: presentation such as colors, line options, title, legend, skin parameters and `hide`/`show` is kept
+  as `plantuml:*` data. The writer writes part of it back.
+* The data the readers put on CJ elements is specified as JSON Schema: `plantuml-class-diagram-data-schema.adoc` in
+  `reader-plantuml`, `dot-data-schema.adoc` in `reader-dot`.
+* DOT reader: every graph in a file is read, each as a top-level CJ graph. Only the first one was.
+* DOT reader: `node [...]` and `edge [...]` defaults are applied to the nodes and edges created after them.
+* DOT reader: edges get the ids `e1`, `e2`, ... in the order written; the writer uses them to put edges and subgraphs
+  back in that order.
 * `XmlFragmentString.toPlainText()` and `XML.decodeText` decode predefined entities, numeric character references and
   CDATA sections.
 
 Changed::
+* PlantUML reader, CJ output:
+** A package is a node that holds a graph of its content, so an edge can point at it. It was a subgraph.
+** `uml:members` is a list of objects (`kind`, `name`, `type`, `visibility`, ...). It was one string with a line per
+   member.
+** Two classes with the same name in different packages are two nodes, with their qualified names as ids (`p.A`, `q.A`).
+   Both had the id `A`, so an edge to one of them was ambiguous.
+* DOT reader: a node's data and label are only on its node in the top-level graph. A subgraph that names the node lists
+  it by id only.
+* DOT reader: an HTML-like graph label is the object `{"type": "html", "value": "<b>x</b>"}` in the graph's data. It was
+  the string `+<<b>x</b>>+`.
 * `XmlFragmentString.ofPlainText` and `IJsonXmlString.ofPlainString` XML-encode the given text. They used to store it
   unchanged as raw XML. Callers must not pass already encoded text.
 
+Removed::
+* CJ: `CjLabelEntryElement.getData()` and `setData(JsonNode)`. They used a field of their own that was never written to
+  the output. Use `jsonValue()` and `dataMutable(...)`, as on every other CJ element with data.
+
 Fixed::
-* CJ writer: a label entry's data is written. It was dropped, so a DOT HTML-like label -- marked
-  `"dot.html": true` on the entry -- came back as plain text and was written out as `label="<b>x</b>"`
-  instead of `label=<<b>x</b>>`.
-* CJ writer: an edge fired unsorted writes its endpoints in the order they were added
+* CJ document: `graphsAll()` returns nested graphs at any depth, also graphs inside nodes. It stopped two levels below
+  the element it was called on. `nodesAll()`, `edgesAll()`, `findNodeById()` and the other lookups built on it missed
+  everything deeper, and with them the CJ validator, the CJ normalizer and several writers.
+** A visible effect: the GraphML writer now finds a deeply nested endpoint, and moves an edge that is in the wrong graph
+   up to the common ancestor graph of its endpoints.
+* CJ writer: a label entry's `data` is written, after `language` and `value`. It was dropped, so a DOT HTML-like label
+  -- marked `"dot.html": true` on the entry -- came back as plain text and was written out as `label="<b>x</b>"`
+  instead of `+label=<<b>x</b>>+`.
+* CJ writer: an edge fired unsorted (`fire(writer, false)`) writes its endpoints in the order they were added
   (`endpointsOrdered()`), not sorted by node id. `graph { b -- a }` round-tripped as `edge a b`, which
-  Graphviz lays out and prints the other way round.
+  Graphviz lays out and prints the other way round. Sorted output is unchanged.
+* RDF writer: a blank node used as `rdf:type` stays a blank node. It was written as an IRI `_:...`, so an RDF graph with
+  such a type was not the same after a round trip through CJ.
 * GraphML writer: labels, descriptions, string data and JSON data with `&` or `<` are encoded. The output was not
   well-formed XML.
 * GraphML reader: CJ labels, types and JSON data, and node `<default>` values, are decoded. A label `A &amp; B` was
   read as the literal text `A &amp; B`.
 * D2, ddot, Mermaid and TGF writers: a description used as label is decoded.
+* DOT reader: `strict` is honoured: repeated edges between two nodes become one.
+* DOT reader: more valid input is read: several attribute lists in a row, endpoint lists (`a -> b, c`), groups with
+  statements as endpoint, keywords in any case, and any non-ASCII character in a name.
+* DOT reader: backslashes and line breaks in quoted strings are kept as written. `\N` was read as `N`.
+* DOT reader: nodes are in the order Graphviz creates them.
+* DOT reader and writer: an HTML-like graph label keeps its markup and survives a round trip.
 * DOT reader: only `label` sets the label. `Label` did too, but DOT attribute names are case-sensitive.
 * DOT reader: quoted strings joined by `+` (`"a" + "b"`) are read. They were rejected.
 * DOT writer: an HTML-like edge label is written as `<...>`, not as a quoted string.

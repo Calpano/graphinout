@@ -291,4 +291,84 @@ class PumlClassParserTest {
         assertThat(entity(d, "N").text).isEqualTo("first \n  second");
         assertThat(links(d)).containsExactly("A NONE-SOLID-ARROW B");
     }
+
+    @Test
+    void emptyLinesAmongMembers() {
+        PumlDiagram d = parse("class A {\n a\n\n b()\n ..\n\n}\nclass B {\n}");
+        assertThat(entity(d, "A").members.stream().map(m -> m.kind).toList())
+                .containsExactly("field", "empty", "method", "separator", "empty").inOrder();
+        assertThat(entity(d, "B").members).isEmpty();
+    }
+
+    @Test
+    void hideAndShowInTheOrderWritten() {
+        PumlDiagram d = parse("class A\nshow A members\nhide members\nhide circle\nremove $x\nrestore $y");
+        assertThat(d.data).containsEntry("plantuml:hide-show", "show A members\nhide members\nhide circle");
+        assertThat(d.data).containsEntry("plantuml:remove-restore", "remove $x\nrestore $y");
+        assertThat(d.data).containsEntry("plantuml:hide", "members\ncircle");
+        assertThat(d.data).containsEntry("plantuml:show", "A members");
+    }
+
+    @Test
+    void sideAndColorOfANoteOnALink() {
+        PumlDiagram d = parse("A --> B\nnote left on link #pink : hi\nB --> C\nnote on link\nho\nend note");
+        assertThat(d.links.get(0).note).isEqualTo("hi");
+        assertThat(d.links.get(0).notePosition).isEqualTo("left");
+        assertThat(d.links.get(0).noteColor).isEqualTo("#pink");
+        assertThat(d.links.get(1).note).isEqualTo("ho");
+        assertThat(d.links.get(1).notePosition).isNull();
+        assertThat(d.links.get(1).noteColor).isNull();
+    }
+
+    @Test
+    void onlySomePackageStereotypesAreShapes() {
+        PumlDiagram d = parse("package P <<Component>> {\n}\npackage Q <<Frame>> {\n}\ncomponent R {\n}");
+        assertThat(entity(d, "P").packageStyle).isNull();
+        assertThat(entity(d, "P").stereotypes).containsExactly("Component");
+        assertThat(entity(d, "Q").packageStyle).isEqualTo("frame");
+        assertThat(entity(d, "Q").stereotypes).isEmpty();
+        assertThat(entity(d, "R").packageStyle).isEqualTo("component");
+    }
+
+    @Test
+    void togetherIsForWhatIsMadeDirectlyInIt() {
+        PumlDiagram d = parse("class A\ntogether {\nclass A\nclass B\nB --> C\npackage P {\nclass D\n}\nclass E\n}\nclass F");
+        assertThat(d.entities.stream().filter(e -> e.data.containsKey("plantuml:together")).map(PumlEntity::key).toList())
+                .containsExactly("B", "C", "P", "E");
+    }
+
+    @Test
+    void sidesOfHeaderFooterAndLegend() {
+        PumlDiagram d = parse("""
+                class A
+                left header : H
+                center footer
+                F
+                end footer
+                legend top right
+                L
+                end legend
+                """);
+        assertThat(d.data).containsEntry("plantuml:header", "H");
+        assertThat(d.data).containsEntry("plantuml:header-align", "left");
+        assertThat(d.data).containsEntry("plantuml:footer", "F");
+        assertThat(d.data).containsEntry("plantuml:footer-align", "center");
+        assertThat(d.data).containsEntry("plantuml:legend", "L");
+        assertThat(d.data).containsEntry("plantuml:legend-align", "right");
+        assertThat(d.data).containsEntry("plantuml:legend-valign", "top");
+        assertThat(parse("class A\nleft header x\nheader \"y z\"").data).containsExactly("plantuml:header", "y z");
+    }
+
+    @Test
+    void aLegendBelongsToItsPackage() {
+        PumlDiagram d = parse("legend Whole\npackage P {\nclass A\nlegend left\nPart\nend legend\n}");
+        assertThat(d.data).containsEntry("plantuml:legend", "Whole");
+        assertThat(entity(d, "P").data).containsEntry("plantuml:legend", "Part");
+        assertThat(entity(d, "P").data).containsEntry("plantuml:legend-align", "left");
+    }
+
+    @Test
+    void spacesInAGenericAreKept() {
+        assertThat(entity(parse("class A < T, U >"), "A").generic).isEqualTo(" T, U ");
+    }
 }

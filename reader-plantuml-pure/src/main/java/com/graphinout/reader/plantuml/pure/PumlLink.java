@@ -61,6 +61,10 @@ public final class PumlLink {
     public @Nullable String url;
     /** A note on the link ({@code note on link}). */
     public @Nullable String note;
+    /** The note's side, if written: {@code left}, {@code right}, {@code top}, {@code bottom} (PlantUML's default). */
+    public @Nullable String notePosition;
+    /** The note's background color, as written ({@code #pink}). */
+    public @Nullable String noteColor;
     /** Hidden: only for the layout. */
     public boolean hidden;
     /** Presentation data that has no field of its own: {@code plantuml:*} keys. */

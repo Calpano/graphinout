@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Reads the lines of one PlantUML class diagram into a {@link PumlDiagram}. Line by line, each line is offered to the
@@ -85,12 +86,14 @@ public final class PumlClassParser {
     private static final Rx.Compiled TITLE_START = new Rx().add("title").end("i");
     private static final Rx.Compiled TITLE_END = new Rx().add(S0 + "end" + S0 + "title" + S0).end("i");
     private static final Rx.Compiled CAPTION = new Rx().add("caption" + S0 + "(?::" + S0 + ")?").group("TEXT", "(.*[^ \\t\\u00A0].*)").end("i");
-    private static final Rx.Compiled HEADER_FOOTER = new Rx().group("WHAT", "(header|footer)").add(S0 + "(?::" + S0 + ")?")
-            .group("TEXT", "(.*[^ \\t\\u00A0].*)").end("i");
-    private static final Rx.Compiled HEADER_FOOTER_START = new Rx().add("(?:(?:left|right|center)" + S1 + ")?")
+    /** PlantUML's single-line {@code CommandHeader} and {@code CommandFooter}. */
+    private static final Rx.Compiled HEADER_FOOTER = new Rx().group("ALIGN", "(left|right|center)?").add(S0)
+            .group("WHAT", "(header|footer)").add("(?:" + S0 + ":" + S0 + "|" + S1 + ")(?:" + G).group("TEXT1", "(.*)")
+            .add(G + "|").group("TEXT2", "(.*[" + L + ".].*)").add(")").end("i");
+    private static final Rx.Compiled HEADER_FOOTER_START = new Rx().group("ALIGN", "(left|right|center)?").add(S0)
             .group("WHAT", "(header|footer)").end("i");
-    private static final Rx.Compiled LEGEND_START = new Rx().add("legend(?:" + S1 + "(?:top|bottom|left|right|center)(?:" + S1
-            + "(?:left|right|center))?)?").end("i");
+    private static final Rx.Compiled LEGEND_START = new Rx().add("legend(?:" + S1).group("VALIGN", "(top|bottom)")
+            .add(")?(?:" + S1).group("ALIGN", "(left|right|center)").add(")?").end("i");
     private static final Rx.Compiled LEGEND_END = new Rx().add(S0 + "end" + S0 + "legend" + S0).end("i");
     private static final Rx.Compiled SKINPARAM = new Rx().add("skinparam" + S1).group("KEY", "([^ \\t\\u00A0{]+)").add(S1)
             .group("VALUE", "(.+)").end("i");
@@ -196,8 +199,8 @@ public final class PumlClassParser {
             .add(")?" + S0).group("TAGS1", "(" + TAGS + ")?").add(S0 + "(?:").group("STEREO", STEREO).add(")?" + S0).group("TAGS2", "(" + TAGS + ")?")
             .add(S0 + "(?:").group("COLOR", COLOR).add(")?" + S0 + "(?:").group("URL", URL)
             .add(")?" + S0 + "(?:").group("SINGLE", "(:" + S0 + ".*)").add("|").group("BRACE", "(\\{)").add(")?").end("i");
-    private static final Rx.Compiled NOTE_ON_LINK = new Rx().add("note" + S1 + "(?:(?:right|left|top|bottom)" + S1 + ")?(?:on|of)"
-            + S1 + "link" + S0 + "(?:").group("COLOR", COLOR).add(")?" + S0 + "(?:").group("SINGLE", "(:" + S0 + ".*)").add(")?").end("i");
+    private static final Rx.Compiled NOTE_ON_LINK = new Rx().add("note" + S1 + "(?:").group("POS", "(right|left|top|bottom)")
+            .add(S1 + ")?(?:on|of)" + S1 + "link" + S0 + "(?:").group("COLOR", COLOR).add(")?" + S0 + "(?:").group("SINGLE", "(:" + S0 + ".*)").add(")?").end("i");
     private static final Rx.Compiled ADD_MEMBER = new Rx().group("NAME", "([" + L + ".]+|" + G + NG + "+" + G + ")")
             .add(S1 + ":" + S1).group("DATA", "(.*)").end();
     private static final Rx.Compiled STEREOTYPE = new Rx().group("NAME", "([" + L + ".]+|" + G + NG + "+" + G + ")")
@@ -599,6 +602,15 @@ public final class PumlClassParser {
             return false;
         }
 
+        /** {@code hide}, {@code show}, {@code remove}, {@code restore}: each by itself, and each pair as written. */
+        private void hideShow(Rx.Match m) {
+            String what = Texts.lowerAscii(m.get("WHAT"));
+            d.addData("plantuml:" + what, m.get("ARG"));
+            // the last of `hide` and `show` wins, so their order matters
+            d.addData(what.equals("hide") || what.equals("show") ? "plantuml:hide-show" : "plantuml:remove-restore",
+                    what + " " + m.get("ARG"));
+        }
+
         private boolean command(PumlSource.Line line, String t) {
             Rx.Match m;
             if (t.startsWith("!")) {
@@ -613,7 +625,7 @@ public final class PumlClassParser {
             }
             // before the classes, as PlantUML's CommandHideShow2 and CommandRemoveRestore: `hide <<x>>` names no class
             if ((m = HIDE_SHOW_EARLY.match(t)) != null || (m = REMOVE_RESTORE.match(t)) != null) {
-                d.addData("plantuml:" + Texts.lowerAscii(m.get("WHAT")), m.get("ARG"));
+                hideShow(m);
                 return true;
             }
             if ((m = SCALE.match(t)) != null) {
@@ -717,6 +729,7 @@ public final class PumlClassParser {
                 // no name scope: the entities are only kept together in the layout
                 open.add(d.current);
                 openTogether.add("together" + (++togetherCount));
+                d.together = openTogether.get(openTogether.size() - 1);
                 return true;
             }
             if (BLOCK_END.match(t) != null) {
@@ -725,6 +738,7 @@ public final class PumlClassParser {
                 } else {
                     d.current = open.remove(open.size() - 1);
                     openTogether.remove(openTogether.size() - 1);
+                    d.together = openTogether.isEmpty() ? null : openTogether.get(openTogether.size() - 1);
                 }
                 return true;
             }
@@ -775,6 +789,8 @@ public final class PumlClassParser {
                     d.problem(line, "No link to put the note on");
                 } else {
                     lastLink.note = text;
+                    lastLink.notePosition = m.has("POS") ? Texts.lowerAscii(m.get("POS")) : null;
+                    lastLink.noteColor = m.get("COLOR");
                 }
                 return true;
             }
@@ -820,18 +836,22 @@ public final class PumlClassParser {
                 return true;
             }
             if ((m = HEADER_FOOTER.match(t)) != null) {
-                d.data.put("plantuml:" + Texts.lowerAscii(m.get("WHAT")), m.get("TEXT"));
+                String key = "plantuml:" + Texts.lowerAscii(m.get("WHAT"));
+                d.data.put(key, m.has("TEXT1") ? m.get("TEXT1") : m.get("TEXT2"));
+                align(d.data, key + "-align", m.get("ALIGN"));
                 return true;
             }
             if ((m = HEADER_FOOTER_START.match(t)) != null) {
                 String what = Texts.lowerAscii(m.get("WHAT"));
+                align(d.data, "plantuml:" + what + "-align", m.get("ALIGN"));
                 return multiLineData(line, "plantuml:" + what, new Rx().add(S0 + "end" + S0 + what + S0).end("i"));
             }
-            if (LEGEND_START.match(t) != null && hasEnd(LEGEND_END)) {
-                return multiLineData(line, "plantuml:legend", LEGEND_END);
+            if ((m = LEGEND_START.match(t)) != null && hasEnd(LEGEND_END)) {
+                legend(joinTrimmed(block(LEGEND_END)), m.get("VALIGN"), m.get("ALIGN"));
+                return true;
             }
             if ((m = LEGEND.match(t)) != null) {
-                d.data.put("plantuml:legend", m.has("LEGEND1") ? m.get("LEGEND1") : m.get("LEGEND2"));
+                legend(m.has("LEGEND1") ? m.get("LEGEND1") : m.get("LEGEND2"), null, null);
                 return true;
             }
             if (CAPTION_START.match(t) != null) {
@@ -921,7 +941,7 @@ public final class PumlClassParser {
                 return true;
             }
             if ((m = HIDE_SHOW.match(t)) != null) {
-                d.addData("plantuml:" + Texts.lowerAscii(m.get("WHAT")), m.get("ARG"));
+                hideShow(m);
                 return true;
             }
             if ((m = ELEMENT_MULTILINES0.match(t)) != null) {
@@ -995,15 +1015,24 @@ public final class PumlClassParser {
             return n;
         }
 
-        /** Marks {@code e} as declared, in the innermost {@code together} block, if any. */
         private void declared(PumlEntity e) {
             e.declared = true;
-            for (int k = openTogether.size() - 1; k >= 0; k--) {
-                String together = openTogether.get(k);
-                if (together != null) {
-                    e.data.put("plantuml:together", together);
-                    return;
-                }
+        }
+
+        /** A legend is of the package it is written in, else of the diagram, as PlantUML's {@code setLegend}. */
+        private void legend(String text, @Nullable String valign, @Nullable String align) {
+            Map<String, String> data = d.current.entity == null ? d.data : d.current.entity.data;
+            data.put("plantuml:legend", text);
+            align(data, "plantuml:legend-valign", valign);
+            align(data, "plantuml:legend-align", align);
+        }
+
+        /** Where a text is put, if written; a text written anew does not keep the place of the one before. */
+        private void align(Map<String, String> data, String key, @Nullable String written) {
+            if (written == null || written.isEmpty()) {
+                data.remove(key);
+            } else {
+                data.put(key, Texts.lowerAscii(written));
             }
         }
 
@@ -1421,18 +1450,8 @@ public final class PumlClassParser {
                 }
             }
             String s = Texts.lowerAscii(b.toString());
-            switch (s) {
-                case "package":
-                case "actor":
-                case "component":
-                    return s;
-                case "entity":
-                    return "entity_domain";
-                case "circle":
-                    return "interface";
-                default:
-                    return USYMBOLS.contains(s) ? s : null;
-            }
+            // not <<Actor>>, <<Component>>, <<Entity>>, <<Circle>>: PlantUML knows those only as keywords (`component X {`)
+            return USYMBOLS.contains(s) ? s : null;
         }
 
         /** As PlantUML's {@code gotoGroup}: the package at {@code code}, made if needed; an entity there becomes it. */
@@ -1473,6 +1492,7 @@ public final class PumlClassParser {
             if (block != null && !Texts.trim(block.substring(1)).equals("}")) {
                 open.add(d.current);
                 openTogether.add(null);
+                d.together = null;
                 d.current = q;
             }
             return e;
@@ -1489,6 +1509,7 @@ public final class PumlClassParser {
         private void addBodyLine(PumlEntity e, String line) {
             String t = Texts.trim(line);
             if (t.isEmpty()) {
+                e.members.add(PumlMember.empty());
                 return;
             }
             PumlMember separator = PumlMember.separator(t);
